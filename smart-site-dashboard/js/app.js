@@ -39,8 +39,10 @@
       real: 'assets/pano-dam-wide.jpg', twin: 'assets/pano-dam-twin-wide.jpg', yaw: 0, zoom: 1.2, py: 0 },
     { id: 'crest', code: 'CAM-03', name: '坝顶缆机', thumb: 'assets/thumb-crest.jpg',
       real: 'assets/pano-dam-wide.jpg', twin: 'assets/pano-dam-twin-wide.jpg', yaw: -20, zoom: 1.45, py: -40 },
+    // CAM-04 用独立的新生态库区视角。yaw -30° 让坝体/厂房正对中心列（点位 x 517~1420），
+    // py -100（俯 6°）把 6 个点位抬到视频监控面板上方，避免被下层 UI 遮住；经度定义不变。
     { id: 'resv', code: 'CAM-04', name: '生态库区', thumb: 'assets/thumb-resv.jpg',
-      real: 'assets/pano-real-wide.jpg', twin: 'assets/pano-twin-wide.jpg', yaw: -52, zoom: 1.35, py: 36 },
+      real: 'assets/pano-resv-wide.jpg', twin: 'assets/pano-resv-twin-wide.jpg', yaw: -30, zoom: 1.35, py: -100 },
   ];
 
   const engine = Sim.createEngine({ seed: 20261110, startTime: new Date() });
@@ -354,6 +356,9 @@
   // 纯函数放在 pano.js，DOM 只负责按同一顺序把坐标写回 12 个标记。
   function placeHotspots(bgy) {
     const projected = Pano.projectHotspots(HOTSPOTS, bgx, bgy, zoom, STAGE_W, STAGE_H);
+    // 自愈：切换镜头点只换底图、不重建热点 DOM。若节点数意外与 12 条投影不符，
+    // 立即按同一套 mirrorDefs 定义补齐，保证 6 个点位的经度换算与循环恒在。
+    if ($$('.hotspot').length !== projected.length) buildHotspots();
     const nodes = $$('.hotspot');
     projected.forEach((p, i) => {
       const el = nodes[i];
