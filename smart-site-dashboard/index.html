@@ -15,18 +15,19 @@
     <div class="pano-view" id="panoView">
       <div class="pano-img is-active" id="panoReal" role="img" aria-label="枢纽工程实景全景"></div>
       <div class="pano-img" id="panoTwin" role="img" aria-label="枢纽工程数字孪生全景"></div>
-      <div class="pano-mesh" id="panoMesh"></div>
+      <div class="pano-mesh" id="panoMesh" data-exit="fade"></div>
     </div>
-    <div class="hotspot-layer" id="hotspotLayer"></div>
+    <div class="hotspot-layer" id="hotspotLayer" data-exit="fade"></div>
+    <button class="pano-exit" id="btnExitImmersive" type="button" aria-label="退出全景视角">⤺ 退出全景 <small>ESC</small></button>
   </div>
-  <div class="bg-vignette"></div>
-  <div class="bg-grid"></div>
-  <div class="bg-scanline"></div>
-  <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
-  <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+  <div class="bg-vignette" data-exit="fade"></div>
+  <div class="bg-grid" data-exit="fade"></div>
+  <div class="bg-scanline" data-exit="fade"></div>
+  <div class="corner corner-tl" data-exit="fade"></div><div class="corner corner-tr" data-exit="fade"></div>
+  <div class="corner corner-bl" data-exit="fade"></div><div class="corner corner-br" data-exit="fade"></div>
 
   <!-- ============ 顶栏 ============ -->
-  <header class="topbar">
+  <header class="topbar" data-exit="fade">
     <div class="brand">
       <div class="brand-mark"><span></span><span></span><span></span></div>
       <div class="brand-text">
@@ -55,10 +56,10 @@
   </header>
 
   <!-- ============ 主区：左 / 中 / 右 ============ -->
-  <main class="main-grid">
+  <main class="main-grid" data-exit="keep">
 
     <!-- ---------- 左列 ---------- -->
-    <aside class="col col-left">
+    <aside class="col col-left" data-exit="left">
 
       <section class="panel" data-group="overview">
         <div class="panel-hd"><i></i><h2>工程总览</h2><span class="hd-en">OVERVIEW</span><span class="live-dot"></span></div>
@@ -135,22 +136,23 @@
     </aside>
 
     <!-- ---------- 中心全景区 ---------- -->
-    <section class="center" id="center">
-      <div class="center-top">
-        <div class="mode-switch" id="modeSwitch">
+    <section class="center" id="center" data-exit="keep">
+      <div class="center-top" data-exit="keep">
+        <div class="mode-switch" id="modeSwitch" data-exit="left">
           <button class="is-active" data-mode="real"><span class="ms-ico">◉</span>实景画面</button>
           <button data-mode="twin"><span class="ms-ico">◇</span>数字孪生</button>
         </div>
-        <div class="center-tools">
+        <div class="center-tools" data-exit="right">
           <span class="view-tag" id="viewTag">视角 · 全景 180° 漫游</span>
           <span class="yaw-tag">方位 <b id="v-yaw">+0.0°</b></span>
           <span class="zoom-ctrl"><button id="btnZoomOut" title="拉远">－</button><b id="v-zoom">120%</b><button id="btnZoomIn" title="推进">＋</button></span>
           <button class="tool-btn" id="btnCruise">自动巡航 · 开</button>
           <button class="tool-btn" id="btnResetView">视角复位</button>
+          <button class="tool-btn" id="btnImmersive">全景视角</button>
         </div>
       </div>
 
-      <div class="center-summary">
+      <div class="center-summary" data-exit="fade">
         <div class="cs-title"><i></i>枢纽工程 · 数字孪生体 <em>HUB DIGITAL TWIN / LIVE</em></div>
         <div class="cs-stats">
           <div><span>监测点位</span><b>06</b><em>处</em></div>
@@ -160,7 +162,7 @@
         </div>
       </div>
 
-      <div class="hud-left">
+      <div class="hud-left" data-exit="left">
         <div class="hud-line">CAM / <b id="v-camHud">CAM-01 库区全景</b></div>
         <div class="hud-line">POS / <b>东经 118°42′ · 北纬 30°18′</b></div>
         <div class="hud-line">ALT / <b>812 m</b> · 白昼模式</div>
@@ -172,27 +174,27 @@
       </div>
 
       <!-- 镜头点微缩图列表（中心区右缘，点击切换全景机位） -->
-      <div class="cam-rail" id="camRail">
+      <div class="cam-rail" id="camRail" data-exit="right">
         <div class="rail-hd"><i></i><span>镜头点</span><b id="v-camCount">04</b></div>
         <div class="rail-list" id="camRailList"></div>
         <div class="rail-ft">CAM PRESET</div>
       </div>
 
-      <div class="drag-hint" id="dragHint">← 拖拽平移 / 上下俯仰 · 滚轮或 ＋－ 推拉镜头 · 右侧缩略图切换镜头点 →</div>
+      <div class="drag-hint" id="dragHint" data-exit="fade">← 拖拽平移 / 上下俯仰 · 滚轮或 ＋－ 推拉镜头 · 右侧缩略图切换镜头点 →</div>
 
-      <div class="hotspot-card" id="hotspotCard" hidden>
+      <div class="hotspot-card" id="hotspotCard" hidden data-exit="fade">
         <div class="hc-hd"><div><span class="hc-code" id="hcCode">A-01</span><h3 id="hcName">大坝主体浇筑区</h3></div><button id="hcClose" aria-label="关闭">×</button></div>
         <div class="hc-status" id="hcStatus">正常施工</div>
         <div class="hc-metrics" id="hcMetrics"></div>
         <div class="hc-foot">数据来源 · 现场物联网监测网关 <span id="hcTime">--:--:--</span></div>
       </div>
 
-      <div class="video-dock" id="videoDock">
+      <div class="video-dock" id="videoDock" data-exit="left">
         <div class="vd-hd"><i></i><h3>视频监控 <em>CCTV · 4 路在线</em></h3><button id="btnVideo" title="收起 / 展开">—</button></div>
         <div class="vd-grid" id="videoGrid"></div>
       </div>
 
-      <div class="hydro-strip" id="hydroStrip">
+      <div class="hydro-strip" id="hydroStrip" data-exit="fade">
         <div class="hs-item"><span>库水位</span><b id="v-level">--</b><em>m</em><small id="v-levelDelta">--</small></div>
         <div class="hs-item"><span>入库流量</span><b id="v-inflow">--</b><em>m³/s</em></div>
         <div class="hs-item"><span>出库流量</span><b id="v-outflow">--</b><em>m³/s</em></div>
@@ -202,7 +204,7 @@
     </section>
 
     <!-- ---------- 右列 ---------- -->
-    <aside class="col col-right">
+    <aside class="col col-right" data-exit="right">
 
       <section class="panel" data-group="env">
         <div class="panel-hd"><i></i><h2>生态环保在线监测</h2><span class="hd-en">ENVIRONMENT</span><span class="live-dot"></span></div>
@@ -248,16 +250,26 @@
   </main>
 
   <!-- ============ 底部事件滚动条 ============ -->
-  <footer class="ticker">
+  <footer class="ticker" data-exit="fade">
     <div class="ticker-label"><i></i>实时事件流</div>
     <div class="ticker-view"><div class="ticker-track" id="tickerTrack"></div></div>
     <div class="ticker-meta"><span class="pulse-dot"></span><span id="tickerStatus">数据每 2 秒刷新</span><em>|</em><span>演示环境 · 非真实生产数据</span></div>
   </footer>
 </div>
 
+<div class="intro-overlay" id="introOverlay">
+  <video class="intro-video" id="introVideo" muted playsinline preload="auto" poster="assets/intro-poster.jpg">
+    <source src="assets/intro-flyover.mp4" type="video/mp4">
+  </video>
+  <button class="intro-sound" id="btnIntroSound" type="button" aria-label="声音开">🔇 声音开</button>
+  <button class="intro-skip" id="btnIntroSkip" type="button">跳过 <small>ESC</small></button>
+</div>
+
 <script src="js/sim.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/pano.js"></script>
+<script src="js/immersive.js"></script>
+<script src="js/intro.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

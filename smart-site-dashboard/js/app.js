@@ -8,6 +8,7 @@
   const Sim = window.Sim;
   const Charts = window.Charts;
   const Pano = window.Pano;
+  const Immersive = window.Immersive;
   const fmt = Sim.formatNum;
   const $ = (id) => document.getElementById(id);
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -65,6 +66,7 @@
   let activeHotspot = null;
   let activeCam = 'hub';
   let lastAlertSig = '';
+  let immersive = { active: false };
 
   /* ---------------- 舞台缩放 ---------------- */
   function fitStage() {
@@ -514,6 +516,11 @@
     }, { passive: false });
   }
 
+  function setImmersive(action) {
+    immersive = Immersive.reduce(immersive, action);
+    Immersive.apply(document.body, immersive);
+  }
+
   /* ---------------- 交互控件 ---------------- */
   const FOCUS_MAP = {
     all: null,
@@ -589,6 +596,10 @@
     });
 
     $('hcClose').addEventListener('click', closeHotspot);
+
+    $('btnImmersive').addEventListener('click', () => setImmersive(Immersive.ACTIONS.ENTER));
+    $('btnExitImmersive').addEventListener('click', () => setImmersive(Immersive.ACTIONS.EXIT));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && immersive.active) setImmersive(Immersive.ACTIONS.ESC); });
   }
 
   /* ---------------- 单次渲染 ---------------- */
@@ -609,7 +620,8 @@
     $('v-levelDelta').classList.toggle('is-down', d < 0);
     $('v-flood').textContent = s.hydro.floodControl + ' · 设计 ' + s.hydro.designElevation + 'm';
 
-    renderCharts(s);
+    // 沉浸态 UI 正退场且不可见，跳过图表重绘（性能兜底）；退出后下一个 tick 恢复刷新。
+    if (!immersive.active) renderCharts(s);
     renderLists(s);
     renderTicker(s);
     $$('.hotspot').forEach((el) => {

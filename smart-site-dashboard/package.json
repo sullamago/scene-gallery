@@ -5,6 +5,6 @@
   "description": "智慧水利枢纽工程 · 智慧工地可视化大屏 Demo（纯前端，无第三方依赖）",
   "scripts": {
     "test": "node --test test/*.test.cjs",
-    "check": "node --check js/sim.js && node --check js/charts.js && node --check js/pano.js && node --check js/app.js"
+    "check": "node --check js/sim.js && node --check js/charts.js && node --check js/pano.js && node --check js/immersive.js && node --check js/intro.js && node --check js/app.js"
   }
 }

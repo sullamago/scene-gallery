@@ -5,7 +5,7 @@
 用法：python build.py
 产出：dist/（平铺站点目录）与 ../smart-site-dashboard-deploy.zip
 
-原理：给每个 css/js/jpg/png 的引用加 ?v=<内容 MD5 前 8 位>。
+原理：给每个 css/js/jpg/png/mp4 的引用加 ?v=<内容 MD5 前 8 位>。
 浏览器缓存键包含查询串，文件内容一变 URL 就变，刷新时必然回源取新文件，
 因此同名覆盖的 thumb-resv.jpg / app.js 不会再显示旧副本。
 
@@ -29,11 +29,11 @@ TS = (2026, 11, 12, 12, 5, 0)          # 固定时间戳，保证 zip 可复现
 
 TEXT_FILES = [
     'index.html', 'css/style.css',
-    'js/sim.js', 'js/charts.js', 'js/pano.js', 'js/app.js',
+    'js/sim.js', 'js/charts.js', 'js/pano.js', 'js/immersive.js', 'js/intro.js', 'js/app.js',
 ]
 EXTRA_FILES = ['nginx.conf.example']
 REF_FILES = {'index.html', 'css/style.css', 'js/app.js'}
-IMAGE_EXTS = ('.jpg', '.png')
+ASSET_EXTS = ('.jpg', '.png', '.mp4')
 
 
 def md5_8(path: Path) -> str:
@@ -42,7 +42,7 @@ def md5_8(path: Path) -> str:
 
 def main() -> None:
     assets = sorted(p for p in (ROOT / 'assets').iterdir()
-                    if p.suffix.lower() in IMAGE_EXTS)
+                    if p.suffix.lower() in ASSET_EXTS)
     versioned = {
         p.relative_to(ROOT).as_posix(): md5_8(p)
         for p in [ROOT / 'css/style.css', *sorted((ROOT / 'js').glob('*.js')), *assets]
@@ -74,9 +74,10 @@ def main() -> None:
 
     with zipfile.ZipFile(ZIP, 'w') as z:
         for rel in entries:
+            rel_lower = rel.lower()
             info = zipfile.ZipInfo(rel, date_time=TS)
             info.external_attr = 0o644 << 16
-            info.compress_type = (zipfile.ZIP_STORED if rel.lower().endswith(IMAGE_EXTS)
+            info.compress_type = (zipfile.ZIP_STORED if rel_lower.endswith(ASSET_EXTS)
                                   else zipfile.ZIP_DEFLATED)
             z.writestr(info, (DIST / rel).read_bytes())
 
