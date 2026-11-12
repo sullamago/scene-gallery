@@ -1,0 +1,14 @@
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+*.swp
+*.tmp
+*.log
+
+# WorkBuddy 工作区元数据
+.workbuddy/
+
+# 依赖与构建产物
+node_modules/
+dist/
+*.zip

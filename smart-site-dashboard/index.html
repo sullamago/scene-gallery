@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青峦水利枢纽 · 智慧工地数字孪生管控平台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ 全景底图（实景 / 数字孪生 双图层，4320px 循环带） ============ -->
+  <div class="bg-layer">
+    <div class="pano-view" id="panoView">
+      <div class="pano-img is-active" id="panoReal" role="img" aria-label="枢纽工程实景全景"></div>
+      <div class="pano-img" id="panoTwin" role="img" aria-label="枢纽工程数字孪生全景"></div>
+      <div class="pano-mesh" id="panoMesh"></div>
+    </div>
+    <div class="hotspot-layer" id="hotspotLayer"></div>
+  </div>
+  <div class="bg-vignette"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-scanline"></div>
+  <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><span></span><span></span><span></span></div>
+      <div class="brand-text">
+        <h1>青峦水利枢纽工程 <em>智慧工地数字孪生管控平台</em></h1>
+        <p>QINGLUAN WATER CONSERVANCY HUB · SMART CONSTRUCTION COMMAND CENTER</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="is-active" data-focus="all">综合总览</button>
+      <button data-focus="personnel">人员管理</button>
+      <button data-focus="equipment">设备监测</button>
+      <button data-focus="env">环境监测</button>
+      <button data-focus="safety">安全管控</button>
+      <button data-focus="progress">进度质量</button>
+    </nav>
+    <div class="top-right">
+      <div class="demo-badge"><i></i>DEMO · 模拟数据</div>
+      <div class="weather-box">
+        <span class="weather-icon" id="weatherIcon">晴</span>
+        <div><b id="v-weatherText">晴</b><small id="v-weatherTemp">24.6℃ · 东南风 2级</small></div>
+      </div>
+      <div class="clock-box"><small id="v-date">2026年11月10日 星期二</small><b id="v-clock">20:34:36</b></div>
+      <button class="icon-btn" id="btnPause" title="暂停 / 继续数据刷新">❚❚</button>
+      <button class="icon-btn" id="btnFull" title="全屏显示">⛶</button>
+    </div>
+  </header>
+
+  <!-- ============ 主区：左 / 中 / 右 ============ -->
+  <main class="main-grid">
+
+    <!-- ---------- 左列 ---------- -->
+    <aside class="col col-left">
+
+      <section class="panel" data-group="overview">
+        <div class="panel-hd"><i></i><h2>工程总览</h2><span class="hd-en">OVERVIEW</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="overview-row">
+            <div class="ring-holder" id="c-progressRing"></div>
+            <div class="ov-stats">
+              <div class="ov-stat"><span>合同总额</span><b><i id="v-contract">--</i><em>亿元</em></b></div>
+              <div class="ov-stat"><span>累计完成投资</span><b><i id="v-investment">--</i><em>亿元</em></b></div>
+              <div class="ov-stat"><span>安全生产天数</span><b><i id="v-safeDays">--</i><em>天</em></b></div>
+              <div class="ov-stat"><span>累计浇筑方量</span><b><i id="v-pourTotal">--</i><em>万m³</em></b></div>
+            </div>
+          </div>
+          <div class="ov-foot">
+            <span>工期进度 <b><i id="v-elapsed">--</i> / <i id="v-duration">--</i></b> 天</span>
+            <span>今日浇筑 <b id="v-pourToday">--</b> 万m³</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-group="personnel">
+        <div class="panel-hd"><i></i><h2>人员实名制管理</h2><span class="hd-en">LABOR</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="person-top">
+            <div class="big-num"><b id="v-onSite">--</b><em>人</em><small>当前在场</small></div>
+            <div class="mini-box"><span>实名登记</span><b id="v-registered">--</b><em>人</em></div>
+            <div class="mini-box"><span>今日出勤率</span><b id="v-attendance">--</b><em>%</em></div>
+            <div class="mini-box"><span>施工班组</span><b id="v-teams">--</b><em>个</em></div>
+          </div>
+          <div class="sub-title">工种分布 <span>人</span></div>
+          <div class="trade-bars" id="tradeBars"></div>
+          <div class="sub-title">24h 在场人数趋势 <span>人</span></div>
+          <div class="chart chart-line" id="c-hourly"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-group="equipment">
+        <div class="panel-hd"><i></i><h2>大型设备运行监测</h2><span class="hd-en">EQUIPMENT</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="stat-row">
+            <div class="stat-cell"><span>设备总数</span><b id="v-eqTotal">--</b></div>
+            <div class="stat-cell ok"><span>在线运行</span><b id="v-eqOnline">--</b></div>
+            <div class="stat-cell idle"><span>待机</span><b id="v-eqIdle">--</b></div>
+            <div class="stat-cell warn"><span>告警</span><b id="v-eqAlarm">--</b></div>
+          </div>
+          <div class="equip-list" id="equipList"></div>
+          <div class="util-row">综合利用率 <b id="v-util">--</b>% <div class="chart chart-spark" id="c-utilSpark"></div></div>
+        </div>
+      </section>
+
+      <section class="panel" data-group="safety">
+        <div class="panel-hd"><i></i><h2>安全管控与隐患排查</h2><span class="hd-en">SAFETY</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="safety-top">
+            <div class="ring-holder ring-sm" id="c-rectRing"></div>
+            <div class="safety-nums">
+              <div><span>今日巡检</span><b id="v-todayChecks">--</b><em>次</em></div>
+              <div><span>现存隐患</span><b id="v-hiddenDangers">--</b><em>项</em></div>
+              <div><span>本周整改</span><b class="ok-text" id="v-rectRate">--</b><em>%</em></div>
+            </div>
+          </div>
+          <div class="safety-bottom">
+            <div class="sb-left">
+              <div class="sub-title">近 7 日隐患数 <span>项</span></div>
+              <div class="chart chart-bar" id="c-weekly"></div>
+            </div>
+            <div class="sb-right">
+              <div class="sub-title">风险分级</div>
+              <div class="risk-wrap"><div class="ring-holder ring-xs" id="c-riskDonut"></div><div class="risk-legend" id="riskLegend"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ---------- 中心全景区 ---------- -->
+    <section class="center" id="center">
+      <div class="center-top">
+        <div class="mode-switch" id="modeSwitch">
+          <button class="is-active" data-mode="real"><span class="ms-ico">◉</span>实景画面</button>
+          <button data-mode="twin"><span class="ms-ico">◇</span>数字孪生</button>
+        </div>
+        <div class="center-tools">
+          <span class="view-tag" id="viewTag">视角 · 全景 180° 漫游</span>
+          <span class="yaw-tag">方位 <b id="v-yaw">+0.0°</b></span>
+          <span class="zoom-ctrl"><button id="btnZoomOut" title="拉远">－</button><b id="v-zoom">120%</b><button id="btnZoomIn" title="推进">＋</button></span>
+          <button class="tool-btn" id="btnCruise">自动巡航 · 开</button>
+          <button class="tool-btn" id="btnResetView">视角复位</button>
+        </div>
+      </div>
+
+      <div class="center-summary">
+        <div class="cs-title"><i></i>枢纽工程 · 数字孪生体 <em>HUB DIGITAL TWIN / LIVE</em></div>
+        <div class="cs-stats">
+          <div><span>监测点位</span><b>06</b><em>处</em></div>
+          <div><span>在线设备</span><b id="v-eqOnline2">--</b><em>台</em></div>
+          <div><span>数据链路</span><b class="ok-text">正常</b></div>
+          <div><span>采样间隔</span><b>2</b><em>s</em></div>
+        </div>
+      </div>
+
+      <div class="hud-left">
+        <div class="hud-line">CAM / <b id="v-camHud">CAM-01 库区全景</b></div>
+        <div class="hud-line">POS / <b>东经 118°42′ · 北纬 30°18′</b></div>
+        <div class="hud-line">ALT / <b>812 m</b> · 白昼模式</div>
+        <div class="hud-line">PAN / <b>180°</b> · YAW <b id="v-yawHud">+0.0°</b></div>
+        <div class="yaw-bar"><span>-90°</span><i><b id="yawNeedle"></b></i><span>+90°</span></div>
+        <div class="hud-line">ZOOM / <b id="v-zoomHud">120%</b> · PITCH <b id="v-pitchHud">水平 0°</b></div>
+        <div class="pitch-bar"><span>俯</span><i><b id="pitchNeedle"></b></i><span>仰</span></div>
+        <div class="hud-legend"><i></i>监测点位 06 <em>·</em> 循环 <b id="v-spotsLoop">12</b> <em>·</em> 屏内 <b id="v-spotsOn">6</b> <em>·</em> 点击查看详情</div>
+      </div>
+
+      <!-- 镜头点微缩图列表（中心区右缘，点击切换全景机位） -->
+      <div class="cam-rail" id="camRail">
+        <div class="rail-hd"><i></i><span>镜头点</span><b id="v-camCount">04</b></div>
+        <div class="rail-list" id="camRailList"></div>
+        <div class="rail-ft">CAM PRESET</div>
+      </div>
+
+      <div class="drag-hint" id="dragHint">← 拖拽平移 / 上下俯仰 · 滚轮或 ＋－ 推拉镜头 · 右侧缩略图切换镜头点 →</div>
+
+      <div class="hotspot-card" id="hotspotCard" hidden>
+        <div class="hc-hd"><div><span class="hc-code" id="hcCode">A-01</span><h3 id="hcName">大坝主体浇筑区</h3></div><button id="hcClose" aria-label="关闭">×</button></div>
+        <div class="hc-status" id="hcStatus">正常施工</div>
+        <div class="hc-metrics" id="hcMetrics"></div>
+        <div class="hc-foot">数据来源 · 现场物联网监测网关 <span id="hcTime">--:--:--</span></div>
+      </div>
+
+      <div class="video-dock" id="videoDock">
+        <div class="vd-hd"><i></i><h3>视频监控 <em>CCTV · 4 路在线</em></h3><button id="btnVideo" title="收起 / 展开">—</button></div>
+        <div class="vd-grid" id="videoGrid"></div>
+      </div>
+
+      <div class="hydro-strip" id="hydroStrip">
+        <div class="hs-item"><span>库水位</span><b id="v-level">--</b><em>m</em><small id="v-levelDelta">--</small></div>
+        <div class="hs-item"><span>入库流量</span><b id="v-inflow">--</b><em>m³/s</em></div>
+        <div class="hs-item"><span>出库流量</span><b id="v-outflow">--</b><em>m³/s</em></div>
+        <div class="hs-item"><span>当前蓄水量</span><b id="v-storage">--</b><em>亿m³</em></div>
+        <div class="hs-item"><span>坝体浇筑高程</span><b id="v-damElevation">--</b><em>m</em><small id="v-flood">汛限正常</small></div>
+      </div>
+    </section>
+
+    <!-- ---------- 右列 ---------- -->
+    <aside class="col col-right">
+
+      <section class="panel" data-group="env">
+        <div class="panel-hd"><i></i><h2>生态环保在线监测</h2><span class="hd-en">ENVIRONMENT</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="env-grid" id="envGrid"></div>
+          <div class="sub-title">PM2.5 · 24 小时趋势 <span>μg/m³</span></div>
+          <div class="chart chart-line" id="c-pm25"></div>
+          <div class="env-foot">水质 <b id="v-waterQuality">--</b> <i></i> 风向 <b id="v-windDir">--</b> <i></i> 风速 <b id="v-windSpeed">--</b> m/s</div>
+        </div>
+      </section>
+
+      <section class="panel" data-group="quality">
+        <div class="panel-hd"><i></i><h2>混凝土质量与拌合</h2><span class="hd-en">QUALITY</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="quality-top">
+            <div class="ring-holder ring-sm" id="c-passRing"></div>
+            <div class="q-stats">
+              <div><span>28d 抗压强度</span><b id="v-strength">--</b><em>MPa</em></div>
+              <div><span>入仓温度</span><b id="v-concTemp">--</b><em>℃</em></div>
+              <div><span>今日拌合盘数</span><b id="v-batches">--</b><em>盘</em></div>
+            </div>
+          </div>
+          <div class="sub-title">近 12 时段拌合量 <span>盘 / 时段</span></div>
+          <div class="chart chart-bar chart-bar-sm" id="c-pourTrend"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-group="progress">
+        <div class="panel-hd"><i></i><h2>施工进度与里程碑</h2><span class="hd-en">SCHEDULE</span><span class="live-dot"></span></div>
+        <div class="panel-bd">
+          <div class="chart-legend"><span><i class="lg-plan"></i>计划完成量</span><span><i class="lg-actual"></i>实际完成量</span><em>万m³ / 月</em></div>
+          <div class="chart chart-bar" id="c-monthly"></div>
+          <div class="sub-title">关键里程碑 <span>MILESTONE</span></div>
+          <div class="milestones" id="milestones"></div>
+        </div>
+      </section>
+
+      <section class="panel panel-alert" data-group="alerts">
+        <div class="panel-hd"><i></i><h2>实时告警与事件</h2><span class="hd-en">EVENTS</span><span class="live-dot danger"></span></div>
+        <div class="panel-bd"><div class="alert-list" id="alertList"></div></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ============ 底部事件滚动条 ============ -->
+  <footer class="ticker">
+    <div class="ticker-label"><i></i>实时事件流</div>
+    <div class="ticker-view"><div class="ticker-track" id="tickerTrack"></div></div>
+    <div class="ticker-meta"><span class="pulse-dot"></span><span id="tickerStatus">数据每 2 秒刷新</span><em>|</em><span>演示环境 · 非真实生产数据</span></div>
+  </footer>
+</div>
+
+<script src="js/sim.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/pano.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
