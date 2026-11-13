@@ -252,6 +252,31 @@ test('package.json 的 check 链包含 js/intro.js', () => {
   assert.match(pkg.scripts.check, /js\/intro\.js/);
 });
 
+/* ---------------- 9. 开场期间让出算力：后台不做过别人看不见的工作 ---------------- */
+test('app.js：开场遮罩存在期间跳过图表重绘与自动巡航（算力让给视频解码）', () => {
+  const js = read('js/app.js');
+  // 遮罩探测助手
+  assert.match(js, /introPlaying\s*=\s*\(\)\s*=>\s*!!document\.getElementById\('introOverlay'\)/,
+    '缺少遮罩探测助手');
+  // render()：首轮 init 渲染必须完整执行（后台初始化照常），其后遮罩期间跳过
+  assert.match(js, /firstRenderDone\s*&&\s*introPlaying\(\)/,
+    'render 必须在首轮渲染完成后才对遮罩期间跳过');
+  assert.match(js, /if \(hidden\) return/,
+    '遮罩期间应整体跳过 render，图表/列表/滚动都不该重绘');
+  assert.match(js, /firstRenderDone\s*=\s*true/,
+    '首轮渲染完成后必须记账');
+  // animationLoop()：遮罩期间暂停巡航
+  assert.match(js, /if \(!introPlaying\(\) && cruise/,
+    '巡航在遮罩期间必须暂停');
+});
+
+test('运行时冒烟：app.js 存在 introPlaying 探测且不影响模块加载', () => {
+  // app.js 是 IIFE，无导出；此处只确认源码结构完整可被 node --check（check 门禁覆盖）
+  const js = read('js/app.js');
+  assert.ok(js.indexOf('function render(') > 0);
+  assert.ok(js.indexOf('function animationLoop(') > 0);
+});
+
 test('nginx.conf.example 静态资源正则含 mp4，并说明 MIME 与 Range', () => {
   const conf = read('nginx.conf.example');
   const loc = conf.split('\n').find((l) => l.includes('location ~*'));

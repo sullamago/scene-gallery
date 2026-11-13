@@ -15,6 +15,11 @@
 
   const STAGE_W = 1920;
   const STAGE_H = 1080;
+  // 开场动画遮罩存在期间画面被完全遮住：跳过重复渲染与自动巡航，
+  // 把算力让给视频解码，避免开场卡顿。首轮 init 渲染不受影响；
+  // 遮罩节点被 intro.js 移除后，下一个 tick 自然恢复刷新。
+  const introPlaying = () => !!document.getElementById('introOverlay');
+  let firstRenderDone = false;
   // 4320×1080 基准循环带（源图 8640×2160，2× 分辨率）
   const BASE_W = 4320;
   const BASE_H = 1080;
@@ -476,7 +481,7 @@
   function animationLoop(t) {
     const dt = Math.min(64, Math.max(0, t - (lastFrameAt || t)));
     lastFrameAt = t;
-    if (cruise && !dragging && !activeHotspot && !paused && (t - lastDragAt > 6000)) {
+    if (!introPlaying() && cruise && !dragging && !activeHotspot && !paused && (t - lastDragAt > 6000)) {
       const limit = PAN_LIMIT * zoom;
       bgx += cruiseDir * 0.05 * dt * zoom;
       if (bgx >= limit) { bgx = limit; cruiseDir = -1; }
@@ -605,6 +610,9 @@
   /* ---------------- 单次渲染 ---------------- */
   function render(s) {
     snapshot = s;
+    const hidden = firstRenderDone && introPlaying();
+    if (hidden) return;   // 遮罩不透明且首轮渲染已完成：一切不可见，先记账不重绘
+    firstRenderDone = true;
     Object.keys(textBindings).forEach((id) => {
       const el = $(id);
       if (el) el.textContent = textBindings[id](s);
