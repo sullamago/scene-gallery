@@ -32,6 +32,7 @@ function declOf(css, selector) {
 test('Intro 导出 PHASE / 时长常量 / reduce / start', () => {
   const I = loadIntro();
   assert.deepEqual(I.PHASE, {
+    BOOT: 'boot', BOOTFX: 'bootfx',
     LOADING: 'loading', PLAYING: 'playing', LEAVING: 'leaving', DONE: 'done',
   });
   assert.equal(I.FADE_MS, 400, '淡出必须 400ms，与 CSS .4s 一致');
@@ -354,6 +355,23 @@ function fakeDom(opts) {
     remove() { loading.removed += 1; },
   });
   const pct = { textContent: '0%' };
+  const bootPower = fakeEmitter();
+  const bootSkip = fakeEmitter();
+  const bootStars = { appendChild() {} };
+  const boot = Object.assign(fakeEmitter(), {
+    classes: new Set(),
+    removed: 0,
+    classList: {
+      add(c) { boot.classes.add(c); },
+      contains(c) { return boot.classes.has(c); },
+    },
+    remove() { boot.removed += 1; },
+    querySelector(sel) {
+      return sel === '#btnBootPower' ? bootPower
+        : sel === '#btnBootSkip' ? bootSkip
+        : sel === '#bootStars' ? bootStars : null;
+    },
+  });
   const video = Object.assign(fakeEmitter(), {
     paused: false,
     muted: true,                   // 模拟 HTML 的 muted 属性初始值
@@ -382,15 +400,17 @@ function fakeDom(opts) {
     remove() { overlay.removed += 1; },
   });
   const stage = { inert: null };
+  const withBoot = !(opts && opts.noBoot);
   const document = {
     getElementById(id) {
       return ({ introOverlay: overlay, introVideo: video,
                 btnIntroSkip: skip, btnIntroSound: soundBtn,
-                introLoading: loading, introPct: pct, stage: stage })[id] || null;
+                introLoading: loading, introPct: pct, stage: stage,
+                bootOverlay: withBoot ? boot : null })[id] || null;
     },
   };
   return { document, window: win, overlay, video, source, skip, soundBtn,
-           loading, pct, stage };
+           loading, pct, stage, boot, bootPower, bootSkip, bootStars };
 }
 
 // 同步假时钟：全部用例不 await 真定时器，避免污染 node:test 自身的定时器
@@ -452,7 +472,7 @@ test('reduce：非法相位 fail-open，不会卡在未知相位', () => {
 });
 
 test('运行时：正常播完 → 淡出 400ms 后移除遮罩、恢复 inert、暂停视频', () =>
-  runIntro(null, ({ fake, advance }) => {
+  runIntro({ noBoot: true }, ({ fake, advance }) => {
     assert.equal(fake.stage.inert, true, '开场必须锁住交互');
     assert.equal(fake.window.count('keydown'), 1);
     fake.video.fire('playing');
@@ -469,7 +489,7 @@ test('运行时：正常播完 → 淡出 400ms 后移除遮罩、恢复 inert�
   }));
 
 test('运行时：source 报错（mp4 404）→ 自动放行，不用等人点跳过', () =>
-  runIntro(null, ({ fake, advance }) => {
+  runIntro({ noBoot: true }, ({ fake, advance }) => {
     fake.source.fire('error');
     advance(400);
     assert.equal(fake.overlay.removed, 1);
@@ -477,7 +497,7 @@ test('运行时：source 报错（mp4 404）→ 自动放行，不用等人点�
   }));
 
 test('运行时：video.play() 同步抛异常 → 仍自动放行（兜底定时器已先装）', () =>
-  runIntro({ playThrows: true }, ({ api, fake, timers, advance }) => {
+  runIntro({ playThrows: true, noBoot: true }, ({ api, fake, timers, advance }) => {
     fake.video.fire('canplaythrough');
     assert.ok(timers.some((t) => t.ms === api.LOAD_TIMEOUT_MS),
       '3s 兜底必须在 play() 之前安装，否则抛异常时彻底失效');
@@ -488,7 +508,7 @@ test('运行时：video.play() 同步抛异常 → 仍自动放行（兜底定�
   }));
 
 test('运行时：已开播不被 3s 超时误伤，但绝对上限会放行卡缓冲', () =>
-  runIntro(null, ({ api, fake, advance }) => {
+  runIntro({ noBoot: true }, ({ api, fake, advance }) => {
     fake.video.fire('playing');
     advance(api.LOAD_TIMEOUT_MS);
     assert.equal(fake.overlay.removed, 0, '3s 超时不能误伤已开播的视频');
@@ -499,7 +519,7 @@ test('运行时：已开播不被 3s 超时误伤，但绝对上限会放行卡�
   }));
 
 test('运行时：watchdog 按真实片长动态对齐（16.4s 长片不被 15s 掐断）', () =>
-  runIntro(null, ({ api, fake, advance }) => {
+  runIntro({ noBoot: true }, ({ api, fake, advance }) => {
     fake.video.duration = 16.44;
     fake.video.fire('loadedmetadata');   // metadata 到达：绝对上限对齐到片长 + 3s
     fake.video.fire('playing');
@@ -512,7 +532,7 @@ test('运行时：watchdog 按真实片长动态对齐（16.4s 长片不被 15s 
   }));
 
 test('运行时：跳过按钮 / ESC 均放行，重复事件只移除一次', async () => {
-  await runIntro(null, ({ fake, advance }) => {
+  await runIntro({ noBoot: true }, ({ fake, advance }) => {
     fake.skip.fire('click');
     fake.video.fire('ended');
     fake.source.fire('error');
@@ -520,7 +540,7 @@ test('运行时：跳过按钮 / ESC 均放行，重复事件只移除一次', a
     assert.equal(fake.overlay.removed, 1, '重复退出事件不能重复 remove');
     assert.equal(fake.stage.inert, false);
   });
-  await runIntro(null, ({ fake, advance }) => {
+  await runIntro({ noBoot: true }, ({ fake, advance }) => {
     fake.window.fire('keydown', { key: 'Escape' });
     advance(400);
     assert.equal(fake.overlay.removed, 1);
@@ -546,7 +566,7 @@ test('intro.js：带声优先尝试，被拒则静音重试，并有切换逻辑
 });
 
 test('运行时：等缓冲就绪才起播（canplaythrough 之前不调 play）', () =>
-  runIntro(null, ({ fake }) => {
+  runIntro({ noBoot: true }, ({ fake }) => {
     assert.equal(fake.video.playCalls, 0, '缓冲未就绪，不能提前调 play');
     assert.equal(fake.loading.removed, 0, '加载 UI 应保持显示');
     fake.video.fire('canplaythrough');
@@ -556,7 +576,7 @@ test('运行时：等缓冲就绪才起播（canplaythrough 之前不调 play）
   }));
 
 test('运行时：加载期间按缓冲进度更新百分比，缓冲覆盖全片时自动开播', () =>
-  runIntro(null, ({ fake }) => {
+  runIntro({ noBoot: true }, ({ fake }) => {
     fake.video.duration = 20.712;
     fake.video.buffered = { length: 1, end: () => 10.356 };
     fake.video.fire('progress');
@@ -570,14 +590,14 @@ test('运行时：加载期间按缓冲进度更新百分比，缓冲覆盖全�
   }));
 
 test('运行时：缓冲等待封顶 10s —— 一点数据没有则放行，有数据则尽力开播', async () => {
-  await runIntro(null, ({ api, fake, advance }) => {
+  await runIntro({ noBoot: true }, ({ api, fake, advance }) => {
     advance(api.LOAD_TIMEOUT_MS);
     assert.equal(fake.overlay.removed, 0, '缓冲等待阶段 3s 老超时不应再误伤');
     advance(api.MAX_WAIT_MS);
     assert.equal(fake.overlay.removed, 1, '10s 封顶后必须放行');
     assert.equal(fake.stage.inert, false);
   });
-  await runIntro(null, ({ api, fake, advance }) => {
+  await runIntro({ noBoot: true }, ({ api, fake, advance }) => {
     fake.video.readyState = 3;          // HAVE_FUTURE_DATA：已有部分数据
     advance(api.MAX_WAIT_MS);
     assert.equal(fake.video.playCalls, 1, '有数据就应尽力开播而非放行');
@@ -588,7 +608,7 @@ test('运行时：缓冲等待封顶 10s —— 一点数据没有则放行，�
 });
 
 test('运行时：带声被自动播放策略拒绝 → 静音重试一次，不放行不报错', () =>
-  runIntro({ playUnmutedRejects: true }, async ({ fake, advance }) => {
+  runIntro({ playUnmutedRejects: true, noBoot: true }, async ({ fake, advance }) => {
     fake.video.fire('canplaythrough');
     assert.equal(fake.video.muted, false);
     assert.equal(fake.video.playCalls, 1);
@@ -604,7 +624,7 @@ test('运行时：带声被自动播放策略拒绝 → 静音重试一次，不
   }));
 
 test('运行时：声音按钮点击翻转 muted 并同步文案', () =>
-  runIntro(null, ({ fake }) => {
+  runIntro({ noBoot: true }, ({ fake }) => {
     fake.video.fire('canplaythrough');
     assert.equal(fake.video.muted, false);
     fake.soundBtn.fire('click');
@@ -616,7 +636,7 @@ test('运行时：声音按钮点击翻转 muted 并同步文案', () =>
   }));
 
 test('运行时：被强制静音后，点击画面任意处开声；按钮点击不触发；有声时点画面不关声', () =>
-  runIntro({ playUnmutedRejects: true }, async ({ fake }) => {
+  runIntro({ playUnmutedRejects: true, noBoot: true }, async ({ fake }) => {
     fake.video.fire('canplaythrough');
     await new Promise((r) => setImmediate(r));   // 带声被拒 → 退回静音
     assert.equal(fake.video.muted, true);
@@ -632,3 +652,162 @@ test('运行时：被强制静音后，点击画面任意处开声；按钮点�
     assert.equal(fake.video.muted, false, '点画面只开不关');
   }));
 
+
+/* ---------------- 11. 启动页（boot）：点击电源按钮 → 光波 → loading → 视频 ---------------- */
+test('reduce(activate)：仅 boot → bootfx，其余相位不动', () => {
+  const I = loadIntro();
+  assert.deepEqual(I.reduce({ phase: 'boot' }, 'activate'), { phase: 'bootfx' });
+  assert.deepEqual(I.reduce({ phase: 'bootfx' }, 'activate'), { phase: 'bootfx' });
+  assert.deepEqual(I.reduce({ phase: 'loading' }, 'activate'), { phase: 'loading' });
+  assert.deepEqual(I.reduce({ phase: 'playing' }, 'activate'), { phase: 'playing' });
+});
+
+test('reduce(bootfx-done)：仅 bootfx → loading；watchdog 不得借道提前放行', () => {
+  const I = loadIntro();
+  assert.deepEqual(I.reduce({ phase: 'bootfx' }, 'bootfx-done'), { phase: 'loading' });
+  assert.deepEqual(I.reduce({ phase: 'boot' }, 'bootfx-done'), { phase: 'boot' });
+  assert.deepEqual(I.reduce({ phase: 'loading' }, 'bootfx-done'), { phase: 'loading' });
+  // 启动页误触发 video 事件（preload 自起播等）不得推进状态
+  assert.deepEqual(I.reduce({ phase: 'boot' }, 'playing'), { phase: 'boot' });
+  assert.deepEqual(I.reduce({ phase: 'bootfx' }, 'playing'), { phase: 'bootfx' });
+});
+
+test('reduce：skip 从 boot / bootfx 都能直达 leaving；空 state 仍归 loading', () => {
+  const I = loadIntro();
+  assert.deepEqual(I.reduce({ phase: 'boot' }, 'skip'), { phase: 'leaving' });
+  assert.deepEqual(I.reduce({ phase: 'bootfx' }, 'skip'), { phase: 'leaving' });
+  assert.deepEqual(I.reduce(null, 'activate'), { phase: 'loading' },
+    '无 boot DOM 的旧环境语义必须保持 loading');
+});
+
+test('Intro 导出 BOOTFX_MS（光波特效封顶 2 秒）', () => {
+  const I = loadIntro();
+  assert.equal(I.BOOTFX_MS, 2000, '2s：光波够看清，又不拖沓；同时是动画失效的兜底');
+});
+
+test('index.html：#bootOverlay 含电源按钮 / 粒子容器 / 启动页跳过，且在 introOverlay 之后', () => {
+  const html = read('index.html');
+  assert.match(html, /id="bootOverlay"/, '缺少启动页遮罩');
+  assert.match(html, /id="btnBootPower"/, '缺少电源按钮');
+  assert.match(html, /id="bootStars"/, '缺少粒子容器');
+  assert.match(html, /id="btnBootSkip"/, '缺少启动页跳过按钮');
+  assert.ok(html.indexOf('id="bootOverlay"') > html.indexOf('id="introOverlay"'),
+    'boot 遮罩应在 intro 遮罩之后（DOM 顺序上覆盖住）');
+});
+
+test('CSS：hover 光圈流动 + is-firing 能量爆发光波 + reduced-motion 降级', () => {
+  const css = read('css/style.css');
+  const overlay = declOf(css, '.boot-overlay');
+  assert.ok(overlay, '缺少 .boot-overlay 规则');
+  assert.match(overlay, /z-index:\s*10001/, '必须压在 intro 遮罩(9999)之上');
+  const flow = declOf(css, '.bp-flow');
+  assert.ok(flow, '缺少流动光圈规则');
+  assert.match(flow, /opacity:\s*0/, '默认不流动，hover 才出现');
+  assert.match(css, /\.boot-power:hover[^{]*\{[^}]*\}/, 'hover 态必须改变流动光圈');
+  assert.match(css, /is-firing/, '缺少点击特效态');
+  assert.match(css, /@keyframes bpBurst|@keyframes bootBurst/, '缺少光波扩散动画');
+  assert.match(css, /prefers-reduced-motion/,
+    '必须尊重减弱动效偏好：动画全停但功能不受影响');
+});
+
+test('intro.js：BOOT 相位下只记缓冲就绪，绝不提前 play', () => {
+  const js = read('js/intro.js');
+  assert.match(js, /bootOverlay/, '必须接入启动页节点');
+  assert.match(js, /bufferedReady/, '必须有「已缓冲就绪」记账，点击后才能无缝开播');
+  assert.match(js, /BOOTFX_MS/);
+  assert.match(js, /is-firing/, '点击后必须触发 CSS 光波');
+  assert.match(js, /btnBootPower/, '必须绑定电源按钮');
+});
+
+test('运行时（boot）：初始为 BOOT，锁交互且任何定时器都不放行', () =>
+  runIntro(null, ({ api, fake, advance }) => {
+    assert.equal(fake.stage.inert, true, '启动页期间同样锁住交互');
+    assert.equal(fake.overlay.removed, 0);
+    assert.equal(fake.boot.removed, 0);
+    // 用户在启动页停留再久也不许被任何兜底踢进大屏
+    advance(api.MAX_TOTAL_MS * 2 + api.MAX_WAIT_MS * 2);
+    assert.equal(fake.overlay.removed, 0, 'watchdog 在 BOOT 期间不得武装');
+    assert.equal(fake.boot.removed, 0);
+    assert.equal(fake.stage.inert, true);
+  }));
+
+test('运行时（boot）：BOOT 期间缓冲完成不播放；点击 → is-firing → 2s 后淡出进入 loading，已缓冲则无缝开播', () =>
+  runIntro(null, ({ api, fake, advance }) => {
+    fake.video.readyState = 4;
+    fake.video.fire('canplaythrough');
+    assert.equal(fake.video.playCalls, 0, 'BOOT 期间缓冲就绪只记账，不能播');
+    fake.bootPower.fire('click');
+    assert.equal(fake.boot.classes.has('is-firing'), true, '点击必须触发光波特效');
+    assert.equal(fake.video.playCalls, 0, '特效播放期间不抢播');
+    advance(api.BOOTFX_MS);
+    assert.equal(fake.boot.classes.has('is-leaving'), true, '特效封顶后启动页应开始淡出');
+    assert.equal(fake.boot.removed, 0, '淡出 400ms 内节点还在');
+    assert.equal(fake.video.playCalls, 1, '已缓冲：进入 loading 立即开播（无缝衔接）');
+    assert.equal(fake.overlay.removed, 0, 'intro 遮罩不受启动页淡出影响');
+    advance(api.FADE_MS);
+    assert.equal(fake.boot.removed, 1, '启动页节点淡出后必须移除');
+    assert.equal(fake.overlay.removed, 0, '视频仍在播放，intro 遮罩不能被带走');
+    assert.equal(fake.stage.inert, true, '视频期间交互继续锁定');
+  }));
+
+test('运行时（boot）：未缓冲时点击 → 进入 loading 等待百分比，canplaythrough 后开播', () =>
+  runIntro(null, ({ api, fake, advance }) => {
+    fake.bootPower.fire('click');
+    advance(api.BOOTFX_MS);
+    assert.equal(fake.video.playCalls, 0, '未就绪不许硬播');
+    assert.equal(fake.stage.inert, true);
+    fake.video.readyState = 4;
+    fake.video.fire('canplaythrough');
+    assert.equal(fake.video.playCalls, 1, '等待到就绪立即开播');
+    assert.equal(fake.video.muted, false, '点击是用户手势，带声起播');
+    fake.video.fire('playing');
+    fake.video.fire('ended');
+    advance(api.FADE_MS);
+    assert.equal(fake.overlay.removed, 1);
+    assert.equal(fake.stage.inert, false);
+  }));
+
+test('运行时（boot）：BOOT / BOOTFX 期间 ESC → 双遮罩移除、恢复交互、摘监听', () =>
+  runIntro(null, ({ api, fake, advance }) => {
+    // BOOT 下 ESC
+    fake.window.fire('keydown');
+    assert.equal(fake.overlay.classes.has('is-leaving'), true);
+    assert.equal(fake.boot.classes.has('is-leaving'), true, '启动页遮罩也要一起淡出');
+    advance(api.FADE_MS);
+    assert.equal(fake.overlay.removed, 1, 'intro 遮罩必须移除');
+    assert.equal(fake.boot.removed, 1, 'boot 遮罩必须移除');
+    assert.equal(fake.stage.inert, false);
+    assert.equal(fake.window.count('keydown'), 0, '全局监听必须摘除');
+  }));
+
+test('运行时（boot）：光波特效中 ESC 同样直达大屏，特效定时器不得复活遮罩', () =>
+  runIntro(null, ({ api, fake, advance }) => {
+    fake.bootPower.fire('click');
+    advance(api.BOOTFX_MS / 2);          // 光波进行中
+    fake.window.fire('keydown');
+    advance(api.BOOTFX_MS + api.FADE_MS);
+    assert.equal(fake.overlay.removed, 1);
+    assert.equal(fake.boot.removed, 1);
+    assert.equal(fake.stage.inert, false);
+  }));
+
+test('运行时（boot）：启动页跳过按钮 → 直达大屏（与 ESC 等价）', () =>
+  runIntro(null, ({ api, fake, advance }) => {
+    fake.bootSkip.fire('click');
+    advance(api.FADE_MS);
+    assert.equal(fake.overlay.removed, 1);
+    assert.equal(fake.boot.removed, 1);
+    assert.equal(fake.stage.inert, false);
+  }));
+
+test('运行时（回归）：无 #bootOverlay 的环境 → 直接 LOADING，老链路原样可用', () =>
+  runIntro({ noBoot: true }, ({ fake, advance }) => {
+    fake.video.readyState = 4;
+    fake.video.fire('canplaythrough');
+    assert.equal(fake.video.playCalls, 1, '缺 boot 节点必须退回旧行为立即开播');
+    assert.equal(fake.stage.inert, true);
+    fake.video.fire('ended');
+    advance(400);
+    assert.equal(fake.overlay.removed, 1);
+    assert.equal(fake.stage.inert, false);
+  }));

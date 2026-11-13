@@ -497,3 +497,40 @@ body.is-immersive .pano-exit{display:flex;animation:panoExitIn .6s cubic-bezier(
 @keyframes introSpin{to{transform:rotate(360deg)}}
 .intro-loading-text{font-size:14px;letter-spacing:2px;color:#d8ecff;background:rgba(3,18,36,.68);border:1px solid rgba(0,212,255,.35);padding:8px 22px;border-radius:999px}
 .intro-loading-text b{font-family:var(--num-font);color:var(--cyan-2);margin-left:6px}
+
+/* ============ 启动页：电源按钮 + 粒子星河 + 点击光波 ============ */
+.boot-overlay{position:fixed;inset:0;z-index:10001;background:#020a14;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
+.boot-overlay.is-leaving{opacity:0;pointer-events:none}
+.boot-stars{position:absolute;inset:0;pointer-events:none}
+.boot-stars span{position:absolute;width:var(--size,2px);height:var(--size,2px);border-radius:50%;background:#9fdcff;box-shadow:0 0 6px rgba(0,212,255,.8);opacity:.15;animation:bpTwinkle var(--dur,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+@keyframes bpTwinkle{50%{opacity:.9}}
+.boot-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .3s ease}
+.boot-power{position:relative;width:132px;height:132px;border-radius:50%;border:1px solid rgba(0,212,255,.45);background:radial-gradient(circle at 50% 42%,rgba(0,60,110,.55),rgba(3,18,36,.75));color:var(--cyan-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .25s ease,box-shadow .3s ease}
+.boot-power:hover{box-shadow:0 0 42px rgba(0,190,255,.35)}
+.boot-power .bp-icon{width:52px;height:52px;filter:drop-shadow(0 0 8px rgba(0,212,255,.55))}
+/* 呼吸光弧：常态缓慢脉动 */
+.bp-breathe{position:absolute;inset:10px;border-radius:50%;border:1px solid rgba(0,212,255,.5);opacity:.5;animation:bpBreathe 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes bpBreathe{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.8;transform:scale(1.04)}}
+/* 流动光圈：默认隐形，hover 才亮起并旋转（流动感） */
+.bp-flow{position:absolute;inset:-16px;border-radius:50%;opacity:0;transition:opacity .35s ease;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 38%,rgba(0,212,255,.95) 50%,rgba(0,150,255,.4) 58%,transparent 68% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px))}
+.boot-power:hover .bp-flow,.boot-power:focus-visible .bp-flow{opacity:1;animation:bpFlow 1.6s linear infinite}
+@keyframes bpFlow{to{transform:rotate(360deg)}}
+/* 点击特效：按压回弹 + 光波一圈圈荡开铺满全屏 */
+.boot-overlay.is-firing .boot-power{transform:scale(.92)}
+.boot-overlay.is-firing .boot-power:hover{transform:scale(.94)}
+.bp-burst{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(0,212,255,.75);box-shadow:0 0 24px rgba(0,212,255,.4),inset 0 0 18px rgba(0,212,255,.3);opacity:0;pointer-events:none}
+.boot-overlay.is-firing .bp-burst-a{animation:bpBurst .9s ease-out forwards}
+.boot-overlay.is-firing .bp-burst-b{animation:bpBurst .9s ease-out .25s forwards;border-color:rgba(120,230,255,.6)}
+@keyframes bpBurst{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(30)}}
+.boot-overlay.is-firing .boot-center,.boot-overlay.is-firing .boot-skip{opacity:0}
+.boot-title{font-size:30px;font-weight:600;letter-spacing:8px;color:#eaf6ff;text-shadow:0 0 24px rgba(0,190,255,.45);margin:6px 0 0}
+.boot-sub{font-size:13px;letter-spacing:4px;color:var(--cyan-2);opacity:.85;margin:0}
+.boot-sub em{display:block;font-size:10px;letter-spacing:3px;color:var(--muted);font-style:normal;margin-top:4px}
+.boot-hint{font-size:12px;letter-spacing:2px;color:#9fc6e0;margin:10px 0 0;animation:bpBreathe 2.6s ease-in-out infinite}
+.boot-skip{position:absolute;top:24px;right:28px;display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:13px;letter-spacing:1px;color:var(--cyan-2);background:rgba(3,18,36,.6);border:1px solid rgba(0,212,255,.5);box-shadow:0 0 20px rgba(0,190,255,.22);cursor:pointer;transition:opacity .3s ease,background .2s,color .2s}
+.boot-skip small{font-size:10px;color:var(--muted);font-family:var(--num-font);border-left:1px solid rgba(0,212,255,.3);padding-left:10px}
+.boot-skip:hover{background:rgba(0,170,255,.3);color:#fff}
+/* 尊重减弱动效偏好：氛围动画全停，功能不受影响（状态机走定时器） */
+@media (prefers-reduced-motion: reduce){
+  .boot-stars span,.bp-breathe,.boot-power:hover .bp-flow,.boot-power:focus-visible .bp-flow,.bp-burst,.boot-hint{animation:none!important}
+}

@@ -269,6 +269,27 @@
   <button class="intro-skip" id="btnIntroSkip" type="button">跳过 <small>ESC</small></button>
 </div>
 
+<!-- ============ 启动页：电源按钮 → 点击光波 → 开场动画 → 大屏 ============ -->
+<div class="boot-overlay" id="bootOverlay">
+  <div class="boot-stars" id="bootStars" aria-hidden="true"></div>
+  <div class="boot-center">
+    <button class="boot-power" id="btnBootPower" type="button" aria-label="启动系统，进入智慧工地数字孪生管控平台">
+      <span class="bp-breathe" aria-hidden="true"></span>
+      <span class="bp-flow" aria-hidden="true"></span>
+      <span class="bp-burst bp-burst-a" aria-hidden="true"></span>
+      <span class="bp-burst bp-burst-b" aria-hidden="true"></span>
+      <svg class="bp-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="84 9" transform="rotate(118 24 24)"></circle>
+        <line x1="24" y1="9" x2="24" y2="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></line>
+      </svg>
+    </button>
+    <h2 class="boot-title">青峦水利枢纽工程</h2>
+    <p class="boot-sub">智慧工地数字孪生管控平台 <em>SMART CONSTRUCTION DIGITAL TWIN</em></p>
+    <p class="boot-hint">点击电源按钮 · 启动系统</p>
+  </div>
+  <button class="boot-skip" id="btnBootSkip" type="button">跳过 <small>ESC</small></button>
+</div>
+
 <script src="js/sim.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/pano.js"></script>
