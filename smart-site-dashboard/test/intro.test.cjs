@@ -277,6 +277,44 @@ test('运行时冒烟：app.js 存在 introPlaying 探测且不影响模块加�
   assert.ok(js.indexOf('function animationLoop(') > 0);
 });
 
+/* ---------------- 10. 加载等待阶段：缓冲就绪再开播，慢网不卡死 ---------------- */
+test('遮罩里有加载等待 UI（spinner + 缓冲百分比）', () => {
+  const html = read('index.html');
+  const at = html.indexOf('introOverlay');
+  const end = html.indexOf('</div>', html.indexOf('btnIntroSkip'));
+  const overlayPart = html.slice(at, end);
+  assert.match(overlayPart, /id="introLoading"/, '缺少加载容器');
+  assert.match(overlayPart, /id="introPct"/, '缺少缓冲百分比元素');
+  assert.ok(overlayPart.indexOf('introLoading') < overlayPart.indexOf('btnIntroSound'),
+    '加载 UI 应在按钮之前');
+});
+
+test('CSS 有加载 UI 样式与 spinner 动画', () => {
+  const css = read('css/style.css');
+  const loading = declOf(css, '.intro-loading');
+  assert.ok(loading, '缺少 .intro-loading 规则');
+  assert.match(loading, /display:\s*flex/);
+  const spinner = declOf(css, '.intro-spinner');
+  assert.ok(spinner, '缺少 .intro-spinner 规则');
+  assert.match(spinner, /animation:\s*introSpin/);
+  assert.match(css, /@keyframes introSpin/);
+});
+
+test('Intro 导出 MAX_WAIT_MS（缓冲等待封顶 10 秒）', () => {
+  const I = loadIntro();
+  assert.equal(I.MAX_WAIT_MS, 10000, '10s：够快网缓冲完，又不会让慢网用户干等');
+});
+
+test('intro.js：监听 canplaythrough、按缓冲进度刷新百分比', () => {
+  const js = read('js/intro.js');
+  assert.match(js, /addEventListener\(\s*['"]canplaythrough['"]/,
+    '浏览器确认能流畅播完才开播');
+  assert.match(js, /addEventListener\(\s*['"]progress['"]/,
+    '缺少 progress 监听，百分比不会更新');
+  assert.match(js, /introPct/);
+  assert.match(js, /MAX_WAIT_MS\s*=\s*10000/);
+});
+
 test('nginx.conf.example 静态资源正则含 mp4，并说明 MIME 与 Range', () => {
   const conf = read('nginx.conf.example');
   const loc = conf.split('\n').find((l) => l.includes('location ~*'));
@@ -311,10 +349,18 @@ function fakeDom(opts) {
     textContent: '🔇 声音开',
     setAttribute() {},
   });
+  const loading = Object.assign(fakeEmitter(), {
+    removed: 0,
+    remove() { loading.removed += 1; },
+  });
+  const pct = { textContent: '0%' };
   const video = Object.assign(fakeEmitter(), {
     paused: false,
     muted: true,                   // 模拟 HTML 的 muted 属性初始值
     playCalls: 0,
+    readyState: 0,
+    duration: NaN,
+    buffered: { length: 0, end: () => 0 },
     querySelector(sel) { return sel === 'source' ? source : null; },
     play() {
       video.playCalls += 1;
@@ -339,10 +385,12 @@ function fakeDom(opts) {
   const document = {
     getElementById(id) {
       return ({ introOverlay: overlay, introVideo: video,
-                btnIntroSkip: skip, btnIntroSound: soundBtn, stage: stage })[id] || null;
+                btnIntroSkip: skip, btnIntroSound: soundBtn,
+                introLoading: loading, introPct: pct, stage: stage })[id] || null;
     },
   };
-  return { document, window: win, overlay, video, source, skip, soundBtn, stage };
+  return { document, window: win, overlay, video, source, skip, soundBtn,
+           loading, pct, stage };
 }
 
 // 同步假时钟：全部用例不 await 真定时器，避免污染 node:test 自身的定时器
@@ -354,23 +402,29 @@ async function runIntro(opts, actions) {
     st: global.setTimeout, ct: global.clearTimeout,
   };
   const timers = [];
+  let clock = 0;   // 累计时钟：定时器记录到期时刻，advance 按时间顺序推进
   global.document = fake.document;
   global.window = fake.window;
   global.setTimeout = (fn, ms) => {
-    timers.push({ fn, ms, cleared: false, done: false });
+    timers.push({ fn, ms, at: clock + (ms || 0), cleared: false, done: false });
     return timers.length;
   };
   global.clearTimeout = (id) => { if (timers[id - 1]) timers[id - 1].cleared = true; };
   delete require.cache[file];
   try {
     const api = require(file); // UMD 在 document 存在时自动 start()
-    const advance = (ms) => {
+    const advance = (step) => {
+      const target = clock + step;
       for (let guard = 0; guard < 50; guard += 1) {
-        const due = timers.find((t) => !t.cleared && !t.done && t.ms <= ms);
+        // 按到期时刻升序处理；回调里新装的定时器只要 <= target 也会级联执行
+        const due = timers.filter((t) => !t.cleared && !t.done && t.at <= target)
+          .sort((a, b) => a.at - b.at)[0];
         if (!due) break;
+        clock = due.at;
         due.done = true;
         due.fn();
       }
+      clock = target;
     };
     // 全程 await：异步用例在 finally 恢复全局之前跑完，假时钟始终生效
     await actions({ api, fake, timers, advance });
@@ -397,7 +451,7 @@ test('reduce：非法相位 fail-open，不会卡在未知相位', () => {
   assert.deepEqual(I.reduce({ phase: 'garbage' }, 'timeout'), { phase: 'leaving' });
 });
 
-test('运行时：正常播完 → 淡出 400ms 后移除遮罩、恢复 inert、暂停视频', () => {
+test('运行时：正常播完 → 淡出 400ms 后移除遮罩、恢复 inert、暂停视频', () =>
   runIntro(null, ({ fake, advance }) => {
     assert.equal(fake.stage.inert, true, '开场必须锁住交互');
     assert.equal(fake.window.count('keydown'), 1);
@@ -412,40 +466,28 @@ test('运行时：正常播完 → 淡出 400ms 后移除遮罩、恢复 inert�
     assert.equal(fake.stage.inert, false, '放行必须恢复交互');
     assert.equal(fake.video.paused, true, '放行后视频应停止解码');
     assert.equal(fake.window.count('keydown'), 0, 'ESC 监听必须摘除');
-  });
-});
+  }));
 
-test('运行时：source 报错（mp4 404）→ 自动放行，不用等人点跳过', () => {
+test('运行时：source 报错（mp4 404）→ 自动放行，不用等人点跳过', () =>
   runIntro(null, ({ fake, advance }) => {
     fake.source.fire('error');
     advance(400);
     assert.equal(fake.overlay.removed, 1);
     assert.equal(fake.stage.inert, false);
-  });
-});
+  }));
 
-test('运行时：video.play() 同步抛异常 → 仍自动放行（兜底定时器已先装）', () => {
+test('运行时：video.play() 同步抛异常 → 仍自动放行（兜底定时器已先装）', () =>
   runIntro({ playThrows: true }, ({ api, fake, timers, advance }) => {
+    fake.video.fire('canplaythrough');
     assert.ok(timers.some((t) => t.ms === api.LOAD_TIMEOUT_MS),
       '3s 兜底必须在 play() 之前安装，否则抛异常时彻底失效');
     assert.equal(fake.overlay.classes.has('is-leaving'), true, '同步异常未转成放行事件');
     advance(400);
     assert.equal(fake.overlay.removed, 1);
     assert.equal(fake.stage.inert, false);
-  });
-});
+  }));
 
-test('运行时：3s 未开播 → 超时放行', () => {
-  runIntro(null, ({ api, fake, advance }) => {
-    advance(api.LOAD_TIMEOUT_MS - 1);
-    assert.equal(fake.overlay.removed, 0);
-    advance(api.LOAD_TIMEOUT_MS);
-    assert.equal(fake.overlay.removed, 1);
-    assert.equal(fake.stage.inert, false);
-  });
-});
-
-test('运行时：已开播不被 3s 超时误伤，但绝对上限会放行卡缓冲', () => {
+test('运行时：已开播不被 3s 超时误伤，但绝对上限会放行卡缓冲', () =>
   runIntro(null, ({ api, fake, advance }) => {
     fake.video.fire('playing');
     advance(api.LOAD_TIMEOUT_MS);
@@ -454,10 +496,9 @@ test('运行时：已开播不被 3s 超时误伤，但绝对上限会放行卡�
     advance(api.MAX_TOTAL_MS + 500); // 模拟既不 ended 也不 error 的卡缓冲
     assert.equal(fake.overlay.removed, 1, '绝对上限必须放行卡死的播放');
     assert.equal(fake.stage.inert, false);
-  });
-});
+  }));
 
-test('运行时：watchdog 按真实片长动态对齐（16.4s 长片不被 15s 掐断）', () => {
+test('运行时：watchdog 按真实片长动态对齐（16.4s 长片不被 15s 掐断）', () =>
   runIntro(null, ({ api, fake, advance }) => {
     fake.video.duration = 16.44;
     fake.video.fire('loadedmetadata');   // metadata 到达：绝对上限对齐到片长 + 3s
@@ -468,11 +509,10 @@ test('运行时：watchdog 按真实片长动态对齐（16.4s 长片不被 15s 
     advance(16440 + api.WATCHDOG_MARGIN_MS + api.FADE_MS + 1);
     assert.equal(fake.overlay.removed, 1, '对齐后的 watchdog 应在片长+余量时放行');
     assert.equal(fake.stage.inert, false);
-  });
-});
+  }));
 
-test('运行时：跳过按钮 / ESC 均放行，重复事件只移除一次', () => {
-  runIntro(null, ({ fake, advance }) => {
+test('运行时：跳过按钮 / ESC 均放行，重复事件只移除一次', async () => {
+  await runIntro(null, ({ fake, advance }) => {
     fake.skip.fire('click');
     fake.video.fire('ended');
     fake.source.fire('error');
@@ -480,7 +520,7 @@ test('运行时：跳过按钮 / ESC 均放行，重复事件只移除一次', (
     assert.equal(fake.overlay.removed, 1, '重复退出事件不能重复 remove');
     assert.equal(fake.stage.inert, false);
   });
-  runIntro(null, ({ fake, advance }) => {
+  await runIntro(null, ({ fake, advance }) => {
     fake.window.fire('keydown', { key: 'Escape' });
     advance(400);
     assert.equal(fake.overlay.removed, 1);
@@ -505,15 +545,51 @@ test('intro.js：带声优先尝试，被拒则静音重试，并有切换逻辑
   assert.match(js, /!\s*video\.muted/, '切换按钮必须翻转 muted');
 });
 
-test('运行时：起播先尝试带声（muted=false 才调 play）', () => {
+test('运行时：等缓冲就绪才起播（canplaythrough 之前不调 play）', () =>
   runIntro(null, ({ fake }) => {
-    assert.equal(fake.video.muted, false, '第一次 play 必须带声');
-    assert.equal(fake.video.playCalls, 1);
+    assert.equal(fake.video.playCalls, 0, '缓冲未就绪，不能提前调 play');
+    assert.equal(fake.loading.removed, 0, '加载 UI 应保持显示');
+    fake.video.fire('canplaythrough');
+    assert.equal(fake.video.playCalls, 1, '就绪后应立即起播');
+    assert.equal(fake.video.muted, false, '起播必须先尝试带声');
+    assert.equal(fake.loading.removed, 1, '起播后加载 UI 必须移除');
+  }));
+
+test('运行时：加载期间按缓冲进度更新百分比，缓冲覆盖全片时自动开播', () =>
+  runIntro(null, ({ fake }) => {
+    fake.video.duration = 20.712;
+    fake.video.buffered = { length: 1, end: () => 10.356 };
+    fake.video.fire('progress');
+    assert.ok(fake.pct.textContent.indexOf('50%') >= 0, '百分比应随缓冲更新');
+    assert.equal(fake.video.playCalls, 0, '半程缓冲不该提前开播');
+    fake.video.buffered = { length: 1, end: () => 20.712 };
+    fake.video.fire('progress');
+    assert.ok(fake.pct.textContent.indexOf('100%') >= 0);
+    assert.equal(fake.video.playCalls, 1, '全片缓冲完成应自动开播');
+    assert.equal(fake.loading.removed, 1);
+  }));
+
+test('运行时：缓冲等待封顶 10s —— 一点数据没有则放行，有数据则尽力开播', async () => {
+  await runIntro(null, ({ api, fake, advance }) => {
+    advance(api.LOAD_TIMEOUT_MS);
+    assert.equal(fake.overlay.removed, 0, '缓冲等待阶段 3s 老超时不应再误伤');
+    advance(api.MAX_WAIT_MS);
+    assert.equal(fake.overlay.removed, 1, '10s 封顶后必须放行');
+    assert.equal(fake.stage.inert, false);
+  });
+  await runIntro(null, ({ api, fake, advance }) => {
+    fake.video.readyState = 3;          // HAVE_FUTURE_DATA：已有部分数据
+    advance(api.MAX_WAIT_MS);
+    assert.equal(fake.video.playCalls, 1, '有数据就应尽力开播而非放行');
+    fake.video.fire('playing');        // 阻断起播后 3s 兜底，避免级联离开
+    assert.equal(fake.overlay.removed, 0);
+    assert.equal(fake.stage.inert, true, '开播成功不放行');
   });
 });
 
 test('运行时：带声被自动播放策略拒绝 → 静音重试一次，不放行不报错', () =>
   runIntro({ playUnmutedRejects: true }, async ({ fake, advance }) => {
+    fake.video.fire('canplaythrough');
     assert.equal(fake.video.muted, false);
     assert.equal(fake.video.playCalls, 1);
     await new Promise((r) => setImmediate(r));   // 等 rejected promise 的 catch 微任务
@@ -527,8 +603,9 @@ test('运行时：带声被自动播放策略拒绝 → 静音重试一次，不
     assert.equal(fake.stage.inert, false);
   }));
 
-test('运行时：声音按钮点击翻转 muted 并同步文案', () => {
+test('运行时：声音按钮点击翻转 muted 并同步文案', () =>
   runIntro(null, ({ fake }) => {
+    fake.video.fire('canplaythrough');
     assert.equal(fake.video.muted, false);
     fake.soundBtn.fire('click');
     assert.equal(fake.video.muted, true, '点一次静音');
@@ -536,11 +613,11 @@ test('运行时：声音按钮点击翻转 muted 并同步文案', () => {
     fake.soundBtn.fire('click');
     assert.equal(fake.video.muted, false, '再点一次开声音');
     assert.ok(fake.soundBtn.textContent.indexOf('静音') >= 0, '有声时按钮应提示静音');
-  });
-});
+  }));
 
 test('运行时：被强制静音后，点击画面任意处开声；按钮点击不触发；有声时点画面不关声', () =>
   runIntro({ playUnmutedRejects: true }, async ({ fake }) => {
+    fake.video.fire('canplaythrough');
     await new Promise((r) => setImmediate(r));   // 带声被拒 → 退回静音
     assert.equal(fake.video.muted, true);
     // 点在按钮上：不触发画面开声（按钮有自己的语义）

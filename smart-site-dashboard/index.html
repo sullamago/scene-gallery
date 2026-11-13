@@ -261,6 +261,10 @@
   <video class="intro-video" id="introVideo" muted playsinline preload="auto" poster="assets/intro-poster.jpg">
     <source src="assets/intro-flyover.mp4" type="video/mp4">
   </video>
+  <div class="intro-loading" id="introLoading" role="status" aria-live="polite">
+    <div class="intro-spinner"></div>
+    <div class="intro-loading-text">正在加载开场动画 <b id="introPct">0%</b></div>
+  </div>
   <button class="intro-sound" id="btnIntroSound" type="button" aria-label="声音开">🔇 声音开</button>
   <button class="intro-skip" id="btnIntroSkip" type="button">跳过 <small>ESC</small></button>
 </div>

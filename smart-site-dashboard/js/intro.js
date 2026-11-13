@@ -15,7 +15,8 @@
     LOADING: 'loading', PLAYING: 'playing', LEAVING: 'leaving', DONE: 'done',
   };
   const FADE_MS = 400;            // 与 CSS .4s 淡出保持一致
-  const LOAD_TIMEOUT_MS = 3000;  // 3s 未进入 playing 即放行
+  const LOAD_TIMEOUT_MS = 3000;  // 起播后 3s 未收到 playing 即放行（起播失败的兜底）
+  const MAX_WAIT_MS = 10000;     // 缓冲等待封顶：10s 内没缓冲好就尽力开播或放行
   const MAX_TOTAL_MS = 15000;    // 绝对上限的回退值（元数据缺失时）；
                                  // 拿到真实片长后会对齐到 duration + 3s，长片不会被掐断
   const WATCHDOG_MARGIN_MS = 3000;
@@ -49,14 +50,18 @@
     const video = document.getElementById('introVideo');
     const skip = document.getElementById('btnIntroSkip');
     const soundBtn = document.getElementById('btnIntroSound');
+    const loading = document.getElementById('introLoading');
+    const pct = document.getElementById('introPct');
     const stage = document.getElementById('stage');
     if (!overlay || !video || !stage) return;
 
     const source = video.querySelector('source');
     let state = { phase: PHASE.LOADING };
     let loadTimer = null;
+    let waitTimer = null;
     let watchdogTimer = null;
     let released = false;
+    let played = false;          // beginPlay 只允许一次
 
     function release() {
       if (released) return;
@@ -88,6 +93,7 @@
     function leave() {
       overlay.classList.add('is-leaving');
       clearTimeout(loadTimer);
+      clearTimeout(waitTimer);
       clearTimeout(watchdogTimer);
       setTimeout(function () {
         try { video.pause(); } catch (e) { /* 节点即将移除，忽略 */ }
@@ -137,13 +143,30 @@
     });
     window.addEventListener('keydown', onKeydown);
 
-    // 两个兜底定时器必须先装：play() 同步抛异常时自动放行依然有效。
     // watchdog 不复用 'timeout'（那会误伤 playing），改用 'skip' 走绝对上限。
     armWatchdog(MAX_TOTAL_MS);
-    loadTimer = setTimeout(function () { dispatch('timeout'); }, LOAD_TIMEOUT_MS);
     // metadata 通常随 faststart 很快就绪；两种到达方式都接住
     video.addEventListener('loadedmetadata', alignWatchdog);
     if (video.readyState >= 1) alignWatchdog();
+
+    /* ---------- 加载等待阶段：缓冲就绪才开播，避免边下边播卡住 ---------- */
+    // 缓冲进度：能流畅播完全片（canplaythrough）、或已缓冲整片，才是「就绪」。
+    // 视频越大越值得等：8MB 级别在慢网下提前开播必然中途卡缓冲。
+    function updateProgress() {
+      if (pct) {
+        const d = video.duration;
+        if (typeof d === 'number' && isFinite(d) && d > 0) {
+          try {
+            const b = video.buffered;
+            if (b && b.length) {
+              const end = b.end(b.length - 1);
+              pct.textContent = Math.max(0, Math.min(100, Math.round(end / d * 100))) + '%';
+              if (end >= d - 0.05) beginPlay();  // 已缓冲整片：立即开播
+            }
+          } catch (e) { /* TimeRanges 异常时保持当前文案 */ }
+        }
+      }
+    }
 
     // 主动起播：先带声尝试（允许的浏览器直接有声播放）；
     // 被自动播放策略拒绝则退回静音重试一次；两次都失败才放行。
@@ -168,12 +191,31 @@
         else dispatch('error');
       }
     }
-    video.muted = false;   // 覆盖 HTML 的 muted 属性，先争取带声播放
-    syncSoundBtn();
-    tryPlay();
+
+    function beginPlay() {
+      if (played) return;
+      played = true;
+      if (loading) { try { loading.remove(); } catch (e) { /* ignore */ } }
+      clearTimeout(waitTimer);
+      // 3s 起播兜底必须先装：play() 同步抛异常时自动放行依然有效
+      loadTimer = setTimeout(function () { dispatch('timeout'); }, LOAD_TIMEOUT_MS);
+      video.muted = false;   // 覆盖 HTML 的 muted 属性，先争取带声播放
+      syncSoundBtn();
+      tryPlay();
+    }
+
+    video.addEventListener('canplaythrough', beginPlay);  // 浏览器确认能流畅播完
+    video.addEventListener('progress', updateProgress);
+    if (video.readyState >= 4) beginPlay();               // 缓冲早已完成
+    // 封顶：10s 还没就绪——有部分数据就尽力开播，一点数据没有就放行
+    waitTimer = setTimeout(function () {
+      if (video.readyState >= 3) beginPlay();
+      else dispatch('timeout');
+    }, MAX_WAIT_MS);
   }
 
-  const api = { PHASE, FADE_MS, LOAD_TIMEOUT_MS, MAX_TOTAL_MS, WATCHDOG_MARGIN_MS, reduce, start };
+  const api = { PHASE, FADE_MS, LOAD_TIMEOUT_MS, MAX_WAIT_MS, MAX_TOTAL_MS,
+                WATCHDOG_MARGIN_MS, reduce, start };
   // 仅在浏览器自动执行；Node require / 服务端渲染下不得触碰 DOM
   if (typeof document !== 'undefined') start();
   return api;

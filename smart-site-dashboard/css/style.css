@@ -491,3 +491,9 @@ body.is-immersive .pano-exit{display:flex;animation:panoExitIn .6s cubic-bezier(
 .intro-skip small{font-size:10px;color:var(--muted);font-family:var(--num-font);border-left:1px solid rgba(0,212,255,.3);padding-left:10px}
 .intro-sound{right:158px}
 .intro-sound:hover,.intro-skip:hover{background:rgba(0,170,255,.3);color:#fff}
+/* 开场动画加载等待：缓冲就绪前显示进度，避免视频边下边播卡住 */
+.intro-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(2,10,20,.45)}
+.intro-spinner{width:54px;height:54px;border:3px solid rgba(0,212,255,.16);border-top-color:var(--cyan-2);border-radius:50%;animation:introSpin 1s linear infinite}
+@keyframes introSpin{to{transform:rotate(360deg)}}
+.intro-loading-text{font-size:14px;letter-spacing:2px;color:#d8ecff;background:rgba(3,18,36,.68);border:1px solid rgba(0,212,255,.35);padding:8px 22px;border-radius:999px}
+.intro-loading-text b{font-family:var(--num-font);color:var(--cyan-2);margin-left:6px}
