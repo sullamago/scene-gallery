@@ -38,7 +38,7 @@ def set_pbr(mat, base, metallic, roughness, alpha=1.0,
 
 
 # ---- remove old versions so material names stay clean ----
-for _nm in ("M_Frame_Grey", "M_Glass_Blue", "M_Slab_Blue", "M_TopLight"):
+for _nm in ("M_Frame_Grey", "M_Glass_Blue", "M_Slab_Blue", "M_TopLight", "M_Roof_Grey"):
     for _m in list(bpy.data.materials):
         if _m.name == _nm or _m.name.startswith(_nm + "."):
             bpy.data.materials.remove(_m)
@@ -135,11 +135,11 @@ def rring(z0, z1, t=0.35):
 rbox(0, 0, 71.95, X1, Y1, 72.40)
 # parapet wall, sunk 0.05 into the deck to avoid a coplanar contact face
 rring(72.35, 73.60, t=0.35)
-# stair head-house rising from the core
-rbox(12.0, 6.0, 72.40, 18.0, 12.0, 75.40)
-# two rooftop plant rooms
-rbox(2.0, 1.8, 72.40, 8.0, 5.2, 74.20)
-rbox(22.0, 12.8, 72.40, 28.0, 16.2, 73.80)
+# Rooftop volumes start at 72.35 (sunk 0.05 into the deck) so their bottom
+# faces are never coplanar with the deck top at 72.40.
+rbox(12.0, 6.0, 72.35, 18.0, 12.0, 75.40)
+rbox(2.0, 1.8, 72.35, 8.0, 5.2, 74.20)
+rbox(22.0, 12.8, 72.35, 28.0, 16.2, 73.80)
 
 me = bpy.data.meshes.new("ROOF_mesh")
 me.from_pydata(roof_v, [], roof_f)
