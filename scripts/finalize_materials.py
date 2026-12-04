@@ -64,6 +64,11 @@ mat_toplight = bpy.data.materials.new("M_TopLight")
 set_pbr(mat_toplight, (0.05, 0.10, 0.15), 0.0, 0.30, 1.0,
         (0.13, 0.91, 1.0), 4.0)
 
+# solid roof: opaque, so looking down never sees 20 stacked glass slabs
+mat_roof = bpy.data.materials.new("M_Roof_Grey")
+set_pbr(mat_roof, (0.300, 0.320, 0.345), 0.05, 0.78, 1.0,
+        (0.06, 0.07, 0.09), 0.25)
+
 ASSIGN = {
     "COLUMNS": mat_frame,
     "BEAMS": mat_frame,
@@ -81,10 +86,11 @@ for obj in bpy.data.objects:
         obj.data.materials.append(ASSIGN[obj.name])
         print("MAT", obj.name, "->", ASSIGN[obj.name].name)
 
-# ---- top light bands (new geometry) ----
-old = bpy.data.objects.get("TOP_LIGHT")
-if old:
-    bpy.data.objects.remove(old, do_unlink=True)
+# ---- remove previously generated roof parts ----
+for _on in ("TOP_LIGHT", "ROOF_SLAB", "ROOF_BUILD"):
+    _o = bpy.data.objects.get(_on)
+    if _o:
+        bpy.data.objects.remove(_o, do_unlink=True)
 
 verts, faces = [], []
 
@@ -107,16 +113,62 @@ def ring(z0, z1, t=T):
     box(verts, faces, 0, t, z0, t, Y1 - t, z1)
     box(verts, faces, X1 - t, t, z0, X1, Y1 - t, z1)
 
-# Single parapet band only. Starts at 72.05 so it never shares a plane with
-# the column tops (z=72.0) or the exterior wall faces -> no z-fighting.
-ring(72.05, 72.90, t=0.42)
+# ================= OPAQUE ROOF =================
+# A solid roof deck means looking straight down never sees the 20 stacked
+# glass slabs -> the top-view flicker source disappears entirely.
+roof_v, roof_f = [], []
 
-me = bpy.data.meshes.new("TOP_LIGHT_mesh")
-me.from_pydata(verts, [], faces)
+
+def rbox(x0, y0, z0, x1, y1, z1):
+    box(roof_v, roof_f, x0, y0, z0, x1, y1, z1)
+
+
+def rring(z0, z1, t=0.35):
+    box(roof_v, roof_f, 0, 0, z0, X1, t, z1)
+    box(roof_v, roof_f, 0, Y1 - t, z0, X1, Y1, z1)
+    box(roof_v, roof_f, 0, t, z0, t, Y1 - t, z1)
+    box(roof_v, roof_f, X1 - t, t, z0, X1, Y1 - t, z1)
+
+
+# roof deck: starts at 71.95 so it overlaps (never shares a plane with)
+# the slab top and column tops at z=72.0
+rbox(0, 0, 71.95, X1, Y1, 72.40)
+# parapet wall, sunk 0.05 into the deck to avoid a coplanar contact face
+rring(72.35, 73.60, t=0.35)
+# stair head-house rising from the core
+rbox(12.0, 6.0, 72.40, 18.0, 12.0, 75.40)
+# two rooftop plant rooms
+rbox(2.0, 1.8, 72.40, 8.0, 5.2, 74.20)
+rbox(22.0, 12.8, 72.40, 28.0, 16.2, 73.80)
+
+me = bpy.data.meshes.new("ROOF_mesh")
+me.from_pydata(roof_v, [], roof_f)
 me.update()
-obj = bpy.data.objects.new("TOP_LIGHT", me)
+roof_obj = bpy.data.objects.new("ROOF_SLAB", me)
+bpy.context.collection.objects.link(roof_obj)
+me.materials.append(mat_roof)
+print("ROOF verts", len(roof_v), "faces", len(roof_f))
+
+# ================= GLOWING CROWN BAND =================
+band_v, band_f = [], []
+
+
+def bring(z0, z1, t=0.30):
+    box(band_v, band_f, 0, 0, z0, X1, t, z1)
+    box(band_v, band_f, 0, Y1 - t, z0, X1, Y1, z1)
+    box(band_v, band_f, 0, t, z0, t, Y1 - t, z1)
+    box(band_v, band_f, X1 - t, t, z0, X1, Y1 - t, z1)
+
+
+# sits on the parapet, sunk slightly so it is not coplanar with the wall top
+bring(73.55, 73.85, t=0.32)
+
+me2 = bpy.data.meshes.new("TOP_LIGHT_mesh")
+me2.from_pydata(band_v, [], band_f)
+me2.update()
+obj = bpy.data.objects.new("TOP_LIGHT", me2)
 bpy.context.collection.objects.link(obj)
-me.materials.append(mat_toplight)
-print("TOP_LIGHT verts", len(verts), "faces", len(faces))
+me2.materials.append(mat_toplight)
+print("TOP_LIGHT verts", len(band_v), "faces", len(band_f))
 
 print("FINALIZE DONE")

@@ -41,7 +41,7 @@ if (camParam) {
 // which is what stops grazing-angle flicker on the facade grid.
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
-  logarithmicDepthBuffer: true,
+  logarithmicDepthBuffer: params.has('logdepth'),
   powerPreference: 'high-performance',
 });
 renderer.setSize(innerWidth, innerHeight);
@@ -86,6 +86,9 @@ moon.shadow.camera.right = 80;
 moon.shadow.camera.top = 100;
 moon.shadow.camera.bottom = -30;
 moon.shadow.camera.far = 340;
+// big flat roof surfaces otherwise show shadow acne (speckled bands)
+moon.shadow.bias = -0.0004;
+moon.shadow.normalBias = 0.06;
 scene.add(moon);
 
 // ===== Ground: dark plate with glowing green edge =====
@@ -274,6 +277,11 @@ loader.load('/models/building_20f.glb', (gltf) => {
     else if (n.includes('WALLS_A')) key = 'zoneA';
     else if (n.includes('WALLS_B')) key = 'zoneB';
     else if (n.includes('TOP_LIGHT')) key = 'toplight';
+    else if (n.includes('ROOF')) key = 'roof';
+
+    // the roof is a huge flat plate right under the sun: receiving its own
+    // shadow produces acne speckles, and it has nothing above it to shade
+    if (key === 'roof') child.receiveShadow = false;
 
     child.material = child.material.clone();
     child.material.clippingPlanes = [clipPlane];
