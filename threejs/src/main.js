@@ -16,8 +16,8 @@ const isStatic = params.has('static');
 
 // ===== Scene =====
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x060a12);
-scene.fog = new THREE.Fog(0x060a12, 180, 420);
+scene.background = new THREE.Color(0x1b2531);
+scene.fog = new THREE.Fog(0x1b2531, 200, 440);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000);
 camera.position.set(86, 58, 86);
@@ -70,7 +70,7 @@ scene.add(moon);
 // ===== Ground: dark plate with glowing green edge =====
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(600, 600),
-  new THREE.MeshStandardMaterial({ color: 0x080d14, roughness: 0.92, metalness: 0.1 })
+  new THREE.MeshStandardMaterial({ color: 0x1c2733, roughness: 0.88, metalness: 0.15 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.06;
@@ -80,7 +80,7 @@ scene.add(ground);
 // inner ground slab under the building
 const plot = new THREE.Mesh(
   new THREE.BoxGeometry(74, 0.5, 62),
-  new THREE.MeshStandardMaterial({ color: 0x0d1622, roughness: 0.85, metalness: 0.15 })
+  new THREE.MeshStandardMaterial({ color: 0x24313f, roughness: 0.8, metalness: 0.2 })
 );
 plot.position.set(0, -0.25, 0);
 plot.receiveShadow = true;
@@ -198,11 +198,11 @@ for (let i = 0; i < 3; i++) {
 
 // ===== Glass presets (night, emissive) =====
 const GLASS_PRESETS = [
-  { id: 'tech_blue', name: '科技蓝', tint: 0x071a38, emissive: 0x2a8ce8, glow: 0.42, opacity: 0.80 },
-  { id: 'deep_blue', name: '深蓝',   tint: 0x041026, emissive: 0x1258c0, glow: 0.34, opacity: 0.84 },
-  { id: 'cyan',      name: '青蓝',   tint: 0x04222c, emissive: 0x1cc8d8, glow: 0.46, opacity: 0.78 },
-  { id: 'violet',    name: '紫蓝',   tint: 0x0e0a2e, emissive: 0x7050f0, glow: 0.40, opacity: 0.80 },
-  { id: 'warm_white', name: '暖白',  tint: 0x1a1b22, emissive: 0xffd9a0, glow: 0.32, opacity: 0.76 },
+  { id: 'tech_blue', name: '科技蓝', tint: 0x123a72, emissive: 0x3a9bf5, glow: 0.70, opacity: 0.72 },
+  { id: 'deep_blue', name: '深蓝',   tint: 0x0a2350, emissive: 0x1e6ad4, glow: 0.58, opacity: 0.78 },
+  { id: 'cyan',      name: '青蓝',   tint: 0x083845, emissive: 0x28d8e8, glow: 0.72, opacity: 0.70 },
+  { id: 'violet',    name: '紫蓝',   tint: 0x1a1448, emissive: 0x7e60ff, glow: 0.68, opacity: 0.72 },
+  { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.50, opacity: 0.70 },
 ];
 
 const state = {
@@ -306,17 +306,17 @@ function applyScheme() {
     w.material.needsUpdate = true;
   }
 
-  // white frame: bright, slightly cool
+  // dark grey frame: metallic mullions catching blue light
   for (const key of ['columns', 'beams']) {
     const m = meshes[key];
     if (!m) continue;
-    m.material.color.setHex(0xe8f0fb);
-    m.material.emissive.setHex(0x9fc4ee);
-    m.material.emissiveIntensity = 0.22;
+    m.material.color.setHex(0x55606e);
+    m.material.emissive.setHex(0x1c2632);
+    m.material.emissiveIntensity = 0.55;
     m.material.transparent = false;
     m.material.opacity = 1;
-    m.material.roughness = 0.35;
-    m.material.metalness = 0.2;
+    m.material.roughness = 0.34;
+    m.material.metalness = 0.68;
     m.material.side = THREE.DoubleSide;
     m.material.depthWrite = true;
     m.material.needsUpdate = true;
