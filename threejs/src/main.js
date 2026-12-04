@@ -306,17 +306,17 @@ function applyScheme() {
     w.material.needsUpdate = true;
   }
 
-  // dark grey frame: metallic mullions catching blue light
+  // grey frame: low metalness so it catches diffuse light instead of going black
   for (const key of ['columns', 'beams']) {
     const m = meshes[key];
     if (!m) continue;
-    m.material.color.setHex(0x55606e);
-    m.material.emissive.setHex(0x1c2632);
-    m.material.emissiveIntensity = 0.55;
+    m.material.color.setHex(0x7c8795);
+    m.material.emissive.setHex(0x3a434e);
+    m.material.emissiveIntensity = 0.6;
     m.material.transparent = false;
     m.material.opacity = 1;
-    m.material.roughness = 0.34;
-    m.material.metalness = 0.68;
+    m.material.roughness = 0.62;
+    m.material.metalness = 0.05;
     m.material.side = THREE.DoubleSide;
     m.material.depthWrite = true;
     m.material.needsUpdate = true;
