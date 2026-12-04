@@ -67,7 +67,7 @@ scene.add(ground);
 
 // ===== Glass material presets =====
 const GLASS_PRESETS = [
-  { id: 'ultra_clear', name: '超白玻', tint: 0xdaeeff, opacity: 0.30, transmission: 0.0, roughness: 0.06 },
+  { id: 'ultra_clear', name: '超白玻', tint: 0xa8cfdf, opacity: 0.34, transmission: 0.0, roughness: 0.06 },
   { id: 'light_blue',  name: '淡蓝玻', tint: 0x6fb4e8, opacity: 0.48, transmission: 0.0, roughness: 0.08 },
   { id: 'blue_grey',   name: '蓝灰玻', tint: 0x4a6b8a, opacity: 0.58, transmission: 0.0, roughness: 0.10 },
   { id: 'light_green', name: '浅绿玻', tint: 0x7ec49e, opacity: 0.48, transmission: 0.0, roughness: 0.08 },
@@ -79,15 +79,20 @@ const WALL_MODES = [
   { id: 'glass',  name: '玻璃幕墙' },
 ];
 
+// allow ?preset=xxx&wall=glass|white for batch screenshots
+const params = new URLSearchParams(location.search);
+const initPreset = params.get('preset');
+const initWall = params.get('wall');
+
 const state = {
-  assemble: true,
-  rotating: true,
+  assemble: !params.has('static'),
+  rotating: !params.has('static'),
   rotatingSpeed: 1.2,
   highlight: false,
   clipHeight: 72,
   assembleProgress: 0,
-  glassPreset: 'light_blue',
-  wallMode: 'glass',
+  glassPreset: GLASS_PRESETS.some((p) => p.id === initPreset) ? initPreset : 'light_blue',
+  wallMode: initWall === 'white' ? 'white' : 'glass',
 };
 
 // clipping plane
