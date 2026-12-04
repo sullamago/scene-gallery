@@ -1,233 +1,329 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const container = document.getElementById('app');
 const statusEl = document.getElementById('status');
 const loadingEl = document.getElementById('loading');
 
-// ===== Scene / Camera / Renderer =====
+const params = new URLSearchParams(location.search);
+const initPreset = params.get('preset');
+const isStatic = params.has('static');
+
+// ===== Scene =====
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fb3c8);
-scene.fog = new THREE.Fog(0x9fb3c8, 240, 480);
+scene.background = new THREE.Color(0x060a12);
+scene.fog = new THREE.Fog(0x060a12, 180, 420);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000);
-camera.position.set(78, 52, 78);
+camera.position.set(86, 58, 86);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.localClippingEnabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMappingExposure = 1.0;
 container.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
-controls.target.set(0, 36, 0);
-controls.minDistance = 30;
-controls.maxDistance = 300;
-controls.maxPolarAngle = Math.PI / 2 + 0.08;
+controls.target.set(0, 32, 0);
+controls.minDistance = 35;
+controls.maxDistance = 320;
+controls.maxPolarAngle = Math.PI / 2 + 0.06;
 
-// ===== Environment (critical for glass reflections) =====
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-scene.environment = envRT.texture;
+// ===== Bloom post-processing =====
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(innerWidth, innerHeight),
+  0.62,   // strength
+  0.7,    // radius
+  0.72    // threshold (higher = only bright cores bloom)
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
 
-// ===== Lights =====
-scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-const hemi = new THREE.HemisphereLight(0xdce9ff, 0x6b7a8d, 0.8);
+// ===== Lights (dim, night) =====
+scene.add(new THREE.AmbientLight(0x4a6288, 1.5));
+const hemi = new THREE.HemisphereLight(0x53759e, 0x0e1520, 1.3);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff6e8, 2.0);
-sun.position.set(60, 110, 50);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -70;
-sun.shadow.camera.right = 70;
-sun.shadow.camera.top = 95;
-sun.shadow.camera.bottom = -25;
-sun.shadow.camera.far = 320;
-scene.add(sun);
+const moon = new THREE.DirectionalLight(0xbcd8ff, 2.0);
+moon.position.set(70, 120, 60);
+moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048);
+moon.shadow.camera.left = -80;
+moon.shadow.camera.right = 80;
+moon.shadow.camera.top = 100;
+moon.shadow.camera.bottom = -30;
+moon.shadow.camera.far = 340;
+scene.add(moon);
 
-// ground grid (light theme)
-const grid = new THREE.GridHelper(220, 44, 0xaebdcf, 0xc8d3e0);
-scene.add(grid);
+// ===== Ground: dark plate with glowing green edge =====
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(400, 400),
-  new THREE.MeshStandardMaterial({ color: 0xb8c6d6, roughness: 0.95, metalness: 0 })
+  new THREE.PlaneGeometry(600, 600),
+  new THREE.MeshStandardMaterial({ color: 0x080d14, roughness: 0.92, metalness: 0.1 })
 );
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.05;
+ground.position.y = -0.06;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// ===== Glass material presets =====
+// inner ground slab under the building
+const plot = new THREE.Mesh(
+  new THREE.BoxGeometry(74, 0.5, 62),
+  new THREE.MeshStandardMaterial({ color: 0x0d1622, roughness: 0.85, metalness: 0.15 })
+);
+plot.position.set(0, -0.25, 0);
+plot.receiveShadow = true;
+scene.add(plot);
+
+// glowing green strips around the plot
+const stripMat = new THREE.MeshStandardMaterial({
+  color: 0x0b1a12,
+  emissive: 0x2effa0,
+  emissiveIntensity: 1.6,
+  roughness: 0.4,
+  metalness: 0,
+});
+function addStrip(x, z, w, d) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), stripMat);
+  m.position.set(x, 0.03, z);
+  scene.add(m);
+}
+// thin outer frame strips
+addStrip(0, 31, 74, 0.28);
+addStrip(0, -31, 74, 0.28);
+addStrip(37, 0, 0.28, 62);
+addStrip(-37, 0, 0.28, 62);
+// inner accent strips
+addStrip(0, 13, 56, 0.2);
+addStrip(0, -13, 56, 0.2);
+
+// roadway glow lines
+const roadMat = new THREE.MeshStandardMaterial({
+  color: 0x0a0f16,
+  emissive: 0x1a5cff,
+  emissiveIntensity: 1.3,
+  roughness: 0.5,
+});
+for (const z of [58, -58]) {
+  const road = new THREE.Mesh(new THREE.BoxGeometry(300, 0.1, 0.4), roadMat);
+  road.position.set(0, 0.02, z);
+  scene.add(road);
+}
+
+// ===== Surrounding dark buildings =====
+const bgMat = new THREE.MeshStandardMaterial({
+  color: 0x1a2634, roughness: 0.72, metalness: 0.35,
+});
+const bgEdgeMat = new THREE.MeshStandardMaterial({
+  color: 0x0d1a26, emissive: 0x2ad4ff, emissiveIntensity: 1.1, roughness: 0.5,
+});
+const edgeLineMat = new THREE.LineBasicMaterial({ color: 0x2ad4ff, transparent: true, opacity: 0.55 });
+function addBgBuilding(x, z, w, h, d) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const b = new THREE.Mesh(geo, bgMat);
+  b.position.set(x, h / 2, z);
+  b.castShadow = true;
+  b.receiveShadow = true;
+  scene.add(b);
+
+  // thin glowing wireframe edges (not solid top plane)
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeLineMat);
+  edges.position.copy(b.position);
+  scene.add(edges);
+
+  // scattered window lights on the facing side
+  const winMat = new THREE.MeshBasicMaterial({ color: 0x5fd0ff, transparent: true, opacity: 0.7 });
+  const cols = Math.max(2, Math.floor(w / 6));
+  const rows = Math.max(2, Math.floor(h / 7));
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (Math.random() > 0.45) continue;
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), winMat);
+      win.position.set(
+        x - w / 2 + 3 + c * (w - 6) / Math.max(1, cols - 1),
+        h / 2 + 3 + r * (h - 6) / Math.max(1, rows - 1) - h / 2,
+        z + d / 2 + 0.05
+      );
+      scene.add(win);
+    }
+  }
+}
+addBgBuilding(-78, -54, 34, 30, 26);
+addBgBuilding(-40, -62, 22, 20, 20);
+addBgBuilding(70, -56, 32, 34, 28);
+addBgBuilding(82, 8, 22, 24, 40);
+addBgBuilding(-84, 14, 20, 26, 34);
+addBgBuilding(18, -70, 26, 16, 18);
+
+// ===== Trees (simple cones) =====
+const treeMat = new THREE.MeshStandardMaterial({ color: 0x2e6b4a, roughness: 0.88, metalness: 0, emissive: 0x0a2018, emissiveIntensity: 0.5 });
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
+const treeGeo = new THREE.ConeGeometry(2.1, 7, 7);
+const trunkGeo = new THREE.CylinderGeometry(0.35, 0.45, 2.4, 6);
+
+function addTree(x, z, s = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+  trunk.position.y = 1.2;
+  trunk.castShadow = true;
+  g.add(trunk);
+  const cone = new THREE.Mesh(treeGeo, treeMat);
+  cone.position.y = 5.2;
+  cone.castShadow = true;
+  g.add(cone);
+  g.position.set(x, 0, z);
+  g.scale.setScalar(s);
+  scene.add(g);
+}
+// rows of trees along the plot
+for (let i = 0; i < 7; i++) {
+  addTree(-33 + i * 11, 24, 0.9 + (i % 3) * 0.12);
+  addTree(-33 + i * 11, -24, 0.85 + (i % 4) * 0.1);
+}
+for (let i = 0; i < 3; i++) {
+  addTree(-31, -12 + i * 12, 0.8);
+  addTree(31, -12 + i * 12, 0.85);
+}
+
+// ===== Glass presets (night, emissive) =====
 const GLASS_PRESETS = [
-  { id: 'ultra_clear', name: '超白玻', tint: 0xa8cfdf, opacity: 0.34, transmission: 0.0, roughness: 0.06 },
-  { id: 'light_blue',  name: '淡蓝玻', tint: 0x6fb4e8, opacity: 0.48, transmission: 0.0, roughness: 0.08 },
-  { id: 'blue_grey',   name: '蓝灰玻', tint: 0x4a6b8a, opacity: 0.58, transmission: 0.0, roughness: 0.10 },
-  { id: 'light_green', name: '浅绿玻', tint: 0x7ec49e, opacity: 0.48, transmission: 0.0, roughness: 0.08 },
-  { id: 'frosted',     name: '白磨砂', tint: 0xe4ebf0, opacity: 0.72, transmission: 0.0, roughness: 0.6 },
+  { id: 'tech_blue', name: '科技蓝', tint: 0x071a38, emissive: 0x2a8ce8, glow: 0.42, opacity: 0.80 },
+  { id: 'deep_blue', name: '深蓝',   tint: 0x041026, emissive: 0x1258c0, glow: 0.34, opacity: 0.84 },
+  { id: 'cyan',      name: '青蓝',   tint: 0x04222c, emissive: 0x1cc8d8, glow: 0.46, opacity: 0.78 },
+  { id: 'violet',    name: '紫蓝',   tint: 0x0e0a2e, emissive: 0x7050f0, glow: 0.40, opacity: 0.80 },
+  { id: 'warm_white', name: '暖白',  tint: 0x1a1b22, emissive: 0xffd9a0, glow: 0.32, opacity: 0.76 },
 ];
-
-const WALL_MODES = [
-  { id: 'white',  name: '白色实墙' },
-  { id: 'glass',  name: '玻璃幕墙' },
-];
-
-// allow ?preset=xxx&wall=glass|white for batch screenshots
-const params = new URLSearchParams(location.search);
-const initPreset = params.get('preset');
-const initWall = params.get('wall');
 
 const state = {
-  assemble: !params.has('static'),
-  rotating: !params.has('static'),
+  assemble: !isStatic,
+  rotating: !isStatic,
   rotatingSpeed: 1.2,
   highlight: false,
   clipHeight: 72,
   assembleProgress: 0,
-  glassPreset: GLASS_PRESETS.some((p) => p.id === initPreset) ? initPreset : 'light_blue',
-  wallMode: initWall === 'white' ? 'white' : 'glass',
+  glassPreset: GLASS_PRESETS.some((p) => p.id === initPreset) ? initPreset : 'tech_blue',
+  wallMode: params.get('wall') === 'white' ? 'white' : 'glass',
 };
 
-// clipping plane
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 72);
 const meshes = {};
 
-// ===== Load GLB =====
+// ===== Load building =====
 const loader = new GLTFLoader();
 loader.load('/models/building_20f.glb', (gltf) => {
   const model = gltf.scene;
   model.position.set(-15, 0, 9);
-
   model.traverse((child) => {
     if (!child.isMesh) return;
     child.castShadow = true;
     child.receiveShadow = true;
-    child.material = child.material.clone();
-    child.material.clippingPlanes = [clipPlane];
-    child.material.side = THREE.DoubleSide;
-
-    const name = child.name || '';
+    child.material = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      metalness: 0.1,
+      roughness: 0.2,
+      transparent: false,
+      side: THREE.DoubleSide,
+      clippingPlanes: [clipPlane],
+    });
+    const n = child.name || '';
     let key = 'other';
-    if (name.includes('COLUMN')) key = 'columns';
-    else if (name.includes('BEAM')) key = 'beams';
-    else if (name.includes('SLAB')) key = 'slabs';
-    else if (name.includes('EXT_WALL')) key = 'walls';
-    else if (name.includes('CORE')) key = 'core';
-    else if (name.includes('LOBBY')) key = 'lobby';
-    else if (name.includes('WALLS_A')) key = 'zoneA';
-    else if (name.includes('WALLS_B')) key = 'zoneB';
-
+    if (n.includes('COLUMN')) key = 'columns';
+    else if (n.includes('BEAM')) key = 'beams';
+    else if (n.includes('SLAB')) key = 'slabs';
+    else if (n.includes('EXT_WALL')) key = 'walls';
+    else if (n.includes('CORE')) key = 'core';
+    else if (n.includes('LOBBY')) key = 'lobby';
+    else if (n.includes('WALLS_A')) key = 'zoneA';
+    else if (n.includes('WALLS_B')) key = 'zoneB';
     meshes[key] = child;
   });
 
-  // upgrade material types
-  for (const key of Object.keys(meshes)) {
-    const m = meshes[key];
-    m.material = toPhysical(m.material);
-    m.material.needsUpdate = true;
-  }
-
   applyScheme();
-
   scene.add(model);
   loadingEl.classList.add('hidden');
   buildPresetButtons();
-  setStatus('已加载 · 白色框架 + 玻璃');
+  setStatus('夜景模式 · 科技蓝幕墙');
 }, undefined, (err) => {
   loadingEl.textContent = '模型加载失败: ' + err.message;
   console.error(err);
 });
 
-// convert to MeshPhysicalMaterial so transmission / refraction works
-function toPhysical(mat) {
-  const p = new THREE.MeshPhysicalMaterial({
-    color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
-    metalness: mat.metalness ?? 0,
-    roughness: mat.roughness ?? 0.5,
-    transparent: mat.transparent ?? false,
-    opacity: mat.opacity ?? 1,
-    transmission: mat.transmission ?? 0,
-    ior: mat.ior ?? 1.45,
-    thickness: 0.4,
-    side: THREE.DoubleSide,
-    clippingPlanes: [clipPlane],
-    envMapIntensity: 1.0,
-  });
-  p.name = mat.name;
-  return p;
-}
-
-// apply current glass preset + wall mode
+// apply night glow scheme
 function applyScheme() {
-  const preset = GLASS_PRESETS.find((p) => p.id === state.glassPreset) || GLASS_PRESETS[0];
+  const p = GLASS_PRESETS.find((x) => x.id === state.glassPreset) || GLASS_PRESETS[0];
 
-  // interior glass: very faint so 20 stacked layers don't turn into white haze
+  // interior: faint glowing glass so floors read as light boxes
   for (const key of ['core', 'slabs', 'zoneA', 'zoneB', 'lobby']) {
     const m = meshes[key];
     if (!m) continue;
-    m.material.color.setHex(preset.tint);
-    m.material.transmission = 0;
-    m.material.opacity = key === 'slabs' ? 0.16 : 0.10;
-    m.material.roughness = 0.12;
+    m.material.color.setHex(p.tint);
+    m.material.emissive.setHex(p.emissive);
+    m.material.emissiveIntensity = key === 'slabs' ? p.glow * 0.55 : p.glow * 0.85;
     m.material.transparent = true;
-    m.material.depthWrite = false;
+    m.material.opacity = key === 'slabs' ? 0.45 : 0.30;
+    m.material.roughness = 0.15;
     m.material.metalness = 0.0;
-    m.material.envMapIntensity = 0.8;
     m.material.side = THREE.FrontSide;
+    m.material.depthWrite = false;
     m.material.needsUpdate = true;
   }
 
-  // exterior wall: white solid or glass curtain wall
+  // exterior curtain wall
   const w = meshes.walls;
   if (w) {
     if (state.wallMode === 'glass') {
-      w.material.color.setHex(preset.tint);
-      w.material.transmission = 0;
-      w.material.opacity = preset.opacity;
-      w.material.roughness = preset.roughness;
+      w.material.color.setHex(p.tint);
+      w.material.emissive.setHex(p.emissive);
+      w.material.emissiveIntensity = p.glow;
       w.material.transparent = true;
-      w.material.depthWrite = false;
-      w.material.metalness = 0.25;
-      w.material.envMapIntensity = 2.0;
+      w.material.opacity = p.opacity;
+      w.material.roughness = 0.08;
+      w.material.metalness = 0.35;
       w.material.side = THREE.FrontSide;
+      w.material.depthWrite = false;
     } else {
-      w.material.color.setHex(0xfafbfc);
-      w.material.transmission = 0;
-      w.material.opacity = 1;
-      w.material.roughness = 0.5;
+      w.material.color.setHex(0xdde6f2);
+      w.material.emissive.setHex(0x223044);
+      w.material.emissiveIntensity = 0.25;
       w.material.transparent = false;
-      w.material.depthWrite = true;
-      w.material.metalness = 0.02;
-      w.material.envMapIntensity = 0.75;
+      w.material.opacity = 1;
+      w.material.roughness = 0.55;
+      w.material.metalness = 0.05;
       w.material.side = THREE.DoubleSide;
+      w.material.depthWrite = true;
     }
     w.material.needsUpdate = true;
   }
 
-  // white frame stays opaque and bright
+  // white frame: bright, slightly cool
   for (const key of ['columns', 'beams']) {
     const m = meshes[key];
     if (!m) continue;
-    m.material.color.setHex(0xf2f4f6);
-    m.material.transmission = 0;
-    m.material.opacity = 1;
-    m.material.roughness = 0.42;
+    m.material.color.setHex(0xe8f0fb);
+    m.material.emissive.setHex(0x9fc4ee);
+    m.material.emissiveIntensity = 0.22;
     m.material.transparent = false;
+    m.material.opacity = 1;
+    m.material.roughness = 0.35;
+    m.material.metalness = 0.2;
+    m.material.side = THREE.DoubleSide;
     m.material.depthWrite = true;
-    m.material.metalness = 0.15;
-    m.material.envMapIntensity = 0.9;
     m.material.needsUpdate = true;
   }
 }
 
-// ===== Animation loop =====
+// ===== Loop =====
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -249,11 +345,11 @@ function animate() {
   controls.autoRotate = state.rotating;
   controls.autoRotateSpeed = state.rotatingSpeed;
   controls.update();
-  renderer.render(scene, camera);
+  composer.render();
 }
 animate();
 
-// ===== UI helpers =====
+// ===== UI =====
 function $(id) { return document.getElementById(id); }
 function setStatus(text) { statusEl.textContent = text; }
 function syncClipUI() {
@@ -274,15 +370,16 @@ function buildPresetButtons() {
       applyScheme();
       [...wrap.children].forEach((c) => c.classList.remove('active'));
       btn.classList.add('active');
-      setStatus('玻璃方案：' + preset.name);
+      setStatus('幕墙方案：' + preset.name);
     };
     wrap.appendChild(btn);
   });
 
   const wallWrap = $('wallModes');
   if (!wallWrap) return;
+  const modes = [{ id: 'glass', name: '玻璃幕墙' }, { id: 'white', name: '白色实墙' }];
   wallWrap.innerHTML = '';
-  WALL_MODES.forEach((mode) => {
+  modes.forEach((mode) => {
     const btn = document.createElement('button');
     btn.className = 'chip' + (mode.id === state.wallMode ? ' active' : '');
     btn.textContent = mode.name;
@@ -297,7 +394,6 @@ function buildPresetButtons() {
   });
 }
 
-// ===== Controls =====
 $('btnAssemble').onclick = () => {
   state.assemble = true;
   state.assembleProgress = 0;
@@ -312,8 +408,8 @@ $('btnRotate').onclick = () => {
 };
 
 $('btnReset').onclick = () => {
-  camera.position.set(78, 52, 78);
-  controls.target.set(0, 36, 0);
+  camera.position.set(86, 58, 86);
+  controls.target.set(0, 32, 0);
   state.clipHeight = 72;
   clipPlane.constant = 72;
   syncClipUI();
@@ -322,17 +418,13 @@ $('btnReset').onclick = () => {
 
 $('btnHighlight').onclick = () => {
   state.highlight = !state.highlight;
-  const bright = { lobby: 0xff7b7b, zoneA: 0x7bb0ff, zoneB: 0x7be0a5 };
+  const bright = { lobby: 0xff5f5f, zoneA: 0x5fa8ff, zoneB: 0x5fe0a0 };
   for (const key of ['lobby', 'zoneA', 'zoneB']) {
     const m = meshes[key];
     if (!m) continue;
     if (state.highlight) {
-      m.material.color.setHex(bright[key]);
-      m.material.emissive = new THREE.Color(bright[key]);
-      m.material.emissiveIntensity = 0.45;
-    } else {
-      m.material.emissive = new THREE.Color(0x000000);
-      m.material.emissiveIntensity = 0;
+      m.material.emissive.setHex(bright[key]);
+      m.material.emissiveIntensity = 2.0;
     }
     m.material.needsUpdate = true;
   }
@@ -354,4 +446,5 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
 });
