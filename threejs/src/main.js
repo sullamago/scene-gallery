@@ -14,6 +14,8 @@ const params = new URLSearchParams(location.search);
 const initPreset = params.get('preset');
 const isStatic = params.has('static');
 
+const HIDE = new Set((params.get('hide') || '').split(',').filter(Boolean));
+
 // deterministic RNG so screenshots are reproducible
 let _seed = 987654321;
 function rnd() {
@@ -70,7 +72,9 @@ const bloomPass = new UnrealBloomPass(
   0.7,    // radius
   0.72    // threshold (higher = only bright cores bloom)
 );
-composer.addPass(bloomPass);
+if (!params.has('nobloom')) {
+  composer.addPass(bloomPass);
+}
 composer.addPass(new OutputPass());
 
 // ===== Lights (dim, night) =====
@@ -229,18 +233,22 @@ const GLASS_PRESETS = [
   { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.38, opacity: 0.84 },
 ];
 
+// the building tips out at 75.4 m (rooftop plant rooms), so the default
+// clipping plane must sit ABOVE that or it slices the roof away
+const TOP_Y = 78;
+
 const state = {
   assemble: !isStatic,
   rotating: !isStatic,
   rotatingSpeed: 1.2,
   highlight: false,
-  clipHeight: 72,
+  clipHeight: TOP_Y,
   assembleProgress: 0,
   glassPreset: GLASS_PRESETS.some((p) => p.id === initPreset) ? initPreset : 'tech_blue',
   wallMode: params.get('wall') === 'white' ? 'white' : 'glass',
 };
 
-const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 72);
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP_Y);
 const meshes = {};
 
 // stable draw order for overlapping transparent surfaces
@@ -260,7 +268,7 @@ const RENDER_ORDER = {
 const loader = new GLTFLoader();
 // cache-buster: the model file name never changes, so browsers would keep
 // serving the old GLB after a rebuild
-const MODEL_URL = '/models/building_20f.glb?v=20261204e';
+const MODEL_URL = '/models/building_20f_v7.glb';
 loader.load(MODEL_URL, (gltf) => {
   const model = gltf.scene;
   model.position.set(-15, 0, 9);
@@ -271,7 +279,11 @@ loader.load(MODEL_URL, (gltf) => {
     // keep the material baked in Blender/GLB, only add clipping support
     const n = child.name || '';
     let key = 'other';
-    if (n.includes('COLUMN')) key = 'columns';
+    // ROOF must be tested BEFORE SLAB: the object used to be named ROOF_SLAB
+    // and "SLAB" matched first, so the roof was treated as a glass floor.
+    if (n.includes('ROOF_BUILD')) key = 'roofbuild';
+    else if (n.includes('ROOF')) key = 'roof';
+    else if (n.includes('COLUMN')) key = 'columns';
     else if (n.includes('BEAM')) key = 'beams';
     else if (n.includes('SLAB')) key = 'slabs';
     else if (n.includes('EXT_WALL')) key = 'walls';
@@ -280,11 +292,17 @@ loader.load(MODEL_URL, (gltf) => {
     else if (n.includes('WALLS_A')) key = 'zoneA';
     else if (n.includes('WALLS_B')) key = 'zoneB';
     else if (n.includes('TOP_LIGHT')) key = 'toplight';
-    else if (n.includes('ROOF')) key = 'roof';
 
     // the roof is a huge flat plate right under the sun: receiving its own
     // shadow produces acne speckles, and it has nothing above it to shade
     if (key === 'roof') child.receiveShadow = false;
+
+    // ?hide=slabs,walls  -> temporary isolation for debugging
+    if (HIDE.has(key)) {
+      child.visible = false;
+      meshes[key] = child;
+      return;
+    }
 
     child.material = child.material.clone();
     child.material.clippingPlanes = [clipPlane];
@@ -377,7 +395,7 @@ function animate() {
   if (state.assemble) {
     state.assembleProgress = Math.min(1, state.assembleProgress + dt / 6);
     const eased = 1 - Math.pow(1 - state.assembleProgress, 3);
-    state.clipHeight = eased * 72;
+    state.clipHeight = eased * TOP_Y;
     clipPlane.constant = state.clipHeight;
     syncClipUI();
     if (state.assembleProgress >= 1) {
@@ -455,8 +473,8 @@ $('btnRotate').onclick = () => {
 $('btnReset').onclick = () => {
   camera.position.set(86, 58, 86);
   controls.target.set(0, 32, 0);
-  state.clipHeight = 72;
-  clipPlane.constant = 72;
+  state.clipHeight = TOP_Y;
+  clipPlane.constant = TOP_Y;
   syncClipUI();
   setStatus('视图已重置');
 };

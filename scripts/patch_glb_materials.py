@@ -25,6 +25,9 @@ SPEC = {
     "M_Roof_Grey": dict(
         base=[0.430, 0.450, 0.475], metal=0.05, rough=0.76, emissive_strength=0.32
     ),
+    "M_Roof_Dark": dict(
+        base=[0.090, 0.100, 0.115], metal=0.15, rough=0.55, emissive_strength=0.15
+    ),
 }
 
 with open(PATH, "rb") as f:

@@ -38,7 +38,8 @@ def set_pbr(mat, base, metallic, roughness, alpha=1.0,
 
 
 # ---- remove old versions so material names stay clean ----
-for _nm in ("M_Frame_Grey", "M_Glass_Blue", "M_Slab_Blue", "M_TopLight", "M_Roof_Grey"):
+for _nm in ("M_Frame_Grey", "M_Glass_Blue", "M_Slab_Blue", "M_TopLight",
+            "M_Roof_Grey", "M_Roof_Dark"):
     for _m in list(bpy.data.materials):
         if _m.name == _nm or _m.name.startswith(_nm + "."):
             bpy.data.materials.remove(_m)
@@ -69,6 +70,11 @@ mat_roof = bpy.data.materials.new("M_Roof_Grey")
 set_pbr(mat_roof, (0.300, 0.320, 0.345), 0.05, 0.78, 1.0,
         (0.06, 0.07, 0.09), 0.25)
 
+# darker material so rooftop plant reads as volume against the pale deck
+mat_roof_dark = bpy.data.materials.new("M_Roof_Dark")
+set_pbr(mat_roof_dark, (0.090, 0.100, 0.115), 0.15, 0.55, 1.0,
+        (0.02, 0.03, 0.04), 0.15)
+
 ASSIGN = {
     "COLUMNS": mat_frame,
     "BEAMS": mat_frame,
@@ -87,7 +93,7 @@ for obj in bpy.data.objects:
         print("MAT", obj.name, "->", ASSIGN[obj.name].name)
 
 # ---- remove previously generated roof parts ----
-for _on in ("TOP_LIGHT", "ROOF_SLAB", "ROOF_BUILD"):
+for _on in ("TOP_LIGHT", "ROOF_SLAB", "ROOF_DECK", "ROOF_BUILD"):
     _o = bpy.data.objects.get(_on)
     if _o:
         bpy.data.objects.remove(_o, do_unlink=True)
@@ -137,17 +143,32 @@ rbox(0, 0, 71.95, X1, Y1, 72.40)
 rring(72.35, 73.60, t=0.35)
 # Rooftop volumes start at 72.35 (sunk 0.05 into the deck) so their bottom
 # faces are never coplanar with the deck top at 72.40.
-rbox(12.0, 6.0, 72.35, 18.0, 12.0, 75.40)
-rbox(2.0, 1.8, 72.35, 8.0, 5.2, 74.20)
-rbox(22.0, 12.8, 72.35, 28.0, 16.2, 73.80)
+build_v, build_f = [], []
+
+
+def bbox(x0, y0, z0, x1, y1, z1):
+    box(build_v, build_f, x0, y0, z0, x1, y1, z1)
+
+
+bbox(12.0, 6.0, 72.35, 18.0, 12.0, 75.40)
+bbox(2.0, 1.8, 72.35, 8.0, 5.2, 74.20)
+bbox(22.0, 12.8, 72.35, 28.0, 16.2, 73.80)
 
 me = bpy.data.meshes.new("ROOF_mesh")
 me.from_pydata(roof_v, [], roof_f)
 me.update()
-roof_obj = bpy.data.objects.new("ROOF_SLAB", me)
+roof_obj = bpy.data.objects.new("ROOF_DECK", me)
 bpy.context.collection.objects.link(roof_obj)
 me.materials.append(mat_roof)
 print("ROOF verts", len(roof_v), "faces", len(roof_f))
+
+me3 = bpy.data.meshes.new("ROOF_BUILD_mesh")
+me3.from_pydata(build_v, [], build_f)
+me3.update()
+build_obj = bpy.data.objects.new("ROOF_BUILD", me3)
+bpy.context.collection.objects.link(build_obj)
+me3.materials.append(mat_roof_dark)
+print("ROOF_BUILD verts", len(build_v), "faces", len(build_f))
 
 # ================= GLOWING CROWN BAND =================
 band_v, band_f = [], []
