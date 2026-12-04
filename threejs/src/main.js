@@ -26,7 +26,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1b2531);
 scene.fog = new THREE.Fog(0x1b2531, 200, 440);
 
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000);
+// tight near/far -> much better depth precision across the 72m tower
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 500);
 camera.position.set(86, 58, 86);
 
 // ?cam=x,y,z  lets screenshots be taken from a fixed viewpoint
@@ -36,7 +37,13 @@ if (camParam) {
   if (p.length === 3 && p.every((v) => Number.isFinite(v))) camera.position.set(p[0], p[1], p[2]);
 }
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// logarithmic depth buffer keeps precision uniform from near to far,
+// which is what stops grazing-angle flicker on the facade grid.
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  logarithmicDepthBuffer: true,
+  powerPreference: 'high-performance',
+});
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
@@ -286,8 +293,8 @@ loader.load('/models/building_20f.glb', (gltf) => {
       child.material.depthWrite = true;
       child.material.opacity = Math.max(child.material.opacity, 0.82);
       child.material.polygonOffset = true;
-      child.material.polygonOffsetFactor = 1.0;
-      child.material.polygonOffsetUnits = 1.0;
+      child.material.polygonOffsetFactor = 4.0;
+      child.material.polygonOffsetUnits = 8.0;
     }
     child.material.needsUpdate = true;
 
