@@ -14,6 +14,13 @@ const params = new URLSearchParams(location.search);
 const initPreset = params.get('preset');
 const isStatic = params.has('static');
 
+// deterministic RNG so screenshots are reproducible
+let _seed = 987654321;
+function rnd() {
+  _seed = (_seed * 1103515245 + 12345) & 0x7fffffff;
+  return _seed / 0x7fffffff;
+}
+
 // ===== Scene =====
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1b2531);
@@ -21,6 +28,13 @@ scene.fog = new THREE.Fog(0x1b2531, 200, 440);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000);
 camera.position.set(86, 58, 86);
+
+// ?cam=x,y,z  lets screenshots be taken from a fixed viewpoint
+const camParam = params.get('cam');
+if (camParam) {
+  const p = camParam.split(',').map(Number);
+  if (p.length === 3 && p.every((v) => Number.isFinite(v))) camera.position.set(p[0], p[1], p[2]);
+}
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
@@ -148,7 +162,7 @@ function addBgBuilding(x, z, w, h, d) {
   const rows = Math.max(2, Math.floor(h / 7));
   for (let c = 0; c < cols; c++) {
     for (let r = 0; r < rows; r++) {
-      if (Math.random() > 0.45) continue;
+      if (rnd() > 0.45) continue;
       const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), winMat);
       win.position.set(
         x - w / 2 + 3 + c * (w - 6) / Math.max(1, cols - 1),
@@ -219,6 +233,19 @@ const state = {
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 72);
 const meshes = {};
 
+// stable draw order for overlapping transparent surfaces
+const RENDER_ORDER = {
+  slabs: 10,
+  core: 20,
+  lobby: 30,
+  zoneA: 30,
+  zoneB: 30,
+  walls: 40,
+  columns: 50,
+  beams: 50,
+  toplight: 60,
+};
+
 // ===== Load building =====
 const loader = new GLTFLoader();
 loader.load('/models/building_20f.glb', (gltf) => {
@@ -229,11 +256,6 @@ loader.load('/models/building_20f.glb', (gltf) => {
     child.castShadow = true;
     child.receiveShadow = true;
     // keep the material baked in Blender/GLB, only add clipping support
-    child.material = child.material.clone();
-    child.material.clippingPlanes = [clipPlane];
-    child.material.side = THREE.DoubleSide;
-    child.material.needsUpdate = true;
-
     const n = child.name || '';
     let key = 'other';
     if (n.includes('COLUMN')) key = 'columns';
@@ -245,6 +267,26 @@ loader.load('/models/building_20f.glb', (gltf) => {
     else if (n.includes('WALLS_A')) key = 'zoneA';
     else if (n.includes('WALLS_B')) key = 'zoneB';
     else if (n.includes('TOP_LIGHT')) key = 'toplight';
+
+    child.material = child.material.clone();
+    child.material.clippingPlanes = [clipPlane];
+    // FrontSide only: transparent DoubleSide draws every face twice and the
+    // blend order jitters as the camera orbits -> visible flicker.
+    child.material.side = THREE.FrontSide;
+    child.material.depthWrite = !child.material.transparent;
+    // fixed draw order for transparent groups: sorting then stays stable
+    child.renderOrder = RENDER_ORDER[key] ?? 0;
+
+    // glass panes interpenetrate the columns, so their surfaces fight for
+    // depth with the opaque frame. Push the transparent surfaces back a hair
+    // so the solid frame always wins -> no shimmering seams.
+    if (child.material.transparent) {
+      child.material.polygonOffset = true;
+      child.material.polygonOffsetFactor = 1.0;
+      child.material.polygonOffsetUnits = 1.0;
+    }
+    child.material.needsUpdate = true;
+
     meshes[key] = child;
   });
 
