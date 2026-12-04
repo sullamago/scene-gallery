@@ -198,11 +198,11 @@ for (let i = 0; i < 3; i++) {
 
 // ===== Glass presets (night, emissive) =====
 const GLASS_PRESETS = [
-  { id: 'tech_blue', name: '科技蓝', tint: 0x123a72, emissive: 0x3a9bf5, glow: 0.70, opacity: 0.72 },
-  { id: 'deep_blue', name: '深蓝',   tint: 0x0a2350, emissive: 0x1e6ad4, glow: 0.58, opacity: 0.78 },
-  { id: 'cyan',      name: '青蓝',   tint: 0x083845, emissive: 0x28d8e8, glow: 0.72, opacity: 0.70 },
-  { id: 'violet',    name: '紫蓝',   tint: 0x1a1448, emissive: 0x7e60ff, glow: 0.68, opacity: 0.72 },
-  { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.50, opacity: 0.70 },
+  { id: 'tech_blue', name: '科技蓝', tint: 0x123a72, emissive: 0x3a9bf5, glow: 0.55, opacity: 0.72 },
+  { id: 'deep_blue', name: '深蓝',   tint: 0x0a2350, emissive: 0x1e6ad4, glow: 0.42, opacity: 0.78 },
+  { id: 'cyan',      name: '青蓝',   tint: 0x083845, emissive: 0x28d8e8, glow: 0.60, opacity: 0.70 },
+  { id: 'violet',    name: '紫蓝',   tint: 0x1a1448, emissive: 0x7e60ff, glow: 0.55, opacity: 0.72 },
+  { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.38, opacity: 0.70 },
 ];
 
 const state = {
@@ -228,14 +228,12 @@ loader.load('/models/building_20f.glb', (gltf) => {
     if (!child.isMesh) return;
     child.castShadow = true;
     child.receiveShadow = true;
-    child.material = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      metalness: 0.1,
-      roughness: 0.2,
-      transparent: false,
-      side: THREE.DoubleSide,
-      clippingPlanes: [clipPlane],
-    });
+    // keep the material baked in Blender/GLB, only add clipping support
+    child.material = child.material.clone();
+    child.material.clippingPlanes = [clipPlane];
+    child.material.side = THREE.DoubleSide;
+    child.material.needsUpdate = true;
+
     const n = child.name || '';
     let key = 'other';
     if (n.includes('COLUMN')) key = 'columns';
@@ -246,6 +244,7 @@ loader.load('/models/building_20f.glb', (gltf) => {
     else if (n.includes('LOBBY')) key = 'lobby';
     else if (n.includes('WALLS_A')) key = 'zoneA';
     else if (n.includes('WALLS_B')) key = 'zoneB';
+    else if (n.includes('TOP_LIGHT')) key = 'toplight';
     meshes[key] = child;
   });
 
@@ -259,67 +258,49 @@ loader.load('/models/building_20f.glb', (gltf) => {
   console.error(err);
 });
 
-// apply night glow scheme
+// scheme switch only adjusts the emissive tint on top of the GLB baked materials
 function applyScheme() {
   const p = GLASS_PRESETS.find((x) => x.id === state.glassPreset) || GLASS_PRESETS[0];
 
-  // interior: faint glowing glass so floors read as light boxes
   for (const key of ['core', 'slabs', 'zoneA', 'zoneB', 'lobby']) {
     const m = meshes[key];
     if (!m) continue;
-    m.material.color.setHex(p.tint);
     m.material.emissive.setHex(p.emissive);
-    m.material.emissiveIntensity = key === 'slabs' ? p.glow * 0.55 : p.glow * 0.85;
-    m.material.transparent = true;
-    m.material.opacity = key === 'slabs' ? 0.45 : 0.30;
-    m.material.roughness = 0.15;
-    m.material.metalness = 0.0;
-    m.material.side = THREE.FrontSide;
-    m.material.depthWrite = false;
+    m.material.emissiveIntensity = key === 'slabs' ? p.glow * 1.6 : p.glow;
     m.material.needsUpdate = true;
   }
 
-  // exterior curtain wall
+  // exterior wall: glass curtain wall or solid white
   const w = meshes.walls;
   if (w) {
     if (state.wallMode === 'glass') {
-      w.material.color.setHex(p.tint);
+      w.material.color.setHex(0x123a72);
       w.material.emissive.setHex(p.emissive);
       w.material.emissiveIntensity = p.glow;
       w.material.transparent = true;
       w.material.opacity = p.opacity;
-      w.material.roughness = 0.08;
-      w.material.metalness = 0.35;
-      w.material.side = THREE.FrontSide;
+      w.material.roughness = 0.15;
+      w.material.metalness = 0.10;
       w.material.depthWrite = false;
     } else {
       w.material.color.setHex(0xdde6f2);
       w.material.emissive.setHex(0x223044);
-      w.material.emissiveIntensity = 0.25;
+      w.material.emissiveIntensity = 0.2;
       w.material.transparent = false;
       w.material.opacity = 1;
-      w.material.roughness = 0.55;
+      w.material.roughness = 0.6;
       w.material.metalness = 0.05;
-      w.material.side = THREE.DoubleSide;
       w.material.depthWrite = true;
     }
     w.material.needsUpdate = true;
   }
 
-  // grey frame: low metalness so it catches diffuse light instead of going black
-  for (const key of ['columns', 'beams']) {
-    const m = meshes[key];
-    if (!m) continue;
-    m.material.color.setHex(0x7c8795);
-    m.material.emissive.setHex(0x3a434e);
-    m.material.emissiveIntensity = 0.6;
-    m.material.transparent = false;
-    m.material.opacity = 1;
-    m.material.roughness = 0.62;
-    m.material.metalness = 0.05;
-    m.material.side = THREE.DoubleSide;
-    m.material.depthWrite = true;
-    m.material.needsUpdate = true;
+  // roof light band follows the chosen glow colour
+  const tl = meshes.toplight;
+  if (tl) {
+    tl.material.emissive.setHex(p.emissive);
+    tl.material.emissiveIntensity = 4.0;
+    tl.material.needsUpdate = true;
   }
 }
 
