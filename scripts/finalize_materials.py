@@ -107,11 +107,9 @@ def ring(z0, z1, t=T):
     box(verts, faces, 0, t, z0, t, Y1 - t, z1)
     box(verts, faces, X1 - t, t, z0, X1, Y1 - t, z1)
 
-# roof edge band + a second band slightly lower
-ring(72.0, 72.30)
-ring(70.60, 70.85)
-# parapet crown: light band on top of the roof edge
-ring(72.30, 72.90, t=0.42)
+# Single parapet band only. Starts at 72.05 so it never shares a plane with
+# the column tops (z=72.0) or the exterior wall faces -> no z-fighting.
+ring(72.05, 72.90, t=0.42)
 
 me = bpy.data.meshes.new("TOP_LIGHT_mesh")
 me.from_pydata(verts, [], faces)
