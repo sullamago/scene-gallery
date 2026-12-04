@@ -212,11 +212,11 @@ for (let i = 0; i < 3; i++) {
 
 // ===== Glass presets (night, emissive) =====
 const GLASS_PRESETS = [
-  { id: 'tech_blue', name: '科技蓝', tint: 0x123a72, emissive: 0x3a9bf5, glow: 0.55, opacity: 0.72 },
-  { id: 'deep_blue', name: '深蓝',   tint: 0x0a2350, emissive: 0x1e6ad4, glow: 0.42, opacity: 0.78 },
-  { id: 'cyan',      name: '青蓝',   tint: 0x083845, emissive: 0x28d8e8, glow: 0.60, opacity: 0.70 },
-  { id: 'violet',    name: '紫蓝',   tint: 0x1a1448, emissive: 0x7e60ff, glow: 0.55, opacity: 0.72 },
-  { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.38, opacity: 0.70 },
+  { id: 'tech_blue', name: '科技蓝', tint: 0x123a72, emissive: 0x3a9bf5, glow: 0.55, opacity: 0.86 },
+  { id: 'deep_blue', name: '深蓝',   tint: 0x0a2350, emissive: 0x1e6ad4, glow: 0.42, opacity: 0.90 },
+  { id: 'cyan',      name: '青蓝',   tint: 0x083845, emissive: 0x28d8e8, glow: 0.60, opacity: 0.85 },
+  { id: 'violet',    name: '紫蓝',   tint: 0x1a1448, emissive: 0x7e60ff, glow: 0.55, opacity: 0.86 },
+  { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.38, opacity: 0.84 },
 ];
 
 const state = {
@@ -277,10 +277,14 @@ loader.load('/models/building_20f.glb', (gltf) => {
     // fixed draw order for transparent groups: sorting then stays stable
     child.renderOrder = RENDER_ORDER[key] ?? 0;
 
-    // glass panes interpenetrate the columns, so their surfaces fight for
-    // depth with the opaque frame. Push the transparent surfaces back a hair
-    // so the solid frame always wins -> no shimmering seams.
+    // 20 stacked slabs live in ONE merged mesh, so alpha blending has no
+    // per-face sorting and looking straight down makes the order jitter.
+    // Keeping depthWrite ON lets the z-buffer decide occlusion deterministically
+    // (no flicker); opacity is raised so the glass still reads as glass.
     if (child.material.transparent) {
+      child.material.transparent = true;
+      child.material.depthWrite = true;
+      child.material.opacity = Math.max(child.material.opacity, 0.82);
       child.material.polygonOffset = true;
       child.material.polygonOffsetFactor = 1.0;
       child.material.polygonOffsetUnits = 1.0;
@@ -323,7 +327,7 @@ function applyScheme() {
       w.material.opacity = p.opacity;
       w.material.roughness = 0.15;
       w.material.metalness = 0.10;
-      w.material.depthWrite = false;
+      w.material.depthWrite = true;
     } else {
       w.material.color.setHex(0xdde6f2);
       w.material.emissive.setHex(0x223044);
