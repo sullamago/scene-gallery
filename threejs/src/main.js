@@ -52,11 +52,13 @@ scene.add(grid);
 // ===== State =====
 const state = {
   assemble: true,
-  rotating: false,
+  rotating: true,          // 默认自动旋转，打开即有动效
   wallsHidden: false,
   highlight: false,
   clipHeight: 72,
   assembleProgress: 0,
+  assembleHold: 0,         // 组装完成后停留计时
+  assembleLoop: true,      // 循环播放组装动画
 };
 
 // clipping plane: keep points with y < clipHeight
@@ -78,6 +80,8 @@ loader.load('/models/building_20f.glb', (gltf) => {
     child.material = child.material.clone();
     child.material.clippingPlanes = [clipPlane];
     child.material.side = THREE.DoubleSide;
+    // Poly Haven weathered concrete is dark; brighten the map tint for readability
+    if (child.material.map) child.material.color.setRGB(1.45, 1.45, 1.45);
 
     const name = child.name || '';
     let key = 'other';
