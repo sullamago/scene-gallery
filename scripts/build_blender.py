@@ -70,9 +70,13 @@ make_object("BEAMS", v, f, (0.25, 0.4, 0.85, 1))
 stats["beams"] = (len(GRID_X) + len(GRID_Y)) * FLOORS
 
 # ===== Floor slabs =====
+# Lift the slab 20 mm so its top/bottom faces never coincide with the tops of
+# columns, walls and the top of the beams (all landed exactly on z=(fl+1)*H,
+# which caused z-fighting wherever a member met a slab).
+SLAB_LIFT = 0.02
 v, f = [], []
 for fl in range(FLOORS):
-    zt = (fl + 1) * FLOOR_H
+    zt = (fl + 1) * FLOOR_H + SLAB_LIFT
     add_box(v, f, 0, 0, zt-SLAB_T, GRID_X[-1], GRID_Y[-1], zt)
 make_object("SLABS", v, f, (0.72, 0.72, 0.74, 1))
 stats["slabs"] = FLOORS
