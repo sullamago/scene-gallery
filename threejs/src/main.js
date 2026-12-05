@@ -381,7 +381,9 @@ function applyScheme() {
   const tl = meshes.toplight;
   if (tl) {
     tl.material.emissive.setHex(p.emissive);
-    tl.material.emissiveIntensity = 4.0;
+    // a soft rim light, not a neon strip: keep it just under the bloom
+    // threshold so it reads as an edge highlight instead of a white halo
+    tl.material.emissiveIntensity = 0.55;
     tl.material.needsUpdate = true;
   }
 }
