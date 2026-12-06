@@ -249,6 +249,14 @@ const state = {
 };
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP_Y);
+
+// ?clip=40  -> cut the model at 40 m (useful for inspecting slab/column joints)
+const clipParam = params.get('clip');
+if (clipParam !== null && Number.isFinite(Number(clipParam))) {
+  state.clipHeight = Number(clipParam);
+  clipPlane.constant = state.clipHeight;
+  state.assemble = false;
+}
 const meshes = {};
 
 // stable draw order for overlapping transparent surfaces
@@ -268,7 +276,7 @@ const RENDER_ORDER = {
 const loader = new GLTFLoader();
 // cache-buster: the model file name never changes, so browsers would keep
 // serving the old GLB after a rebuild
-const MODEL_URL = '/models/building_20f_v7.glb';
+const MODEL_URL = '/models/building_20f_v8.glb';
 loader.load(MODEL_URL, (gltf) => {
   const model = gltf.scene;
   model.position.set(-15, 0, 9);
