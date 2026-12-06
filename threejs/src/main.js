@@ -276,7 +276,7 @@ const RENDER_ORDER = {
 const loader = new GLTFLoader();
 // cache-buster: the model file name never changes, so browsers would keep
 // serving the old GLB after a rebuild
-const MODEL_URL = '/models/building_20f_v8.glb';
+const MODEL_URL = '/models/building_20f_v9.glb';
 loader.load(MODEL_URL, (gltf) => {
   const model = gltf.scene;
   model.position.set(-15, 0, 9);
