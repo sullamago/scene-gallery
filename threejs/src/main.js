@@ -6,6 +6,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+import { createEnvironment, ENV_PRESETS } from './environment.js';
+import { applyWindowShader, setWindowShaderPreset } from './windowShader.js';
+
 const container = document.getElementById('app');
 const statusEl = document.getElementById('status');
 const loadingEl = document.getElementById('loading');
@@ -25,8 +28,6 @@ function rnd() {
 
 // ===== Scene =====
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b2531);
-scene.fog = new THREE.Fog(0x1b2531, 200, 440);
 
 // tight near/far -> much better depth precision across the 72m tower
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 500);
@@ -68,32 +69,18 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(innerWidth, innerHeight),
-  0.62,   // strength
-  0.7,    // radius
-  0.72    // threshold (higher = only bright cores bloom)
+  0.55,   // strength
+  0.6,    // radius
+  0.85    // threshold (higher = only bright cores bloom, avoids white wash)
 );
 if (!params.has('nobloom')) {
   composer.addPass(bloomPass);
 }
 composer.addPass(new OutputPass());
 
-// ===== Lights (dim, night) =====
-scene.add(new THREE.AmbientLight(0x4a6288, 1.5));
-const hemi = new THREE.HemisphereLight(0x53759e, 0x0e1520, 1.3);
-scene.add(hemi);
-const moon = new THREE.DirectionalLight(0xbcd8ff, 2.0);
-moon.position.set(70, 120, 60);
-moon.castShadow = true;
-moon.shadow.mapSize.set(2048, 2048);
-moon.shadow.camera.left = -80;
-moon.shadow.camera.right = 80;
-moon.shadow.camera.top = 100;
-moon.shadow.camera.bottom = -30;
-moon.shadow.camera.far = 340;
-// big flat roof surfaces otherwise show shadow acne (speckled bands)
-moon.shadow.bias = -0.0004;
-moon.shadow.normalBias = 0.06;
-scene.add(moon);
+// ===== Environment: sky, fog, PMREM reflections, three-time-of-day lights =====
+const envCtrl = createEnvironment(scene, renderer, camera);
+const moon = envCtrl.sun;
 
 // ===== Ground: dark plate with glowing green edge =====
 const ground = new THREE.Mesh(
@@ -224,6 +211,15 @@ for (let i = 0; i < 3; i++) {
   addTree(31, -12 + i * 12, 0.85);
 }
 
+// register scene emissive materials so the time-of-day preset can drive them
+envCtrl.registerMaterials({
+  stripMat,
+  roadMat,
+  edgeLineMat,
+  bgEdgeMat,
+  treeMat,
+});
+
 // ===== Glass presets (night, emissive) =====
 const GLASS_PRESETS = [
   { id: 'tech_blue', name: '科技蓝', tint: 0x123a72, emissive: 0x3a9bf5, glow: 0.55, opacity: 0.86 },
@@ -246,6 +242,7 @@ const state = {
   assembleProgress: 0,
   glassPreset: GLASS_PRESETS.some((p) => p.id === initPreset) ? initPreset : 'tech_blue',
   wallMode: params.get('wall') === 'white' ? 'white' : 'glass',
+  envPreset: ENV_PRESETS[params.get('env')] ? params.get('env') : 'night',
 };
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP_Y);
@@ -259,7 +256,9 @@ if (clipParam !== null && Number.isFinite(Number(clipParam))) {
 }
 const meshes = {};
 
-// stable draw order for overlapping transparent surfaces
+// stable draw order + depth-bias layers for overlapping transparent surfaces.
+// Inspired by wuli-3D's GROUND_POLYGON_OFFSET table: each group gets its own
+// offset so coplanar/near-coplanar faces never fight, instead of one global value.
 const RENDER_ORDER = {
   slabs: 10,
   core: 20,
@@ -270,6 +269,17 @@ const RENDER_ORDER = {
   columns: 50,
   beams: 50,
   toplight: 60,
+};
+
+const POLY_OFFSET = {
+  slabs:   [4.0, 8.0],   // 20 stacked slabs, biggest bias
+  core:    [3.0, 6.0],
+  lobby:   [3.0, 6.0],
+  zoneA:   [2.5, 5.0],
+  zoneB:   [2.5, 5.0],
+  walls:   [2.0, 4.0],   // curtain wall against columns
+  columns: [0, 0],       // opaque: no bias needed
+  beams:   [0, 0],
 };
 
 // ===== Load building =====
@@ -329,20 +339,38 @@ loader.load(MODEL_URL, (gltf) => {
       child.material.transparent = true;
       child.material.depthWrite = true;
       child.material.opacity = Math.max(child.material.opacity, 0.82);
-      child.material.polygonOffset = true;
-      child.material.polygonOffsetFactor = 4.0;
-      child.material.polygonOffsetUnits = 8.0;
+      const off = POLY_OFFSET[key] || [2.0, 4.0];
+      if (off[0] || off[1]) {
+        child.material.polygonOffset = true;
+        child.material.polygonOffsetFactor = off[0];
+        child.material.polygonOffsetUnits = off[1];
+      }
     }
+
+    // glass walls get the window-light shader: individual lit rooms instead
+    // of one flat glowing sheet. Offsets are baked into the model position.
+    if (key === 'walls' && state.wallMode === 'glass') {
+      applyWindowShader(child.material, {
+        floorHeight: 3.6,
+        bayWidth: 2.0,
+        litRatio: 0.34,
+        warm: 0xffd9a0,
+        cool: 0xbfe0ff,
+        glow: 1.15,
+      });
+    }
+
     child.material.needsUpdate = true;
 
     meshes[key] = child;
   });
 
   applyScheme();
+  applyEnvironment(state.envPreset);
   scene.add(model);
   loadingEl.classList.add('hidden');
   buildPresetButtons();
-  setStatus('夜景模式 · 科技蓝幕墙');
+  setStatus(ENV_PRESETS[state.envPreset].name + ' · 科技蓝幕墙');
 }, undefined, (err) => {
   loadingEl.textContent = '模型加载失败: ' + err.message;
   console.error(err);
@@ -360,18 +388,25 @@ function applyScheme() {
     m.material.needsUpdate = true;
   }
 
-  // exterior wall: glass curtain wall or solid white
+  // exterior wall: glass curtain wall with lit windows, or solid white
   const w = meshes.walls;
   if (w) {
     if (state.wallMode === 'glass') {
       w.material.color.setHex(0x123a72);
-      w.material.emissive.setHex(p.emissive);
-      w.material.emissiveIntensity = p.glow;
+      w.material.emissive.setHex(0x000000);
+      w.material.emissiveIntensity = 0;
       w.material.transparent = true;
       w.material.opacity = p.opacity;
       w.material.roughness = 0.15;
       w.material.metalness = 0.10;
+      w.material.envMapIntensity = 1.2;
       w.material.depthWrite = true;
+      setWindowShaderPreset(w, {
+        warm: p.emissive === 0xffd9a0 ? 0xffd9a0 : 0xffd9a0,
+        cool: 0xbfe0ff,
+        litRatio: 0.32,
+        glow: 0.6 + p.glow,
+      });
     } else {
       w.material.color.setHex(0xdde6f2);
       w.material.emissive.setHex(0x223044);
@@ -393,6 +428,28 @@ function applyScheme() {
     // threshold so it reads as an edge highlight instead of a white halo
     tl.material.emissiveIntensity = 0.55;
     tl.material.needsUpdate = true;
+  }
+}
+
+// apply a time-of-day preset across sky, fog, lights, bloom and emissives
+function applyEnvironment(key) {
+  state.envPreset = key;
+  const p = ENV_PRESETS[key] || ENV_PRESETS.night;
+  envCtrl.applyPreset(key, renderer, bloomPass);
+
+  // interior glass glow scales with time of day (bright at night, dim by day)
+  const interiorScale = key === 'night' ? 1.0 : key === 'sunset' ? 0.6 : 0.15;
+  for (const k of ['core', 'slabs', 'zoneA', 'zoneB', 'lobby']) {
+    const m = meshes[k];
+    if (!m) continue;
+    const base = GLASS_PRESETS.find((x) => x.id === state.glassPreset) || GLASS_PRESETS[0];
+    m.material.emissiveIntensity = (k === 'slabs' ? base.glow * 1.6 : base.glow) * interiorScale;
+    m.material.needsUpdate = true;
+  }
+  if (meshes.walls?.material.userData.windowUniforms) {
+    const base = GLASS_PRESETS.find((x) => x.id === state.glassPreset) || GLASS_PRESETS[0];
+    const u = meshes.walls.material.userData.windowUniforms;
+    u.uGlow.value = (0.6 + base.glow) * (key === 'day' ? 0.25 : key === 'sunset' ? 0.7 : 1.0);
   }
 }
 
@@ -418,6 +475,7 @@ function animate() {
   controls.autoRotate = state.rotating;
   controls.autoRotateSpeed = state.rotatingSpeed;
   controls.update();
+  envCtrl.update(clock.elapsedTime);
   composer.render();
 }
 animate();
@@ -431,6 +489,24 @@ function syncClipUI() {
 }
 
 function buildPresetButtons() {
+  // time-of-day presets
+  const envWrap = $('envPresets');
+  if (envWrap) {
+    envWrap.innerHTML = '';
+    Object.values(ENV_PRESETS).forEach((env) => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (env.id === state.envPreset ? ' active' : '');
+      btn.textContent = env.name;
+      btn.onclick = () => {
+        applyEnvironment(env.id);
+        [...envWrap.children].forEach((c) => c.classList.remove('active'));
+        btn.classList.add('active');
+        setStatus(env.name + ' · ' + (GLASS_PRESETS.find((x) => x.id === state.glassPreset)?.name || ''));
+      };
+      envWrap.appendChild(btn);
+    });
+  }
+
   const wrap = $('glassPresets');
   if (!wrap) return;
   wrap.innerHTML = '';
