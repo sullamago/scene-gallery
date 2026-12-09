@@ -87,6 +87,7 @@ const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(600, 600),
   new THREE.MeshStandardMaterial({ color: 0x1c2733, roughness: 0.88, metalness: 0.15 })
 );
+ground.name = 'SceneProp';
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.06;
 ground.receiveShadow = true;
@@ -97,6 +98,7 @@ const plot = new THREE.Mesh(
   new THREE.BoxGeometry(74, 0.5, 62),
   new THREE.MeshStandardMaterial({ color: 0x24313f, roughness: 0.8, metalness: 0.2 })
 );
+plot.name = 'SceneProp';
 plot.position.set(0, -0.25, 0);
 plot.receiveShadow = true;
 scene.add(plot);
@@ -111,6 +113,7 @@ const stripMat = new THREE.MeshStandardMaterial({
 });
 function addStrip(x, z, w, d) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), stripMat);
+  m.name = 'SceneProp';
   m.position.set(x, 0.03, z);
   scene.add(m);
 }
@@ -132,6 +135,7 @@ const roadMat = new THREE.MeshStandardMaterial({
 });
 for (const z of [58, -58]) {
   const road = new THREE.Mesh(new THREE.BoxGeometry(300, 0.1, 0.4), roadMat);
+  road.name = 'SceneProp';
   road.position.set(0, 0.02, z);
   scene.add(road);
 }
@@ -147,6 +151,7 @@ const edgeLineMat = new THREE.LineBasicMaterial({ color: 0x2ad4ff, transparent: 
 function addBgBuilding(x, z, w, h, d) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const b = new THREE.Mesh(geo, bgMat);
+  b.name = 'SceneProp';
   b.position.set(x, h / 2, z);
   b.castShadow = true;
   b.receiveShadow = true;
@@ -154,6 +159,7 @@ function addBgBuilding(x, z, w, h, d) {
 
   // thin glowing wireframe edges (not solid top plane)
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeLineMat);
+  edges.name = 'SceneProp';
   edges.position.copy(b.position);
   scene.add(edges);
 
@@ -165,6 +171,7 @@ function addBgBuilding(x, z, w, h, d) {
     for (let r = 0; r < rows; r++) {
       if (rnd() > 0.45) continue;
       const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), winMat);
+      win.name = 'SceneProp';
       win.position.set(
         x - w / 2 + 3 + c * (w - 6) / Math.max(1, cols - 1),
         h / 2 + 3 + r * (h - 6) / Math.max(1, rows - 1) - h / 2,
@@ -199,6 +206,7 @@ function addTree(x, z, s = 1) {
   g.add(cone);
   g.position.set(x, 0, z);
   g.scale.setScalar(s);
+  g.name = 'SceneProp';
   scene.add(g);
 }
 // rows of trees along the plot
@@ -298,6 +306,18 @@ const POLY_OFFSET = {
   beams:   [0, 0],
 };
 
+// ===== Structural layers =====
+// Each layer groups mesh keys. To add stairs / elevators / pipes later,
+// split them into new objects in Blender and list their keys here.
+const LAYERS = [
+  { id: 'all',      name: '完整建筑', keys: null },       // null = everything
+  { id: 'frame',    name: '框架结构', keys: ['columns', 'beams', 'slabs'] },
+  { id: 'envelope', name: '幕墙隔墙', keys: ['walls', 'zoneA', 'zoneB', 'lobby'] },
+  { id: 'core',     name: '核心筒',   keys: ['core'] },
+  { id: 'roof',     name: '屋顶设备', keys: ['roof', 'roofbuild', 'toplight'] },
+];
+state.activeLayer = 'all';
+
 // ===== Load building =====
 const loader = new GLTFLoader();
 // cache-buster: the model file name never changes, so browsers would keep
@@ -384,9 +404,17 @@ loader.load(MODEL_URL, (gltf) => {
   applyScheme();
   applyEnvironment(state.envPreset);
   scene.add(model);
+  collectSceneProps(model);
   loadingEl.classList.add('hidden');
   buildPresetButtons();
-  setStatus(ENV_PRESETS[state.envPreset].name + ' · 科技蓝幕墙');
+
+  // ?layer=frame  -> start with a single structural layer isolated
+  const layerParam = params.get('layer');
+  if (layerParam && LAYERS.some((l) => l.id === layerParam)) {
+    applyLayer(layerParam);
+  } else {
+    setStatus(ENV_PRESETS[state.envPreset].name + ' · 科技蓝幕墙');
+  }
 }, undefined, (err) => {
   loadingEl.textContent = '模型加载失败: ' + err.message;
   console.error(err);
@@ -469,6 +497,39 @@ function applyEnvironment(key) {
   }
 }
 
+// ===== Layer isolation =====
+// Hide/show whole structural groups. Scene props (ground, trees, background
+// buildings, sky, lights) stay visible unless 'all' is not selected.
+
+// scene props that should disappear when a structure layer is isolated
+let buildingModel = null;
+function collectSceneProps(model) { buildingModel = model; }
+
+function applyLayer(layerId) {
+  state.activeLayer = layerId;
+  const layer = LAYERS.find((l) => l.id === layerId) || LAYERS[0];
+  const visibleKeys = layer.keys ? new Set(layer.keys) : null;
+  const isolate = layerId !== 'all';
+
+  // building meshes
+  for (const [key, mesh] of Object.entries(meshes)) {
+    if (!mesh) continue;
+    if (HIDE.has(key)) { mesh.visible = false; continue; }
+    mesh.visible = visibleKeys ? visibleKeys.has(key) : true;
+  }
+
+  // hide any scene child that is not the model / sky / stars / light
+  for (const o of scene.children) {
+    if (o === buildingModel || o.name === 'SkyDome' || o.name === 'NightStars' || o.isLight) continue;
+    o.visible = !isolate;
+  }
+  // shadow map from hidden props can linger; force a refresh
+  renderer.shadowMap.needsUpdate = true;
+
+  syncLayerUI();
+  setStatus(layer.name + (layerId === 'all' ? '' : ' · 单独查看'));
+}
+
 // ===== Loop =====
 const clock = new THREE.Clock();
 function animate() {
@@ -517,7 +578,29 @@ function syncClipUI() {
   $('clipValue').textContent = state.clipFloor + '层';
 }
 
+function syncLayerUI() {
+  const wrap = $('structureLayers');
+  if (!wrap) return;
+  [...wrap.children].forEach((c) => {
+    c.classList.toggle('active', c.dataset.layer === state.activeLayer);
+  });
+}
+
 function buildPresetButtons() {
+  // structural layers
+  const layerWrap = $('structureLayers');
+  if (layerWrap) {
+    layerWrap.innerHTML = '';
+    LAYERS.forEach((layer) => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (layer.id === state.activeLayer ? ' active' : '');
+      btn.dataset.layer = layer.id;
+      btn.textContent = layer.name;
+      btn.onclick = () => applyLayer(layer.id);
+      layerWrap.appendChild(btn);
+    });
+  }
+
   // time-of-day presets
   const envWrap = $('envPresets');
   if (envWrap) {
