@@ -236,12 +236,14 @@ const FLOOR_H = 3.6;
 // clipping plane must sit ABOVE that or it slices the roof away
 const TOP_Y = 78;
 
-// height (metres) at which floor N is fully revealed.
-// N=0 -> nothing; 1..20 -> that floor's slab; >=FLOORS -> everything incl. roof.
+// Clipping height when showing "up to floor N".
+// Slab for floor n sits at [n*3.6 - 0.10, n*3.6 + 0.02] (SLAB_T=0.12, lift=0.02).
+// Cut just BELOW that slab so the current floor's ceiling is removed and you
+// can look into the room; the previous floor's slab remains as its own floor.
 function heightForFloor(n) {
   if (n <= 0) return 0;
-  if (n >= FLOORS) return TOP_Y;
-  return n * FLOOR_H + 0.05;   // tiny margin so the slab top isn't clipped
+  if (n >= FLOORS) return TOP_Y;       // full tower incl. roof plant
+  return n * FLOOR_H - 0.15;           // below this floor's slab bottom
 }
 
 const state = {
