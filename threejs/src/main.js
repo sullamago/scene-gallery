@@ -229,9 +229,20 @@ const GLASS_PRESETS = [
   { id: 'warm_white', name: '暖白',  tint: 0x2a2b33, emissive: 0xffd9a0, glow: 0.38, opacity: 0.84 },
 ];
 
+// ===== Floor system: assembly and clipping work in whole storeys =====
+const FLOORS = 20;
+const FLOOR_H = 3.6;
 // the building tips out at 75.4 m (rooftop plant rooms), so the default
 // clipping plane must sit ABOVE that or it slices the roof away
 const TOP_Y = 78;
+
+// height (metres) at which floor N is fully revealed.
+// N=0 -> nothing; 1..20 -> that floor's slab; >=FLOORS -> everything incl. roof.
+function heightForFloor(n) {
+  if (n <= 0) return 0;
+  if (n >= FLOORS) return TOP_Y;
+  return n * FLOOR_H + 0.05;   // tiny margin so the slab top isn't clipped
+}
 
 const state = {
   assemble: !isStatic,
@@ -239,6 +250,7 @@ const state = {
   rotatingSpeed: 1.2,
   highlight: false,
   clipHeight: TOP_Y,
+  clipFloor: FLOORS,
   assembleProgress: 0,
   glassPreset: GLASS_PRESETS.some((p) => p.id === initPreset) ? initPreset : 'tech_blue',
   wallMode: params.get('wall') === 'white' ? 'white' : 'glass',
@@ -247,12 +259,14 @@ const state = {
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP_Y);
 
-// ?clip=40  -> cut the model at 40 m (useful for inspecting slab/column joints)
+// ?clip=12  -> reveal exactly 12 storeys (1..20)
 const clipParam = params.get('clip');
 if (clipParam !== null && Number.isFinite(Number(clipParam))) {
-  state.clipHeight = Number(clipParam);
+  state.clipFloor = Math.max(0, Math.min(FLOORS, Math.round(Number(clipParam))));
+  state.clipHeight = heightForFloor(state.clipFloor);
   clipPlane.constant = state.clipHeight;
   state.assemble = false;
+  syncClipUI();
 }
 const meshes = {};
 
@@ -460,15 +474,28 @@ function animate() {
   const dt = clock.getDelta();
 
   if (state.assemble) {
-    state.assembleProgress = Math.min(1, state.assembleProgress + dt / 6);
-    const eased = 1 - Math.pow(1 - state.assembleProgress, 3);
-    state.clipHeight = eased * TOP_Y;
+    // 20 discrete steps: each floor snaps into place with a short ease-out,
+    // then holds while the next one arrives. Total ~7.2s, 0.36s per floor.
+    const total = 7.2;
+    state.assembleProgress = Math.min(1, state.assembleProgress + dt / total);
+    const p = state.assembleProgress;
+
+    // which floor we're currently placing (1..FLOORS)
+    const floorNow = Math.max(1, Math.ceil(p * FLOORS));
+    const withinFloor = (p * FLOORS) - (floorNow - 1); // 0..1 inside this floor
+    const snap = Math.min(1, withinFloor / 0.42);       // first 42% = animate
+    const eased = 1 - Math.pow(1 - snap, 3);
+
+    const hPrev = heightForFloor(floorNow - 1);
+    const hNext = heightForFloor(floorNow);
+    state.clipHeight = hPrev + (hNext - hPrev) * eased;
+    state.clipFloor = floorNow;
     clipPlane.constant = state.clipHeight;
     syncClipUI();
     if (state.assembleProgress >= 1) {
       state.assemble = false;
       $('btnAssemble').classList.remove('active');
-      setStatus('组装完成 · 可自由查看');
+      setStatus('组装完成 · 20 层已就位');
     }
   }
 
@@ -484,8 +511,8 @@ animate();
 function $(id) { return document.getElementById(id); }
 function setStatus(text) { statusEl.textContent = text; }
 function syncClipUI() {
-  $('clipSlider').value = Math.round(state.clipHeight * 10);
-  $('clipValue').textContent = state.clipHeight.toFixed(1) + 'm';
+  $('clipSlider').value = state.clipFloor;
+  $('clipValue').textContent = state.clipFloor + '层';
 }
 
 function buildPresetButtons() {
@@ -546,8 +573,12 @@ function buildPresetButtons() {
 $('btnAssemble').onclick = () => {
   state.assemble = true;
   state.assembleProgress = 0;
+  state.clipFloor = 0;
+  state.clipHeight = 0;
+  clipPlane.constant = 0;
+  syncClipUI();
   $('btnAssemble').classList.add('active');
-  setStatus('楼层组装动画播放中');
+  setStatus('楼层组装 · 逐层落位');
 };
 
 $('btnRotate').onclick = () => {
@@ -559,8 +590,9 @@ $('btnRotate').onclick = () => {
 $('btnReset').onclick = () => {
   camera.position.set(86, 58, 86);
   controls.target.set(0, 32, 0);
-  state.clipHeight = TOP_Y;
-  clipPlane.constant = TOP_Y;
+  state.clipFloor = FLOORS;
+  state.clipHeight = heightForFloor(FLOORS);
+  clipPlane.constant = state.clipHeight;
   syncClipUI();
   setStatus('视图已重置');
 };
@@ -585,10 +617,11 @@ $('btnHighlight').onclick = () => {
 $('clipSlider').oninput = (e) => {
   state.assemble = false;
   $('btnAssemble').classList.remove('active');
-  state.clipHeight = e.target.value / 10;
+  state.clipFloor = Number(e.target.value);
+  state.clipHeight = heightForFloor(state.clipFloor);
   clipPlane.constant = state.clipHeight;
-  $('clipValue').textContent = state.clipHeight.toFixed(1) + 'm';
-  setStatus('剖切至 ' + state.clipHeight.toFixed(1) + 'm');
+  $('clipValue').textContent = state.clipFloor + '层';
+  setStatus('显示至第 ' + state.clipFloor + ' 层');
 };
 
 addEventListener('resize', () => {
