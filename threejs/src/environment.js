@@ -177,7 +177,10 @@ export function createEnvironment(scene, renderer, camera) {
     vertexShader: SKY_VERT,
     fragmentShader: SKY_FRAG,
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(380, 36, 22), skyMat);
+  // radius stays well inside camera.far (500). The dome follows the camera
+  // every frame so its far side is never clipped into a black void.
+  const SKY_RADIUS = 300;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(SKY_RADIUS, 36, 22), skyMat);
   sky.name = 'SkyDome';
   sky.frustumCulled = false;
   scene.add(sky);
@@ -190,7 +193,7 @@ export function createEnvironment(scene, renderer, camera) {
   for (let i = 0; i < starCount; i++) {
     const theta = rng() * Math.PI * 2;
     const phi = Math.acos(0.15 + rng() * 0.85);
-    const r = 350;
+    const r = 290;
     starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
     starPos[i * 3 + 1] = r * Math.cos(phi);
     starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -309,8 +312,13 @@ export function createEnvironment(scene, renderer, camera) {
     hemi,
     registerMaterials,
     applyPreset,
-    update(elapsed) {
+    update(elapsed, activeCamera) {
       skyUniforms.uTime.value = elapsed;
+      // sky & stars ride with the camera -> constant distance, never clipped
+      if (activeCamera) {
+        sky.position.copy(activeCamera.position);
+        stars.position.copy(activeCamera.position);
+      }
       if (stars.visible) stars.rotation.y = elapsed * 0.003;
     },
   };

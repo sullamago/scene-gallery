@@ -565,7 +565,7 @@ function animate() {
   controls.autoRotate = state.rotating;
   controls.autoRotateSpeed = state.rotatingSpeed;
   controls.update();
-  envCtrl.update(clock.elapsedTime);
+  envCtrl.update(clock.elapsedTime, camera);
   composer.render();
 }
 animate();
