@@ -18,7 +18,7 @@ import blender_mcp_bridge as bridge  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REMOTE_DIR = r"D:\hubei_campus"
 REMOTE_GLB = os.path.join(REMOTE_DIR, "building_20f_split.glb")
-LOCAL_GLB = os.path.join(ROOT, "threejs", "public", "models", "building_20f_v10.glb")
+LOCAL_GLB = os.path.join(ROOT, "3D-IBMS", "public", "models", "building_20f_v10.glb")
 
 
 def b64gz(path: str) -> str:

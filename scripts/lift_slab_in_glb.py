@@ -8,8 +8,8 @@ coplanar surfaces flicker. Moving the slab vertices along Y (glTF is Y-up) by
 import struct
 import json
 
-SRC = "threejs/public/models/building_20f_v7.glb"
-DST = "threejs/public/models/building_20f_v8.glb"
+SRC = "3D-IBMS/public/models/building_20f_v7.glb"
+DST = "3D-IBMS/public/models/building_20f_v8.glb"
 LIFT = 0.02
 
 with open(SRC, "rb") as f:
