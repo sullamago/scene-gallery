@@ -46,7 +46,11 @@ ASSIGN = {
     "COLUMNS": mat_frame,
     "BEAMS": mat_frame,
     "EXT_WALLS": mat_glass,        # glass curtain wall (white-tinted)
-    "CORE_WALLS": mat_glass,
+    "CORE_SHELL": mat_glass,
+    "CORE_LIFT": mat_glass,
+    "CORE_STAIR": mat_glass,
+    "CORE_STAIR_TREADS": mat_glass,
+    "CORE_RISER": mat_glass,
     "SLABS": mat_glass_floor,
     "INT_WALLS_A": mat_glass,
     "INT_WALLS_B": mat_glass,

@@ -7,7 +7,11 @@ MATERIALS = {
     "BEAMS":          ((0.55, 0.56, 0.58), 0.0, 0.88),   # concrete beam
     "SLABS":          ((0.68, 0.68, 0.69), 0.0, 0.92),   # floor slab
     "EXT_WALLS":      ((0.74, 0.75, 0.76), 0.0, 0.90),   # exterior wall
-    "CORE_WALLS":     ((0.62, 0.63, 0.64), 0.0, 0.87),   # core shear wall
+    "CORE_SHELL":     ((0.62, 0.63, 0.64), 0.0, 0.87),   # core shear wall
+    "CORE_LIFT":      ((0.62, 0.63, 0.64), 0.0, 0.87),
+    "CORE_STAIR":     ((0.62, 0.63, 0.64), 0.0, 0.87),
+    "CORE_STAIR_TREADS": ((0.72, 0.72, 0.70), 0.0, 0.90),
+    "CORE_RISER":     ((0.62, 0.63, 0.64), 0.0, 0.87),
     "INT_WALLS_LOBBY": ((0.80, 0.79, 0.76), 0.0, 0.95),  # lobby plaster
     "INT_WALLS_A":    ((0.78, 0.78, 0.77), 0.0, 0.95),   # partition A
     "INT_WALLS_B":    ((0.78, 0.78, 0.77), 0.0, 0.95),   # partition B

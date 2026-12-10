@@ -6,8 +6,10 @@ strength are also normalised so the look holds across different scene lights.
 """
 import struct
 import json
+import os
+import sys
 
-PATH = "models/building_20f.glb"
+PATH = sys.argv[1] if len(sys.argv) > 1 else "models/building_20f.glb"
 
 SPEC = {
     "M_Frame_Grey": dict(

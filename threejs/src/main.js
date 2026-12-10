@@ -286,6 +286,10 @@ const meshes = {};
 const RENDER_ORDER = {
   slabs: 10,
   core: 20,
+  lift: 20,
+  stair: 20,
+  treads: 20,
+  riser: 20,
   lobby: 30,
   zoneA: 30,
   zoneB: 30,
@@ -298,6 +302,10 @@ const RENDER_ORDER = {
 const POLY_OFFSET = {
   slabs:   [4.0, 8.0],   // 20 stacked slabs, biggest bias
   core:    [3.0, 6.0],
+  lift:    [3.0, 6.0],
+  stair:   [3.0, 6.0],
+  treads:  [3.0, 6.0],
+  riser:   [3.0, 6.0],
   lobby:   [3.0, 6.0],
   zoneA:   [2.5, 5.0],
   zoneB:   [2.5, 5.0],
@@ -314,6 +322,9 @@ const LAYERS = [
   { id: 'frame',    name: '框架结构', keys: ['columns', 'beams', 'slabs'] },
   { id: 'envelope', name: '幕墙隔墙', keys: ['walls', 'zoneA', 'zoneB', 'lobby'] },
   { id: 'core',     name: '核心筒',   keys: ['core'] },
+  { id: 'elevator', name: '电梯井',   keys: ['lift'] },
+  { id: 'stair',    name: '楼梯',     keys: ['stair', 'treads'] },
+  { id: 'riser',    name: '管道井',   keys: ['riser'] },
   { id: 'roof',     name: '屋顶设备', keys: ['roof', 'roofbuild', 'toplight'] },
 ];
 state.activeLayer = 'all';
@@ -341,6 +352,11 @@ loader.load(MODEL_URL, (gltf) => {
     else if (n.includes('BEAM')) key = 'beams';
     else if (n.includes('SLAB')) key = 'slabs';
     else if (n.includes('EXT_WALL')) key = 'walls';
+    else if (n.includes('CORE_STAIR_TREADS')) key = 'treads';
+    else if (n.includes('CORE_LIFT')) key = 'lift';
+    else if (n.includes('CORE_STAIR')) key = 'stair';
+    else if (n.includes('CORE_RISER')) key = 'riser';
+    else if (n.includes('CORE_SHELL')) key = 'core';
     else if (n.includes('CORE')) key = 'core';
     else if (n.includes('LOBBY')) key = 'lobby';
     else if (n.includes('WALLS_A')) key = 'zoneA';
