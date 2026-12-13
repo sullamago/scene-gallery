@@ -779,9 +779,12 @@ function finishLoading(onDone) {
 
 function buildLabels() {
   const items = [
+    // 标签位置按"镜头限距后的可视范围"重新算过（用相机投影验算 NDC）：
+    // 库区取坝上游约 1.0 km 的河道点，下游取坝下游约 1.1 km，都落在画框内。
     { pos: [0, 150, 0], name: '波罗水电站坝址', sub: '坝高 134 m', hi: true },
-    { pos: [-1500, 160, -3000], name: '库区', sub: '2989 m' },
-    { pos: [400, 50, 4200], name: '金沙江下游', sub: '' }
+    // glTF 里上游 = -Z：库区标在坝上游约 1.0 km 的水面上，下游标在坝下游约 1.0 km 的河道上
+    { pos: [83, 165, -988], name: '库区', sub: '2989 m' },
+    { pos: [-146, 32, 1017], name: '金沙江下游', sub: '' }
   ];
   items.forEach((it) => {
     const el = document.createElement('div');
