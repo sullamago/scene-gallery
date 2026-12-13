@@ -106,6 +106,12 @@
     position: fixed; right: 24px; top: 74px;
     font-size: 10px; color: rgba(60,84,102,.55); font-variant-numeric: tabular-nums;
   }
+  #camInfo {
+    position: fixed; right: 24px; top: 90px;
+    font-size: 10px; color: rgba(60,84,102,.62); font-variant-numeric: tabular-nums;
+    text-align: right; line-height: 1.5;
+  }
+  #camInfo b { font-weight: 600; color: #22323d; }
 
   @media (max-width: 720px) {
     #title { max-width: 232px; padding: 12px 14px; }
@@ -139,7 +145,7 @@
   <h1>波罗水电站 · 峡谷地形</h1>
   <div class="sub">金沙江上游第 6 级 · 川藏界河<br/>坝址 31.2154°N / 98.6216°E</div>
   <div class="badges">
-    <span class="badge">中心 12 km · 外圈 48 km</span>
+    <span class="badge">12 × 12 km</span>
     <span class="badge">高程 0 – 2009 m</span>
     <span class="badge warm">坝高 134 m</span>
     <span class="badge warm">蓄水位 +129 m</span>
@@ -151,6 +157,7 @@
   <b>拖动</b> 旋转 · <b>滚轮</b> 缩放 · <b>右键</b> 平移
 </div>
 <div id="fps">—</div>
+<div id="camInfo">—</div>
 
 <div id="legend" class="panel">
   <div class="cap">相对坝址河床高程</div>
