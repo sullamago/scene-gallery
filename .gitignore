@@ -24,3 +24,10 @@ Thumbs.db
 node_modules/
 dist/
 *.zip
+
+# 渲染产物与 WorkBuddy 画布文件：体积大、可重生成，新增不入库
+# （已跟踪的旧图件保持原样，git 不会自动取消跟踪）
+boluo_hydropower/boluo_shots/*.png
+boluo_hydropower/boluo_shots/*.miora
+*.miora
+*.blend1
