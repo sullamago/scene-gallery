@@ -134,70 +134,114 @@ if (uEnable > 0.5) {
 }
 `;
 
+// 同一材质下互相重叠的地表（道路/绿地）z 完全相同，polygonOffset 也相同，
+// 仍会 z-fighting。这里改成画家算法：地表覆盖层不写深度，按固定顺序绘制。
+const GROUND_RANK = {
+  MapMat_CampusPad: 1,
+  MapMat_Green: 2,
+  MapMat_SportsGround: 3,
+  MapMat_Basketball: 3,
+  MapMat_Tennis: 3,
+  MapMat_Volleyball: 3,
+  MapMat_Track: 3,
+  MapMat_RoadMajor: 4,
+  MapMat_RoadMinor: 4,
+};
+
 export function enhanceMaterials(root) {
   const facadeUniforms = [];
   const seen = new Set();
+  let groundObjIndex = 0;
+
+  function enhance(mat, name, isFacade, isGround, cfg) {
+    const off = OFFSET[name];
+    if (off) {
+      mat.polygonOffset = true;
+      mat.polygonOffsetFactor = off[0];
+      mat.polygonOffsetUnits = off[1];
+    }
+    // GLB 导出把所有材质设成 doubleSided；地表挤出体的底面会穿过顶面参与深度竞争，
+    // 这是网纹的主因。地表只保留正面（顶面/朝上的面）。
+    if (isGround) mat.side = THREE.FrontSide;
+
+    if (name === 'MapMat_GroundBase') mat.color.set('#6d7a68');
+    if (name === 'MapMat_CampusPad') mat.color.set('#9ba49b');
+    mat.metalness = 0.0;
+    mat.roughness = isFacade ? 0.78 : 0.92;
+
+    const u = {
+      uEnable: { value: 1 },
+      uFloorH: { value: isFacade ? cfg.floorH : 0 },
+      uWinW: { value: isFacade ? cfg.winW : 1 },
+      uGlass: { value: new THREE.Color(isFacade ? cfg.glass : '#000000') },
+      uLitRatio: { value: isFacade ? cfg.lit : 0 },
+      uSeed: { value: isFacade ? cfg.seed : 0 },
+      uNight: { value: 0.0 },
+      uNoise: { value: isGround ? cfg.noise : 0 },
+      uScale: { value: isGround ? cfg.scale : 1 },
+      uTint: { value: new THREE.Color(isGround ? cfg.tint : '#ffffff') },
+      uCourt: { value: isGround && cfg.court ? 1 : 0 },
+    };
+    facadeUniforms.push(u);
+
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u);
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying vec3 vWorldPos;\nvarying vec3 vWorldNormal;'
+        )
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+           vWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+           vWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\n' + COMMON_DECL)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAGMENT_BODY);
+    };
+    mat.customProgramCacheKey = () => `campus_shader_${name}`;
+    mat.needsUpdate = true;
+  }
 
   root.traverse((obj) => {
     if (!obj.isMesh) return;
-    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-    for (const mat of mats) {
-      if (!mat || seen.has(mat.uuid)) continue;
-      seen.add(mat.uuid);
-      const name = mat.name || '';
+    const src = obj.material;
+    const srcList = Array.isArray(src) ? src : [src];
+    const out = [];
+    let touchedGround = false;
 
+    for (const srcMat of srcList) {
+      if (!srcMat) { out.push(srcMat); continue; }
+      const name = srcMat.name || '';
       const isFacade = !!FACADE[name];
       const isGround = !!GROUND[name];
-      if (!isFacade && !isGround) continue;
+      if (!isFacade && !isGround) { out.push(srcMat); continue; }
 
-      const cfg = isFacade ? FACADE[name] : GROUND[name];
-      const off = OFFSET[name];
-      if (off) {
-        mat.polygonOffset = true;
-        mat.polygonOffsetFactor = off[0];
-        mat.polygonOffsetUnits = off[1];
+      let mat = srcMat;
+      if (isGround) {
+        // 每个地表对象一份材质，才能单独设置 renderOrder / depthWrite
+        mat = srcMat.clone();
+        mat.name = name;
+        touchedGround = true;
+        if (name === 'MapMat_GroundBase') {
+          obj.renderOrder = 0;
+        } else {
+          mat.depthWrite = false;
+          obj.renderOrder = (GROUND_RANK[name] ?? 1) * 1000 + groundObjIndex;
+        }
+      } else {
+        if (seen.has(mat.uuid)) { out.push(mat); continue; }
+        seen.add(mat.uuid);
       }
 
-      if (name === 'MapMat_GroundBase') mat.color.set('#6d7a68');
-      if (name === 'MapMat_CampusPad') mat.color.set('#9ba49b');
-      mat.metalness = 0.0;
-      mat.roughness = isFacade ? 0.78 : 0.92;
-
-      const u = {
-        uEnable: { value: 1 },
-        uFloorH: { value: isFacade ? cfg.floorH : 0 },
-        uWinW: { value: isFacade ? cfg.winW : 1 },
-        uGlass: { value: new THREE.Color(isFacade ? cfg.glass : '#000000') },
-        uLitRatio: { value: isFacade ? cfg.lit : 0 },
-        uSeed: { value: isFacade ? cfg.seed : 0 },
-        uNight: { value: 0.0 },
-        uNoise: { value: isGround ? cfg.noise : 0 },
-        uScale: { value: isGround ? cfg.scale : 1 },
-        uTint: { value: new THREE.Color(isGround ? cfg.tint : '#ffffff') },
-        uCourt: { value: isGround && cfg.court ? 1 : 0 },
-      };
-      facadeUniforms.push(u);
-
-      mat.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, u);
-        shader.vertexShader = shader.vertexShader
-          .replace(
-            '#include <common>',
-            '#include <common>\nvarying vec3 vWorldPos;\nvarying vec3 vWorldNormal;'
-          )
-          .replace(
-            '#include <worldpos_vertex>',
-            `#include <worldpos_vertex>
-             vWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-             vWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
-          );
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\n' + COMMON_DECL)
-          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAGMENT_BODY);
-      };
-      mat.customProgramCacheKey = () => `campus_shader_${name}`;
-      mat.needsUpdate = true;
+      enhance(mat, name, isFacade, isGround, isFacade ? FACADE[name] : GROUND[name]);
+      out.push(mat);
     }
+
+    if (touchedGround) groundObjIndex++;
+    obj.material = Array.isArray(src) ? out : out[0];
   });
 
   return {
