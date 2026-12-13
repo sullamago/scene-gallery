@@ -3,7 +3,8 @@
 wuli-3D/
 
 # Shared bridge tools at workspace root (used by multiple projects)
-tools/
+# 注意：必须带前导斜杠，否则会连带忽略 boluo_hydropower/tools/ 等子目录
+/tools/
 
 # WorkBuddy internal session data
 .workbuddy/
