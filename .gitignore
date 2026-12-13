@@ -29,5 +29,14 @@ dist/
 # 波罗项目整个截图目录忽略，只保留 README 说明
 boluo_hydropower/boluo_shots/*
 !boluo_hydropower/boluo_shots/README.md
+
+# 其它项目的过程截图：同样可重生成，整目录忽略，仅留 README
+3D-IBMS/shots/*
+!3D-IBMS/shots/README.md
+hubei_campus/shots/*
+!hubei_campus/shots/README.md
+# 首页看板的历史预览图（未被任何代码引用）
+smart-site-dashboard/preview*.png
+
 *.miora
 *.blend1
