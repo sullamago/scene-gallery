@@ -1,0 +1,341 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 1838340274,
+        "name": "湖北大学正门",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3264502,
+          30.5816659
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 1838340275,
+        "name": "湖北大学正门（北门）",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3261489,
+          30.5813968
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 1838704686,
+        "name": "湖北大学",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3279254,
+          30.5801572
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5323894286,
+        "name": "思睿厅",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3291133,
+          30.5806897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324074762,
+        "name": "物理与电子技术学院",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3262432,
+          30.5795278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324074788,
+        "name": "教材科",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3253823,
+          30.5802212
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324074789,
+        "name": "月亮广场",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3262389,
+          30.5804139
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324074792,
+        "name": "太阳广场",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3274906,
+          30.581587
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324075385,
+        "name": "历史文化学院",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3251791,
+          30.5781121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324075386,
+        "name": "新闻传播学院",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3254071,
+          30.5777727
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324075387,
+        "name": "文学院",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3259167,
+          30.5775579
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324075388,
+        "name": "外国语学院",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3260052,
+          30.577641
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5324075408,
+        "name": "校园卡管理中心",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.327732,
+          30.5775997
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5325077188,
+        "name": "西北门",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3240297,
+          30.5799552
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 5325077189,
+        "name": "湖北大学东门",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3279978,
+          30.5831511
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 12880971454,
+        "name": "文学院菜鸟驿站",
+        "likely_poi_only": true,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3249609,
+          30.5776558
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 12880971455,
+        "name": "湖北大学邮政所",
+        "likely_poi_only": true,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3257268,
+          30.5774166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 12880971456,
+        "name": "二期菜鸟驿站",
+        "likely_poi_only": true,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3258211,
+          30.575793
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 12880971458,
+        "name": "一期菜鸟驿站",
+        "likely_poi_only": true,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3301626,
+          30.5810082
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 12880971459,
+        "name": "后街菜鸟驿站",
+        "likely_poi_only": true,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3318693,
+          30.5809124
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_node_id": 14456807380,
+        "name": "团结大道湖大宿舍",
+        "likely_poi_only": false,
+        "note": "OSM 有 POI 点但无 building 轮廓，需人工补面"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3295911,
+          30.5762561
+        ]
+      }
+    }
+  ]
+}

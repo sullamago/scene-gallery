@@ -1,6 +1,14 @@
 
-# Hubei campus project lives in its own repo
-hubei_campus/
+# All projects (3D-IBMS, hubei_campus, boluo_hydropower) are now tracked by this main repo.
+# wuli-3D remains an independent project with its own repo.
+wuli-3D/
 
-# 3D-IBMS lives in its own repo
-3D-IBMS/
+# Shared bridge tools at workspace root (used by multiple projects)
+tools/
+
+# WorkBuddy internal session data
+.workbuddy/
+
+# Python caches
+__pycache__/
+*.pyc

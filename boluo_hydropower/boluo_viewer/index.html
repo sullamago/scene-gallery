@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>波罗水电站 · 峡谷地形三维</title>
+<style>
+  :root {
+    --ink: #16232d;
+    --ink-soft: #5a6e7d;
+    --line: rgba(30, 62, 92, 0.14);
+    --panel: rgba(255, 255, 255, 0.80);
+    --accent: #2f7fb4;
+    --warm: #d1782f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c9dceb; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+  }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  .panel {
+    position: fixed;
+    background: var(--panel);
+    backdrop-filter: blur(16px) saturate(1.25);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 8, 16, 0.45);
+  }
+
+  #title { top: 22px; left: 22px; padding: 16px 20px 15px; max-width: 340px; }
+  #title h1 { margin: 0 0 5px; font-size: 17px; font-weight: 600; letter-spacing: 0.3px; }
+  #title .sub { font-size: 11.5px; color: var(--ink-soft); line-height: 1.65; }
+  #title .badges { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    font-size: 10.5px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(47, 127, 180, 0.10); color: #256a97;
+    border: 0.5px solid rgba(47, 127, 180, 0.26);
+  }
+  .badge.warm { background: rgba(209, 120, 47, 0.11); color: #b0641f; border-color: rgba(209,120,47,.26); }
+
+  #hint {
+    top: 22px; right: 22px; padding: 9px 13px;
+    font-size: 11px; color: var(--ink-soft); line-height: 1.6;
+  }
+  #hint b { color: var(--ink); font-weight: 500; }
+
+  #legend { left: 22px; bottom: 22px; padding: 12px 15px 13px; width: 210px; }
+  #legend .cap { font-size: 11px; color: var(--ink-soft); margin-bottom: 8px; letter-spacing: .3px; }
+  #legend .bar { height: 9px; border-radius: 5px; }
+  #legend .ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-soft); margin-top: 5px; }
+  #legend .note { font-size: 10.5px; color: var(--ink-soft); margin-top: 9px; line-height: 1.55; }
+
+  #controls { right: 22px; bottom: 22px; padding: 10px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 340px; justify-content: flex-end; }
+  button {
+    font: inherit; font-size: 12px; cursor: pointer;
+    padding: 7px 12px; border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.86); color: var(--ink);
+    transition: background .16s, border-color .16s, color .16s;
+  }
+  button:hover { background: #fff; border-color: rgba(47,127,180,.42); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .lbl {
+    font-size: 11px; line-height: 1.2; padding: 4px 9px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.90);
+    color: #22323d;
+    border: 0.5px solid rgba(30, 62, 92, 0.16);
+    white-space: nowrap; transform: translate(-50%, -130%);
+    backdrop-filter: blur(6px);
+    transition: opacity .25s;
+  }
+  .lbl b { font-weight: 600; color: #12202a; }
+  .lbl i { font-style: normal; color: #6a7d8b; margin-left: 5px; font-size: 10px; }
+  .lbl.hi { border-color: rgba(209,120,47,.55); background: rgba(255, 249, 242, 0.94); }
+  .lbl.hi b { color: #a8561a; }
+
+  #loader {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #f2f8fd 0%, #b7cfe2 72%);
+    transition: opacity .8s ease, visibility .8s;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; }
+  #loader .name { font-size: 13px; letter-spacing: 3px; color: #5d7791; text-transform: uppercase; }
+  #loader .ring {
+    width: 46px; height: 46px; margin: 22px 0 18px;
+    border: 2px solid rgba(47,127,180,.16);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loader .pct { font-size: 11px; color: #6a8298; font-variant-numeric: tabular-nums; }
+
+  #fps {
+    position: fixed; right: 24px; top: 74px;
+    font-size: 10px; color: rgba(60,84,102,.55); font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 720px) {
+    #title { max-width: 232px; padding: 12px 14px; }
+    #title h1 { font-size: 14px; }
+    #title .sub { display: none; }
+    #legend { display: none; }
+    #hint { display: none; }
+    #controls { left: 22px; right: 22px; max-width: none; justify-content: center; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="labels"></div>
+
+<div id="loader">
+  <div class="name">Boluo Hydropower · Jinsha River</div>
+  <div class="ring"></div>
+  <div class="pct" id="pct">地形载入 0%</div>
+</div>
+
+<div id="title" class="panel">
+  <h1>波罗水电站 · 峡谷地形</h1>
+  <div class="sub">金沙江上游第 6 级 · 川藏界河<br/>坝址 31.2154°N / 98.6216°E</div>
+  <div class="badges">
+    <span class="badge">12 × 12 km</span>
+    <span class="badge">高程 0 – 2009 m</span>
+    <span class="badge warm">坝高 134 m</span>
+    <span class="badge warm">蓄水位 +129 m</span>
+    <span class="badge">build 20261213d</span>
+  </div>
+</div>
+
+<div id="hint" class="panel">
+  <b>拖动</b> 旋转 · <b>滚轮</b> 缩放 · <b>右键</b> 平移
+</div>
+<div id="fps">—</div>
+
+<div id="legend" class="panel">
+  <div class="cap">相对坝址河床高程</div>
+  <div class="bar" id="ramp"></div>
+  <div class="ticks"><span>0</span><span>500</span><span>1000</span><span>1500</span><span>2009 m</span></div>
+  <div class="note">DEM 30 m · 401×401 · SRTM GL1<br/>植被按高程/坡度/噪声遮罩生成</div>
+</div>
+
+<div id="controls" class="panel">
+  <button data-view="hero" class="on">全景</button>
+  <button data-view="dam">坝址</button>
+  <button data-view="pool">库区</button>
+  <button data-view="top">俯视</button>
+  <button id="btnRotate" class="on">环绕</button>
+  <button id="btnRiver" class="on">下游</button>
+  <button id="btnPool" class="on">上游</button>
+  <button id="btnTech">全息</button>
+  <button id="btnNight">夜间</button>
+  <span style="flex-basis:100%;height:0"></span>
+  <button data-mode="0">裸模</button>
+  <button data-mode="1" class="on">植被</button>
+  <button data-mode="2">植被 + 树</button>
+</div>
+
+<script type="module" src="./src/main.js?v=20261213d"></script>
+</body>
+</html>

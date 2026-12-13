@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>波罗水电站坝址位置</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; }
+  #map { width:100%; height:100vh; }
+  #panel { position:absolute; top:12px; left:12px; z-index:999; background:rgba(255,255,255,0.94); border-radius:8px; padding:12px 14px; font:13px/1.6 sans-serif; max-width:320px; box-shadow:0 1px 6px rgba(0,0,0,.18); }
+  #panel b { font-weight:600; }
+  #panel .muted { color:#666; }
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <b>波罗水电站（金沙江上游第 6 级）</b><br>
+  <span class="muted">坝址推算坐标（GCJ-02）：</span><br>
+  31.212890°N, 98.621894°E<br>
+  <span class="muted">WGS-84：31.215427°N, 98.621605°E</span><br>
+  <span class="muted">依据：藏曲汇口以上约 3.5 km；左岸白玉县，右岸江达县</span>
+</div>
+<script>
+  var map = new TMap.Map('map', {
+    zoom: 13,
+    center: new TMap.LatLng(31.212890, 98.621894)
+  });
+  var dam = new TMap.MultiMarker({
+    map: map,
+    styles: {
+      dam: new TMap.MarkerStyle({ width:24, height:34, anchor:{x:12,y:34}, color:'#d32f2f', size:14 })
+    },
+    geometries: [{ id:'dam', styleId:'dam', position:new TMap.LatLng(31.212890,98.621894), properties:{title:'波罗水电站坝址'} }]
+  });
+  new TMap.MultiLabel({
+    map: map,
+    styles: { lab: new TMap.LabelStyle({ color:'#d32f2f', size:14, offset:{x:0,y:-28} }) },
+    geometries: [{ id:'lab', styleId:'lab', position:new TMap.LatLng(31.212890,98.621894), content:'波罗水电站坝址' }]
+  });
+  new TMap.MultiMarker({
+    map: map,
+    styles: { conf: new TMap.MarkerStyle({ width:16, height:16, anchor:{x:8,y:8}, color:'#1976d2', size:10 }) },
+    geometries: [{ id:'conf', styleId:'conf', position:new TMap.LatLng(31.191114,98.601048), properties:{title:'藏曲汇口'} }]
+  });
+  new TMap.MultiLabel({
+    map: map,
+    styles: { lab2: new TMap.LabelStyle({ color:'#1976d2', size:12, offset:{x:0,y:-18} }) },
+    geometries: [{ id:'lab2', styleId:'lab2', position:new TMap.LatLng(31.191114,98.601048), content:'藏曲汇口' }]
+  });
+  var line = new TMap.MultiPolyline({
+    map: map,
+    styles: { ln: new TMap.PolylineStyle({ color:'#1976d2', width:4, lineCap:'round' }) },
+    geometries: [{ id:'ln', styleId:'ln', paths:[
+      new TMap.LatLng(31.212890,98.621894),
+      new TMap.LatLng(31.191114,98.601048)
+    ]}]
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-08T21:21:32Z",
+    "timestamp_areas_base": "2026-12-05T21:22:02Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 1838340274,
+  "lat": 30.5816659,
+  "lon": 114.3264502,
+  "tags": {
+    "entrance": "main",
+    "name": "湖北大学正门"
+  }
+},
+{
+  "type": "node",
+  "id": 1838340275,
+  "lat": 30.5813968,
+  "lon": 114.3261489,
+  "tags": {
+    "entrance": "main",
+    "name": "湖北大学正门（北门）"
+  }
+},
+{
+  "type": "node",
+  "id": 1838704686,
+  "lat": 30.5801572,
+  "lon": 114.3279254,
+  "tags": {
+    "name": "湖北大学",
+    "place": "locality"
+  }
+},
+{
+  "type": "node",
+  "id": 4503829764,
+  "lat": 30.5777395,
+  "lon": 114.3268244,
+  "tags": {
+    "history:amenity": "restaurant",
+    "name": "嘉会园食堂",
+    "source": "bing"
+  }
+},
+{
+  "type": "node",
+  "id": 5323894286,
+  "lat": 30.5806897,
+  "lon": 114.3291133,
+  "tags": {
+    "building": "yes",
+    "name": "思睿厅"
+  }
+},
+{
+  "type": "node",
+  "id": 5323947372,
+  "lat": 30.5788721,
+  "lon": 114.3262211,
+  "tags": {
+    "building": "yes",
+    "name": "教育学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5323947373,
+  "lat": 30.5787787,
+  "lon": 114.3261150,
+  "tags": {
+    "building": "yes",
+    "name": "楚才学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074761,
+  "lat": 30.5794554,
+  "lon": 114.3261585,
+  "tags": {
+    "amenity": "college",
+    "name": "计算机与信息工程学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074762,
+  "lat": 30.5795278,
+  "lon": 114.3262432,
+  "tags": {
+    "amenity": "college",
+    "name": "物理与电子技术学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074788,
+  "lat": 30.5802212,
+  "lon": 114.3253823,
+  "tags": {
+    "name": "教材科",
+    "office": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074789,
+  "lat": 30.5804139,
+  "lon": 114.3262389,
+  "tags": {
+    "name": "月亮广场",
+    "place": "square"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074790,
+  "lat": 30.5808708,
+  "lon": 114.3262801,
+  "tags": {
+    "amenity": "college",
+    "name": "马克思主义学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074791,
+  "lat": 30.5809229,
+  "lon": 114.3262292,
+  "tags": {
+    "amenity": "college",
+    "name": "政法与公共管理学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074792,
+  "lat": 30.5815870,
+  "lon": 114.3274906,
+  "tags": {
+    "name": "太阳广场",
+    "place": "square"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074804,
+  "lat": 30.5815767,
+  "lon": 114.3269938,
+  "tags": {
+    "amenity": "college",
+    "name": "体育学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324074813,
+  "lat": 30.5801897,
+  "lon": 114.3266586,
+  "tags": {
+    "name": "计算机中心",
+    "office": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5324075385,
+  "lat": 30.5781121,
+  "lon": 114.3251791,
+  "tags": {
+    "amenity": "college",
+    "name": "历史文化学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324075386,
+  "lat": 30.5777727,
+  "lon": 114.3254071,
+  "tags": {
+    "amenity": "college",
+    "name": "新闻传播学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324075387,
+  "lat": 30.5775579,
+  "lon": 114.3259167,
+  "tags": {
+    "amenity": "college",
+    "name": "文学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324075388,
+  "lat": 30.5776410,
+  "lon": 114.3260052,
+  "tags": {
+    "amenity": "college",
+    "name": "外国语学院"
+  }
+},
+{
+  "type": "node",
+  "id": 5324075389,
+  "lat": 30.5781323,
+  "lon": 114.3274104,
+  "tags": {
+    "amenity": "fast_food",
+    "name": "湖北大学小礼堂"
+  }
+},
+{
+  "type": "node",
+  "id": 5324075408,
+  "lat": 30.5775997,
+  "lon": 114.3277320,
+  "tags": {
+    "content": "water",
+    "name": "校园卡管理中心",
+    "office": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5324941749,
+  "lat": 30.5835629,
+  "lon": 114.3304330,
+  "tags": {
+    "leisure": "bowling_alley",
+    "name": "湖北大学保龄球馆"
+  }
+},
+{
+  "type": "node",
+  "id": 5325077188,
+  "lat": 30.5799552,
+  "lon": 114.3240297,
+  "tags": {
+    "entrance": "main",
+    "name": "西北门"
+  }
+},
+{
+  "type": "node",
+  "id": 5325077189,
+  "lat": 30.5831511,
+  "lon": 114.3279978,
+  "tags": {
+    "entrance": "main",
+    "name": "湖北大学东门"
+  }
+},
+{
+  "type": "node",
+  "id": 12802896948,
+  "lat": 30.5793351,
+  "lon": 114.3244357,
+  "tags": {
+    "amenity": "college",
+    "name": "新能源与电气工程学院"
+  }
+},
+{
+  "type": "node",
+  "id": 12803762059,
+  "lat": 30.5816352,
+  "lon": 114.3315387,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "肯德基",
+    "brand:en": "KFC",
+    "brand:wikidata": "Q524757",
+    "brand:zh": "肯德基",
+    "cuisine": "chicken",
+    "name": "肯德基",
+    "name:en": "KFC",
+    "name:zh": "肯德基",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12880971454,
+  "lat": 30.5776558,
+  "lon": 114.3249609,
+  "tags": {
+    "amenity": "post_office",
+    "name": "文学院菜鸟驿站"
+  }
+},
+{
+  "type": "node",
+  "id": 12880971455,
+  "lat": 30.5774166,
+  "lon": 114.3257268,
+  "tags": {
+    "amenity": "post_office",
+    "brand": "中国邮政",
+    "brand:en": "China Post",
+    "brand:wikidata": "Q1066476",
+    "brand:zh": "中国邮政",
+    "name": "湖北大学邮政所",
+    "name:en": "China Post",
+    "name:zh": "湖北大学邮政所",
+    "operator": "中国邮政"
+  }
+},
+{
+  "type": "node",
+  "id": 12880971456,
+  "lat": 30.5757930,
+  "lon": 114.3258211,
+  "tags": {
+    "amenity": "post_office",
+    "name": "二期菜鸟驿站"
+  }
+},
+{
+  "type": "node",
+  "id": 12880971458,
+  "lat": 30.5810082,
+  "lon": 114.3301626,
+  "tags": {
+    "amenity": "post_office",
+    "name": "一期菜鸟驿站"
+  }
+},
+{
+  "type": "node",
+  "id": 12880971459,
+  "lat": 30.5809124,
+  "lon": 114.3318693,
+  "tags": {
+    "amenity": "post_office",
+    "name": "后街菜鸟驿站"
+  }
+},
+{
+  "type": "node",
+  "id": 14456807380,
+  "lat": 30.5762561,
+  "lon": 114.3295911,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "团结大道湖大宿舍",
+    "public_transport": "platform"
+  }
+}
+
+  ]
+}

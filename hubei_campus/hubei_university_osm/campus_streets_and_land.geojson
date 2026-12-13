@@ -1,0 +1,6210 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 172889383,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3279024,
+            30.5832645
+          ],
+          [
+            114.3279978,
+            30.5831511
+          ],
+          [
+            114.3283012,
+            30.5828652
+          ],
+          [
+            114.3287358,
+            30.5824557
+          ],
+          [
+            114.3290352,
+            30.5821736
+          ],
+          [
+            114.3293187,
+            30.5819088
+          ],
+          [
+            114.3295842,
+            30.5816608
+          ],
+          [
+            114.3301787,
+            30.5811055
+          ],
+          [
+            114.3297209,
+            30.5806938
+          ],
+          [
+            114.3292678,
+            30.5802863
+          ],
+          [
+            114.3289596,
+            30.5800051
+          ],
+          [
+            114.3288292,
+            30.5798919
+          ],
+          [
+            114.3287355,
+            30.5798077
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 172889385,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3272181,
+            30.5822858
+          ],
+          [
+            114.3266419,
+            30.5817828
+          ],
+          [
+            114.326631,
+            30.5817161
+          ],
+          [
+            114.3264502,
+            30.5816659
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 172889410,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3270956,
+            30.5808541
+          ],
+          [
+            114.3273193,
+            30.5806609
+          ],
+          [
+            114.3275718,
+            30.5804428
+          ],
+          [
+            114.3278412,
+            30.5802198
+          ],
+          [
+            114.3279791,
+            30.5801056
+          ],
+          [
+            114.3281209,
+            30.5799882
+          ],
+          [
+            114.3285424,
+            30.5796392
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 172889413,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3285424,
+            30.5796392
+          ],
+          [
+            114.3279773,
+            30.579114
+          ],
+          [
+            114.3276175,
+            30.5787796
+          ],
+          [
+            114.327362,
+            30.5785421
+          ],
+          [
+            114.3265885,
+            30.5778232
+          ],
+          [
+            114.3265523,
+            30.5777895
+          ],
+          [
+            114.326487,
+            30.5778456
+          ],
+          [
+            114.3259173,
+            30.578335
+          ],
+          [
+            114.3255901,
+            30.578616
+          ],
+          [
+            114.3255415,
+            30.5786578
+          ],
+          [
+            114.3251676,
+            30.578979
+          ],
+          [
+            114.3248812,
+            30.579225
+          ],
+          [
+            114.3248253,
+            30.5792731
+          ],
+          [
+            114.3244598,
+            30.579587
+          ],
+          [
+            114.3240297,
+            30.5799552
+          ],
+          [
+            114.3239967,
+            30.579984
+          ],
+          [
+            114.3239471,
+            30.5800274
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 172889417,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3273622,
+            30.5810919
+          ],
+          [
+            114.326631,
+            30.5817161
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 173001279,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3252309,
+            30.5805118
+          ],
+          [
+            114.32543,
+            30.5806695
+          ],
+          [
+            114.3260537,
+            30.581238
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 173001280,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3273193,
+            30.5806609
+          ],
+          [
+            114.3274497,
+            30.5807759
+          ],
+          [
+            114.3281712,
+            30.581412
+          ],
+          [
+            114.3290352,
+            30.5821736
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 173001281,
+        "osm_type": "way",
+        "highway": "primary_link",
+        "oneway": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3258423,
+            30.5816349
+          ],
+          [
+            114.326066,
+            30.5814612
+          ],
+          [
+            114.3261489,
+            30.5813968
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 173001282,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3272181,
+            30.5822858
+          ],
+          [
+            114.3278362,
+            30.5817234
+          ],
+          [
+            114.3279633,
+            30.5816053
+          ],
+          [
+            114.3281712,
+            30.581412
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 173001283,
+        "osm_type": "way",
+        "highway": "primary_link",
+        "oneway": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3264502,
+            30.5816659
+          ],
+          [
+            114.3263714,
+            30.5817332
+          ],
+          [
+            114.3261678,
+            30.5819074
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 174575233,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3277776,
+            30.5782244
+          ],
+          [
+            114.3281292,
+            30.5783506
+          ],
+          [
+            114.3286919,
+            30.5785587
+          ],
+          [
+            114.3292694,
+            30.5787723
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274672,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3301787,
+            30.5811055
+          ],
+          [
+            114.3303263,
+            30.5811391
+          ],
+          [
+            114.3306759,
+            30.5813981
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274673,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3303263,
+            30.5811391
+          ],
+          [
+            114.3304407,
+            30.5811292
+          ],
+          [
+            114.3307328,
+            30.5811041
+          ],
+          [
+            114.3311822,
+            30.5813009
+          ],
+          [
+            114.3316597,
+            30.5815101
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274674,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3306759,
+            30.5813981
+          ],
+          [
+            114.3307816,
+            30.5813806
+          ],
+          [
+            114.3310629,
+            30.5815084
+          ],
+          [
+            114.3316766,
+            30.58181
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274675,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3310629,
+            30.5815084
+          ],
+          [
+            114.3311822,
+            30.5813009
+          ],
+          [
+            114.3314361,
+            30.5808591
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274676,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3304407,
+            30.5811292
+          ],
+          [
+            114.3307434,
+            30.5806438
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274677,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3292678,
+            30.5802863
+          ],
+          [
+            114.3294491,
+            30.580106
+          ],
+          [
+            114.3300004,
+            30.5803351
+          ],
+          [
+            114.3307434,
+            30.5806438
+          ],
+          [
+            114.3314361,
+            30.5808591
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274679,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3306759,
+            30.5813981
+          ],
+          [
+            114.3300624,
+            30.5820044
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274680,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3295842,
+            30.5816608
+          ],
+          [
+            114.3297498,
+            30.5817798
+          ],
+          [
+            114.3300624,
+            30.5820044
+          ],
+          [
+            114.3302772,
+            30.5821933
+          ],
+          [
+            114.3303005,
+            30.5823501
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274681,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3290352,
+            30.5821736
+          ],
+          [
+            114.3298025,
+            30.5828093
+          ],
+          [
+            114.3303661,
+            30.5832762
+          ],
+          [
+            114.3305567,
+            30.5834341
+          ],
+          [
+            114.3311191,
+            30.5839293
+          ],
+          [
+            114.3311929,
+            30.5839942
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274682,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3283012,
+            30.5828652
+          ],
+          [
+            114.3291102,
+            30.5834859
+          ],
+          [
+            114.3293574,
+            30.5836756
+          ],
+          [
+            114.3298894,
+            30.5841109
+          ],
+          [
+            114.3302116,
+            30.5843647
+          ],
+          [
+            114.3305018,
+            30.5846056
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274683,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3291102,
+            30.5834859
+          ],
+          [
+            114.3298025,
+            30.5828093
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274684,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3298025,
+            30.5828093
+          ],
+          [
+            114.3303005,
+            30.5823501
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274685,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3303661,
+            30.5832762
+          ],
+          [
+            114.3303534,
+            30.5824156
+          ],
+          [
+            114.3303005,
+            30.5823501
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274686,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3275718,
+            30.5804428
+          ],
+          [
+            114.3273018,
+            30.5802054
+          ],
+          [
+            114.3266282,
+            30.5796132
+          ],
+          [
+            114.3263638,
+            30.5793807
+          ],
+          [
+            114.3261212,
+            30.5791675
+          ],
+          [
+            114.3259482,
+            30.5790153
+          ],
+          [
+            114.3255415,
+            30.5786578
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274687,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3268043,
+            30.5805929
+          ],
+          [
+            114.3261774,
+            30.580024
+          ],
+          [
+            114.3258511,
+            30.5797279
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274688,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.32543,
+            30.5806695
+          ],
+          [
+            114.3258968,
+            30.5802705
+          ],
+          [
+            114.3261774,
+            30.580024
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274689,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3261774,
+            30.580024
+          ],
+          [
+            114.3266282,
+            30.5796132
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274690,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3266282,
+            30.5796132
+          ],
+          [
+            114.326753,
+            30.5795081
+          ],
+          [
+            114.3268425,
+            30.5794326
+          ],
+          [
+            114.3271776,
+            30.5791503
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274691,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3258968,
+            30.5802705
+          ],
+          [
+            114.325588,
+            30.5799926
+          ],
+          [
+            114.3253093,
+            30.5797418
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274692,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3251163,
+            30.580286
+          ],
+          [
+            114.324839,
+            30.5800488
+          ],
+          [
+            114.3249252,
+            30.5799613
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274693,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3248812,
+            30.579225
+          ],
+          [
+            114.3253892,
+            30.5796517
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274694,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3253093,
+            30.5797418
+          ],
+          [
+            114.3253892,
+            30.5796517
+          ],
+          [
+            114.3255587,
+            30.5795854
+          ],
+          [
+            114.3256542,
+            30.5795668
+          ],
+          [
+            114.3258505,
+            30.579399
+          ],
+          [
+            114.3261212,
+            30.5791675
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274695,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3258505,
+            30.579399
+          ],
+          [
+            114.3254693,
+            30.5790708
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274696,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3258511,
+            30.5797279
+          ],
+          [
+            114.3256542,
+            30.5795668
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274697,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3258511,
+            30.5797279
+          ],
+          [
+            114.325588,
+            30.5799926
+          ],
+          [
+            114.3254601,
+            30.5801212
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274698,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3263638,
+            30.5793807
+          ],
+          [
+            114.3267421,
+            30.579063
+          ],
+          [
+            114.3269301,
+            30.578905
+          ],
+          [
+            114.327362,
+            30.5785421
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274699,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3271776,
+            30.5791503
+          ],
+          [
+            114.3269301,
+            30.578905
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274700,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3255901,
+            30.578616
+          ],
+          [
+            114.3250511,
+            30.5781621
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274701,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.326487,
+            30.5778456
+          ],
+          [
+            114.3263325,
+            30.5777542
+          ],
+          [
+            114.3256351,
+            30.5771722
+          ],
+          [
+            114.3250558,
+            30.5776757
+          ],
+          [
+            114.3249324,
+            30.5777265
+          ],
+          [
+            114.3247463,
+            30.5779054
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274702,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3265523,
+            30.5777895
+          ],
+          [
+            114.3266327,
+            30.5775448
+          ],
+          [
+            114.3266915,
+            30.5773657
+          ],
+          [
+            114.3267885,
+            30.5770706
+          ],
+          [
+            114.3267975,
+            30.5769513
+          ],
+          [
+            114.3268046,
+            30.5768582
+          ],
+          [
+            114.3268125,
+            30.5768157
+          ],
+          [
+            114.3268314,
+            30.576715
+          ],
+          [
+            114.3266115,
+            30.5765996
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274703,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3266115,
+            30.5765996
+          ],
+          [
+            114.3260305,
+            30.5764168
+          ],
+          [
+            114.3261046,
+            30.5762406
+          ],
+          [
+            114.3262222,
+            30.575961
+          ],
+          [
+            114.3262409,
+            30.5759165
+          ],
+          [
+            114.326373,
+            30.5756025
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274704,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3266327,
+            30.5775448
+          ],
+          [
+            114.3265557,
+            30.5774031
+          ],
+          [
+            114.3265445,
+            30.5773306
+          ],
+          [
+            114.3265806,
+            30.5772474
+          ],
+          [
+            114.3267885,
+            30.5770706
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274705,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3265885,
+            30.5778232
+          ],
+          [
+            114.3270127,
+            30.5774447
+          ],
+          [
+            114.3272064,
+            30.577272
+          ],
+          [
+            114.3274242,
+            30.5770776
+          ],
+          [
+            114.327463,
+            30.577043
+          ],
+          [
+            114.3276365,
+            30.5768883
+          ],
+          [
+            114.32766,
+            30.5768579
+          ],
+          [
+            114.3276936,
+            30.5768145
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274706,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3267975,
+            30.5769513
+          ],
+          [
+            114.3274242,
+            30.5770776
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274707,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3266915,
+            30.5773657
+          ],
+          [
+            114.3270127,
+            30.5774447
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274708,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3272064,
+            30.577272
+          ],
+          [
+            114.3282966,
+            30.5775794
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274711,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3278362,
+            30.5817234
+          ],
+          [
+            114.3287358,
+            30.5824557
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274712,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3297209,
+            30.5806938
+          ],
+          [
+            114.3300004,
+            30.5803351
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274713,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3271776,
+            30.5791503
+          ],
+          [
+            114.3275044,
+            30.5788749
+          ],
+          [
+            114.3276175,
+            30.5787796
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274715,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3288365,
+            30.5759315
+          ],
+          [
+            114.3288095,
+            30.5760272
+          ],
+          [
+            114.3287501,
+            30.5762183
+          ],
+          [
+            114.3287246,
+            30.5763006
+          ],
+          [
+            114.3286612,
+            30.5765045
+          ],
+          [
+            114.3286432,
+            30.5765624
+          ],
+          [
+            114.328575,
+            30.576782
+          ],
+          [
+            114.3285667,
+            30.5768086
+          ],
+          [
+            114.328499,
+            30.5770263
+          ],
+          [
+            114.3284822,
+            30.5770804
+          ],
+          [
+            114.3284513,
+            30.5771799
+          ],
+          [
+            114.3283974,
+            30.5773006
+          ],
+          [
+            114.3283128,
+            30.5775375
+          ],
+          [
+            114.3282966,
+            30.5775794
+          ],
+          [
+            114.3282421,
+            30.5777202
+          ],
+          [
+            114.3282247,
+            30.5777422
+          ],
+          [
+            114.3280766,
+            30.5779554
+          ],
+          [
+            114.3279417,
+            30.5780989
+          ],
+          [
+            114.3277776,
+            30.5782244
+          ],
+          [
+            114.327362,
+            30.5785421
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274719,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3287355,
+            30.5798077
+          ],
+          [
+            114.3288267,
+            30.5796321
+          ],
+          [
+            114.3289474,
+            30.5793997
+          ],
+          [
+            114.3290772,
+            30.5791497
+          ],
+          [
+            114.3292344,
+            30.5788471
+          ],
+          [
+            114.3292694,
+            30.5787723
+          ],
+          [
+            114.3293476,
+            30.5786035
+          ],
+          [
+            114.3294221,
+            30.5784427
+          ],
+          [
+            114.3294474,
+            30.5783882
+          ],
+          [
+            114.3295322,
+            30.5782052
+          ],
+          [
+            114.3295381,
+            30.5781692
+          ],
+          [
+            114.3295092,
+            30.5781509
+          ],
+          [
+            114.3296463,
+            30.5778783
+          ],
+          [
+            114.3297939,
+            30.5775921
+          ],
+          [
+            114.3300427,
+            30.5771033
+          ],
+          [
+            114.3302296,
+            30.5767
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551274720,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3287355,
+            30.5798077
+          ],
+          [
+            114.3285424,
+            30.5796392
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292395,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.326373,
+            30.5756025
+          ],
+          [
+            114.3257555,
+            30.5754144
+          ],
+          [
+            114.3258413,
+            30.5751927
+          ],
+          [
+            114.3258183,
+            30.5751806
+          ],
+          [
+            114.3257637,
+            30.5751518
+          ],
+          [
+            114.3257067,
+            30.575128
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292396,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3257555,
+            30.5754144
+          ],
+          [
+            114.3256259,
+            30.5757328
+          ],
+          [
+            114.325498,
+            30.5760471
+          ],
+          [
+            114.3261046,
+            30.5762406
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292397,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3256259,
+            30.5757328
+          ],
+          [
+            114.3262409,
+            30.5759165
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292401,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3266115,
+            30.5765996
+          ],
+          [
+            114.3267796,
+            30.5761292
+          ],
+          [
+            114.3267908,
+            30.5760979
+          ],
+          [
+            114.3268105,
+            30.5760512
+          ],
+          [
+            114.326933,
+            30.5757607
+          ],
+          [
+            114.3266743,
+            30.5756876
+          ],
+          [
+            114.3266367,
+            30.575677
+          ],
+          [
+            114.326373,
+            30.5756025
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292402,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3262222,
+            30.575961
+          ],
+          [
+            114.3265122,
+            30.5760485
+          ],
+          [
+            114.3267796,
+            30.5761292
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292403,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3268105,
+            30.5760512
+          ],
+          [
+            114.3273131,
+            30.5762336
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292404,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.326933,
+            30.5757607
+          ],
+          [
+            114.3269652,
+            30.5757492
+          ],
+          [
+            114.3272307,
+            30.5758277
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551292405,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3265122,
+            30.5760485
+          ],
+          [
+            114.3266743,
+            30.5756876
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370475,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3253093,
+            30.5797418
+          ],
+          [
+            114.3251163,
+            30.5799003
+          ],
+          [
+            114.3249684,
+            30.5799294
+          ],
+          [
+            114.3249252,
+            30.5799613
+          ],
+          [
+            114.3247478,
+            30.5798186
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370490,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3281712,
+            30.581412
+          ],
+          [
+            114.3284142,
+            30.5811713
+          ],
+          [
+            114.3293187,
+            30.5819088
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370491,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.329294,
+            30.5821966
+          ],
+          [
+            114.3297498,
+            30.5817798
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370492,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3284142,
+            30.5811713
+          ],
+          [
+            114.3286606,
+            30.5809159
+          ],
+          [
+            114.3288074,
+            30.5807636
+          ],
+          [
+            114.3292678,
+            30.5802863
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370502,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3273622,
+            30.5810919
+          ],
+          [
+            114.3279633,
+            30.5816053
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370503,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3261489,
+            30.5813968
+          ],
+          [
+            114.3260537,
+            30.581238
+          ],
+          [
+            114.3268043,
+            30.5805929
+          ],
+          [
+            114.3270956,
+            30.5808541
+          ],
+          [
+            114.3273622,
+            30.5810919
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370506,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3292344,
+            30.5788471
+          ],
+          [
+            114.3297065,
+            30.5790423
+          ],
+          [
+            114.329833,
+            30.5790946
+          ],
+          [
+            114.3302912,
+            30.579284
+          ],
+          [
+            114.3310825,
+            30.5796001
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370507,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3288267,
+            30.5796321
+          ],
+          [
+            114.3293816,
+            30.5798634
+          ],
+          [
+            114.329518,
+            30.5796311
+          ],
+          [
+            114.3296608,
+            30.5793879
+          ],
+          [
+            114.329833,
+            30.5790946
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370508,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3289474,
+            30.5793997
+          ],
+          [
+            114.329518,
+            30.5796311
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551370509,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3290772,
+            30.5791497
+          ],
+          [
+            114.3296608,
+            30.5793879
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384596,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3294491,
+            30.580106
+          ],
+          [
+            114.3293087,
+            30.5800623
+          ],
+          [
+            114.3290078,
+            30.5799753
+          ],
+          [
+            114.3289596,
+            30.5800051
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384604,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3259482,
+            30.5790153
+          ],
+          [
+            114.3260948,
+            30.5788843
+          ],
+          [
+            114.3261644,
+            30.5788222
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384605,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3267421,
+            30.579063
+          ],
+          [
+            114.326615,
+            30.5789484
+          ],
+          [
+            114.3265662,
+            30.5789044
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384606,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.326615,
+            30.5789484
+          ],
+          [
+            114.3263947,
+            30.5791243
+          ],
+          [
+            114.3260948,
+            30.5788843
+          ],
+          [
+            114.3258647,
+            30.578664
+          ],
+          [
+            114.3260851,
+            30.5784725
+          ],
+          [
+            114.3259173,
+            30.578335
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384618,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3248253,
+            30.5792731
+          ],
+          [
+            114.3240049,
+            30.5786092
+          ],
+          [
+            114.3239802,
+            30.5785217
+          ],
+          [
+            114.3240788,
+            30.5784315
+          ],
+          [
+            114.3241435,
+            30.5784341
+          ],
+          [
+            114.3243284,
+            30.5782776
+          ],
+          [
+            114.3246161,
+            30.578518
+          ],
+          [
+            114.3251676,
+            30.578979
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384619,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3246161,
+            30.578518
+          ],
+          [
+            114.3250511,
+            30.5781621
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384620,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3250511,
+            30.5781621
+          ],
+          [
+            114.3247463,
+            30.5779054
+          ],
+          [
+            114.3245881,
+            30.5777441
+          ],
+          [
+            114.3245534,
+            30.5777116
+          ],
+          [
+            114.3244703,
+            30.5776168
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384626,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3286919,
+            30.5785587
+          ],
+          [
+            114.3288469,
+            30.5782322
+          ],
+          [
+            114.3289505,
+            30.577988
+          ],
+          [
+            114.3290531,
+            30.5777616
+          ],
+          [
+            114.3290904,
+            30.5776792
+          ],
+          [
+            114.3291661,
+            30.5775123
+          ],
+          [
+            114.3292121,
+            30.5774107
+          ],
+          [
+            114.3292712,
+            30.5772803
+          ],
+          [
+            114.3294033,
+            30.5769887
+          ],
+          [
+            114.3294389,
+            30.5769102
+          ],
+          [
+            114.3295155,
+            30.5767412
+          ],
+          [
+            114.3295858,
+            30.5765861
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384627,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3287501,
+            30.5762183
+          ],
+          [
+            114.3295204,
+            30.5764635
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384628,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3286612,
+            30.5765045
+          ],
+          [
+            114.3295155,
+            30.5767412
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384629,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.328575,
+            30.576782
+          ],
+          [
+            114.3294033,
+            30.5769887
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384630,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3284822,
+            30.5770804
+          ],
+          [
+            114.3292712,
+            30.5772803
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384631,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3283974,
+            30.5773006
+          ],
+          [
+            114.3291661,
+            30.5775123
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384632,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3283128,
+            30.5775375
+          ],
+          [
+            114.3290531,
+            30.5777616
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384633,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3282247,
+            30.5777422
+          ],
+          [
+            114.3289505,
+            30.577988
+          ],
+          [
+            114.3295322,
+            30.5782052
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384635,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3280766,
+            30.5779554
+          ],
+          [
+            114.3288469,
+            30.5782322
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384636,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3288469,
+            30.5782322
+          ],
+          [
+            114.3294221,
+            30.5784427
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384638,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3290904,
+            30.5776792
+          ],
+          [
+            114.3296463,
+            30.5778783
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384639,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3292121,
+            30.5774107
+          ],
+          [
+            114.3297939,
+            30.5775921
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384641,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3294389,
+            30.5769102
+          ],
+          [
+            114.3300427,
+            30.5771033
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384642,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3297282,
+            30.5765298
+          ],
+          [
+            114.3302296,
+            30.5767
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384644,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3295858,
+              30.5765861
+            ],
+            [
+              114.3295496,
+              30.576566
+            ],
+            [
+              114.3295227,
+              30.5765318
+            ],
+            [
+              114.3295145,
+              30.5765017
+            ],
+            [
+              114.3295204,
+              30.5764635
+            ],
+            [
+              114.3295437,
+              30.5764383
+            ],
+            [
+              114.3295764,
+              30.5764233
+            ],
+            [
+              114.3296138,
+              30.5764182
+            ],
+            [
+              114.3296511,
+              30.5764233
+            ],
+            [
+              114.3296757,
+              30.5764353
+            ],
+            [
+              114.3297025,
+              30.5764564
+            ],
+            [
+              114.3297177,
+              30.5764785
+            ],
+            [
+              114.3297259,
+              30.5765097
+            ],
+            [
+              114.3297282,
+              30.5765298
+            ],
+            [
+              114.3297165,
+              30.5765529
+            ],
+            [
+              114.3296967,
+              30.5765811
+            ],
+            [
+              114.3296535,
+              30.5765921
+            ],
+            [
+              114.3296149,
+              30.5765931
+            ],
+            [
+              114.3295858,
+              30.5765861
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384651,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3276936,
+            30.5768145
+          ],
+          [
+            114.328499,
+            30.5770263
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384653,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.327463,
+            30.577043
+          ],
+          [
+            114.3283974,
+            30.5773006
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384654,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.32766,
+            30.5768579
+          ],
+          [
+            114.3269957,
+            30.5766835
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384748,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3295322,
+            30.5782052
+          ],
+          [
+            114.3300272,
+            30.5783912
+          ],
+          [
+            114.3305574,
+            30.5785904
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384750,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3294474,
+            30.5783882
+          ],
+          [
+            114.3299483,
+            30.5785635
+          ],
+          [
+            114.3305247,
+            30.5787653
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384751,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3293476,
+            30.5786035
+          ],
+          [
+            114.3298322,
+            30.5787861
+          ],
+          [
+            114.330401,
+            30.5790005
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384753,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3302912,
+            30.579284
+          ],
+          [
+            114.330401,
+            30.5790005
+          ],
+          [
+            114.3305247,
+            30.5787653
+          ],
+          [
+            114.3305597,
+            30.5786909
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 551384755,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3297065,
+            30.5790423
+          ],
+          [
+            114.3298322,
+            30.5787861
+          ],
+          [
+            114.3299483,
+            30.5785635
+          ],
+          [
+            114.3300272,
+            30.5783912
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 634714492,
+        "osm_type": "way",
+        "highway": "service"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3272307,
+            30.5758277
+          ],
+          [
+            114.3275177,
+            30.5759119
+          ],
+          [
+            114.3274928,
+            30.5759511
+          ],
+          [
+            114.3273131,
+            30.5762336
+          ],
+          [
+            114.3271587,
+            30.5764764
+          ],
+          [
+            114.3270536,
+            30.5766417
+          ],
+          [
+            114.3269957,
+            30.5766835
+          ],
+          [
+            114.3268125,
+            30.5768157
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 634714541,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3305597,
+            30.5786909
+          ],
+          [
+            114.3305806,
+            30.578629
+          ],
+          [
+            114.3305574,
+            30.5785904
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 634714553,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3318653,
+            30.5797349
+          ],
+          [
+            114.3317136,
+            30.5796565
+          ],
+          [
+            114.332152,
+            30.578739
+          ],
+          [
+            114.3326173,
+            30.5777539
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 634786108,
+        "osm_type": "way",
+        "highway": "residential"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3279791,
+            30.5801056
+          ],
+          [
+            114.3288074,
+            30.5807636
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 912907469,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3252309,
+            30.5805118
+          ],
+          [
+            114.3252981,
+            30.5804414
+          ],
+          [
+            114.3252428,
+            30.5803941
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 912907470,
+        "osm_type": "way",
+        "highway": "footway",
+        "tunnel": "building_passage"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3252428,
+            30.5803941
+          ],
+          [
+            114.3251163,
+            30.580286
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 912907471,
+        "osm_type": "way",
+        "highway": "footway",
+        "tunnel": "building_passage"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3247478,
+            30.5798186
+          ],
+          [
+            114.3245335,
+            30.5796463
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 912907472,
+        "osm_type": "way",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3245335,
+            30.5796463
+          ],
+          [
+            114.3244598,
+            30.579587
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 1054725338,
+        "osm_type": "way",
+        "footway": "sidewalk",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3266367,
+            30.575677
+          ],
+          [
+            114.3266863,
+            30.5755489
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "highway",
+        "osm_id": 1382843020,
+        "osm_type": "way",
+        "access": "no",
+        "foot": "yes",
+        "highway": "footway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.3316597,
+            30.5815101
+          ],
+          [
+            114.3318343,
+            30.581602
+          ],
+          [
+            114.3323881,
+            30.5819301
+          ],
+          [
+            114.3324663,
+            30.581953
+          ],
+          [
+            114.3325451,
+            30.5819761
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "landuse",
+        "osm_id": 551384661,
+        "osm_type": "way",
+        "landuse": "residential",
+        "name": "二期学生公寓"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3269732,
+              30.5767035
+            ],
+            [
+              114.3275111,
+              30.5760972
+            ],
+            [
+              114.3276138,
+              30.5758595
+            ],
+            [
+              114.3276704,
+              30.5757224
+            ],
+            [
+              114.3258654,
+              30.5751452
+            ],
+            [
+              114.3258183,
+              30.5751806
+            ],
+            [
+              114.3253377,
+              30.5763895
+            ],
+            [
+              114.3263931,
+              30.5766991
+            ],
+            [
+              114.3264608,
+              30.5767273
+            ],
+            [
+              114.3265355,
+              30.5766368
+            ],
+            [
+              114.3267714,
+              30.5767715
+            ],
+            [
+              114.3268671,
+              30.5767836
+            ],
+            [
+              114.3269115,
+              30.5768017
+            ],
+            [
+              114.3269732,
+              30.5767035
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "landuse",
+        "osm_id": 551384764,
+        "osm_type": "way",
+        "landuse": "construction",
+        "name": "湖大学生宿舍项目"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3304851,
+              30.5822225
+            ],
+            [
+              114.330486,
+              30.5821366
+            ],
+            [
+              114.3305463,
+              30.5820616
+            ],
+            [
+              114.3305359,
+              30.5816577
+            ],
+            [
+              114.3307872,
+              30.5814094
+            ],
+            [
+              114.3316349,
+              30.581804
+            ],
+            [
+              114.3316012,
+              30.5818604
+            ],
+            [
+              114.3316897,
+              30.5819868
+            ],
+            [
+              114.3316738,
+              30.5834265
+            ],
+            [
+              114.3314425,
+              30.5836324
+            ],
+            [
+              114.3311606,
+              30.5838835
+            ],
+            [
+              114.3309984,
+              30.5837458
+            ],
+            [
+              114.3304032,
+              30.5832406
+            ],
+            [
+              114.330405,
+              30.5830989
+            ],
+            [
+              114.330428,
+              30.5830989
+            ],
+            [
+              114.330428,
+              30.5830365
+            ],
+            [
+              114.330382,
+              30.5830365
+            ],
+            [
+              114.330384,
+              30.5822223
+            ],
+            [
+              114.3304851,
+              30.5822225
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "landuse",
+        "osm_id": 551384783,
+        "osm_type": "way",
+        "landuse": "residential",
+        "name": "湖北大学诚信公寓"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3318498,
+              30.5807191
+            ],
+            [
+              114.3322118,
+              30.5801178
+            ],
+            [
+              114.3327795,
+              30.5803681
+            ],
+            [
+              114.3325681,
+              30.5806778
+            ],
+            [
+              114.3329926,
+              30.5808959
+            ],
+            [
+              114.3329448,
+              30.580982
+            ],
+            [
+              114.3328218,
+              30.5811814
+            ],
+            [
+              114.3318498,
+              30.5807191
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "landuse",
+        "osm_id": 634714495,
+        "osm_type": "way",
+        "landuse": "farmland",
+        "name": "实验田"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3295874,
+              30.5781466
+            ],
+            [
+              114.3303267,
+              30.5765614
+            ],
+            [
+              114.3314569,
+              30.5770817
+            ],
+            [
+              114.3323829,
+              30.5777048
+            ],
+            [
+              114.3325299,
+              30.5778177
+            ],
+            [
+              114.3317899,
+              30.5794434
+            ],
+            [
+              114.3306863,
+              30.5789491
+            ],
+            [
+              114.3308266,
+              30.5786416
+            ],
+            [
+              114.3295874,
+              30.5781466
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 458065504,
+        "osm_type": "way",
+        "fitness_station": "box",
+        "leisure": "fitness_station",
+        "name": "一号体育场",
+        "sport": "fitness"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.329778,
+              30.5800606
+            ],
+            [
+              114.3302134,
+              30.5793363
+            ],
+            [
+              114.3302355,
+              30.5792996
+            ],
+            [
+              114.3319164,
+              30.5800412
+            ],
+            [
+              114.332171,
+              30.5801535
+            ],
+            [
+              114.331844,
+              30.5807089
+            ],
+            [
+              114.3317643,
+              30.5808442
+            ],
+            [
+              114.3314918,
+              30.5807666
+            ],
+            [
+              114.3313874,
+              30.5807369
+            ],
+            [
+              114.3313608,
+              30.5807717
+            ],
+            [
+              114.329778,
+              30.5800606
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551274670,
+        "osm_type": "way",
+        "addr:city": "武汉",
+        "addr:district": "武昌区",
+        "addr:housenumber": "368",
+        "addr:postcode": "430062",
+        "addr:province": "湖北省",
+        "addr:street": "友谊大道",
+        "building": "yes",
+        "leisure": "fitness_centre",
+        "name": "三号体育馆"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3301757,
+              30.5842692
+            ],
+            [
+              114.3303232,
+              30.5843108
+            ],
+            [
+              114.3304761,
+              30.5843062
+            ],
+            [
+              114.3305807,
+              30.5842715
+            ],
+            [
+              114.330688,
+              30.5842046
+            ],
+            [
+              114.3307738,
+              30.5841076
+            ],
+            [
+              114.330798,
+              30.5839829
+            ],
+            [
+              114.3307872,
+              30.5838905
+            ],
+            [
+              114.3307497,
+              30.5838051
+            ],
+            [
+              114.3307175,
+              30.5837612
+            ],
+            [
+              114.3299924,
+              30.583158
+            ],
+            [
+              114.3298663,
+              30.5830985
+            ],
+            [
+              114.3297241,
+              30.5831055
+            ],
+            [
+              114.3296062,
+              30.5831265
+            ],
+            [
+              114.3295248,
+              30.5831755
+            ],
+            [
+              114.3294476,
+              30.583235
+            ],
+            [
+              114.3293826,
+              30.5833505
+            ],
+            [
+              114.3293622,
+              30.583452
+            ],
+            [
+              114.3293947,
+              30.5835955
+            ],
+            [
+              114.3294679,
+              30.5836655
+            ],
+            [
+              114.3301757,
+              30.5842692
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551279559,
+        "osm_type": "way",
+        "building": "yes",
+        "leisure": "fitness_centre",
+        "name": "二号体育馆"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.329736,
+              30.5826065
+            ],
+            [
+              114.3298083,
+              30.5826127
+            ],
+            [
+              114.3301002,
+              30.5823511
+            ],
+            [
+              114.3300905,
+              30.5822785
+            ],
+            [
+              114.3297287,
+              30.5820044
+            ],
+            [
+              114.3296516,
+              30.5820065
+            ],
+            [
+              114.3293718,
+              30.5822785
+            ],
+            [
+              114.3293839,
+              30.5823449
+            ],
+            [
+              114.329736,
+              30.5826065
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551370478,
+        "osm_type": "way",
+        "building": "yes",
+        "leisure": "fitness_centre",
+        "name": "一号体育馆"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3304193,
+              30.5792581
+            ],
+            [
+              114.3311002,
+              30.5795551
+            ],
+            [
+              114.3312019,
+              30.5793668
+            ],
+            [
+              114.3305148,
+              30.5790724
+            ],
+            [
+              114.3304193,
+              30.5792581
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551370498,
+        "osm_type": "way",
+        "leisure": "pitch",
+        "sport": "tennis"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3289936,
+              30.5839423
+            ],
+            [
+              114.3292537,
+              30.5836929
+            ],
+            [
+              114.3301147,
+              30.5844041
+            ],
+            [
+              114.3298519,
+              30.584635
+            ],
+            [
+              114.3289936,
+              30.5839423
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551370504,
+        "osm_type": "way",
+        "leisure": "pitch",
+        "name": "一号篮球场",
+        "sport": "basketball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3294179,
+              30.5799589
+            ],
+            [
+              114.3298685,
+              30.5791946
+            ],
+            [
+              114.3302134,
+              30.5793363
+            ],
+            [
+              114.329778,
+              30.5800606
+            ],
+            [
+              114.3297558,
+              30.5801044
+            ],
+            [
+              114.3294179,
+              30.5799589
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551384597,
+        "osm_type": "way",
+        "leisure": "pitch",
+        "name": "一号排球场",
+        "sport": "volleyball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3314918,
+              30.5807666
+            ],
+            [
+              114.3319164,
+              30.5800412
+            ],
+            [
+              114.332171,
+              30.5801535
+            ],
+            [
+              114.331844,
+              30.5807089
+            ],
+            [
+              114.3317643,
+              30.5808442
+            ],
+            [
+              114.3314918,
+              30.5807666
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551384720,
+        "osm_type": "way",
+        "leisure": "pitch",
+        "sport": "basketball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3275067,
+              30.5785515
+            ],
+            [
+              114.3277706,
+              30.5783444
+            ],
+            [
+              114.3279083,
+              30.578455
+            ],
+            [
+              114.3276445,
+              30.5786681
+            ],
+            [
+              114.3275067,
+              30.5785515
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551384780,
+        "osm_type": "way",
+        "leisure": "pitch",
+        "sport": "basketball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3311021,
+              30.5814963
+            ],
+            [
+              114.3311928,
+              30.5813503
+            ],
+            [
+              114.3315192,
+              30.5815006
+            ],
+            [
+              114.3314284,
+              30.5816466
+            ],
+            [
+              114.3311021,
+              30.5814963
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "leisure",
+        "osm_id": 551384782,
+        "osm_type": "way",
+        "leisure": "pitch",
+        "sport": "basketball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3312312,
+              30.5812793
+            ],
+            [
+              114.3314601,
+              30.5808793
+            ],
+            [
+              114.3317613,
+              30.581016
+            ],
+            [
+              114.3315278,
+              30.581412
+            ],
+            [
+              114.3312312,
+              30.5812793
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370480,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3281716,
+              30.581237
+            ],
+            [
+              114.3274784,
+              30.5806747
+            ],
+            [
+              114.3279837,
+              30.580237
+            ],
+            [
+              114.3285845,
+              30.5807091
+            ],
+            [
+              114.3285259,
+              30.5807834
+            ],
+            [
+              114.3285906,
+              30.5808338
+            ],
+            [
+              114.3285194,
+              30.5809023
+            ],
+            [
+              114.3281716,
+              30.581237
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370481,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.328814,
+              30.5805659
+            ],
+            [
+              114.3285121,
+              30.5803111
+            ],
+            [
+              114.3282279,
+              30.5800714
+            ],
+            [
+              114.3281956,
+              30.5800441
+            ],
+            [
+              114.3283487,
+              30.5799158
+            ],
+            [
+              114.3285444,
+              30.5797516
+            ],
+            [
+              114.3291791,
+              30.5802954
+            ],
+            [
+              114.3291048,
+              30.580372
+            ],
+            [
+              114.3290505,
+              30.580428
+            ],
+            [
+              114.3289958,
+              30.5803908
+            ],
+            [
+              114.328814,
+              30.5805659
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370488,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3302117,
+              30.5810394
+            ],
+            [
+              114.3297911,
+              30.5806826
+            ],
+            [
+              114.3298728,
+              30.5805619
+            ],
+            [
+              114.3303611,
+              30.5807993
+            ],
+            [
+              114.3302117,
+              30.5810394
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370489,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3291116,
+              30.58163
+            ],
+            [
+              114.3298047,
+              30.5809737
+            ],
+            [
+              114.3299226,
+              30.5809667
+            ],
+            [
+              114.3299918,
+              30.5809807
+            ],
+            [
+              114.3300853,
+              30.5810577
+            ],
+            [
+              114.3300893,
+              30.5810945
+            ],
+            [
+              114.3300771,
+              30.5811347
+            ],
+            [
+              114.3293433,
+              30.5818155
+            ],
+            [
+              114.3291116,
+              30.58163
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370495,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.328846,
+              30.5818941
+            ],
+            [
+              114.3290284,
+              30.5817348
+            ],
+            [
+              114.3292269,
+              30.5819033
+            ],
+            [
+              114.3290445,
+              30.5820673
+            ],
+            [
+              114.328846,
+              30.5818941
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370496,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.32791,
+              30.5817325
+            ],
+            [
+              114.3280307,
+              30.581617
+            ],
+            [
+              114.3285939,
+              30.5820834
+            ],
+            [
+              114.3286744,
+              30.5821458
+            ],
+            [
+              114.3288085,
+              30.5820349
+            ],
+            [
+              114.3289694,
+              30.5821573
+            ],
+            [
+              114.3287093,
+              30.5823836
+            ],
+            [
+              114.32791,
+              30.5817325
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370499,
+        "osm_type": "way",
+        "natural": "wood"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3303122,
+              30.5831678
+            ],
+            [
+              114.3298917,
+              30.5828083
+            ],
+            [
+              114.3302619,
+              30.5824589
+            ],
+            [
+              114.3303132,
+              30.582487
+            ],
+            [
+              114.3303122,
+              30.5831678
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551370505,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3297335,
+              30.5806237
+            ],
+            [
+              114.3299427,
+              30.5803605
+            ],
+            [
+              114.3294867,
+              30.5801619
+            ],
+            [
+              114.3293526,
+              30.5802981
+            ],
+            [
+              114.3297335,
+              30.5806237
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384595,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3292449,
+              30.5802006
+            ],
+            [
+              114.3290078,
+              30.5799753
+            ],
+            [
+              114.3288749,
+              30.5798489
+            ],
+            [
+              114.3288624,
+              30.579734
+            ],
+            [
+              114.3288764,
+              30.5797207
+            ],
+            [
+              114.3289111,
+              30.5797214
+            ],
+            [
+              114.3293933,
+              30.5799171
+            ],
+            [
+              114.3293242,
+              30.5800414
+            ],
+            [
+              114.3293201,
+              30.5801674
+            ],
+            [
+              114.3293099,
+              30.5801989
+            ],
+            [
+              114.3292713,
+              30.5802129
+            ],
+            [
+              114.3292449,
+              30.5802006
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384598,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3306189,
+              30.5812724
+            ],
+            [
+              114.3307056,
+              30.5811383
+            ],
+            [
+              114.3311233,
+              30.5813105
+            ],
+            [
+              114.3310436,
+              30.5814537
+            ],
+            [
+              114.3306189,
+              30.5812724
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384599,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3307923,
+              30.5810469
+            ],
+            [
+              114.3308596,
+              30.5809281
+            ],
+            [
+              114.3312224,
+              30.5810865
+            ],
+            [
+              114.3311463,
+              30.581213
+            ],
+            [
+              114.3307923,
+              30.5810469
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384600,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3275658,
+              30.58034
+            ],
+            [
+              114.3267247,
+              30.5796185
+            ],
+            [
+              114.3268849,
+              30.5794673
+            ],
+            [
+              114.3271776,
+              30.5796981
+            ],
+            [
+              114.3272711,
+              30.5796194
+            ],
+            [
+              114.3272849,
+              30.5796078
+            ],
+            [
+              114.3273131,
+              30.579584
+            ],
+            [
+              114.3273409,
+              30.5795575
+            ],
+            [
+              114.3272238,
+              30.5794381
+            ],
+            [
+              114.3273439,
+              30.5793506
+            ],
+            [
+              114.3274641,
+              30.5794461
+            ],
+            [
+              114.3275057,
+              30.5794845
+            ],
+            [
+              114.3276318,
+              30.5793665
+            ],
+            [
+              114.3276836,
+              30.5793181
+            ],
+            [
+              114.3274737,
+              30.5791473
+            ],
+            [
+              114.3275783,
+              30.5790407
+            ],
+            [
+              114.3274919,
+              30.5789423
+            ],
+            [
+              114.327609,
+              30.5788374
+            ],
+            [
+              114.3284747,
+              30.5796205
+            ],
+            [
+              114.3281127,
+              30.5799113
+            ],
+            [
+              114.3280025,
+              30.5798126
+            ],
+            [
+              114.3281446,
+              30.5796811
+            ],
+            [
+              114.3280277,
+              30.5794933
+            ],
+            [
+              114.3278399,
+              30.5793304
+            ],
+            [
+              114.3272561,
+              30.5798458
+            ],
+            [
+              114.3274387,
+              30.5800054
+            ],
+            [
+              114.327798,
+              30.5797138
+            ],
+            [
+              114.3280578,
+              30.5799473
+            ],
+            [
+              114.3275658,
+              30.58034
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384601,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3266371,
+              30.57955
+            ],
+            [
+              114.3264521,
+              30.5793838
+            ],
+            [
+              114.3269134,
+              30.578982
+            ],
+            [
+              114.3270958,
+              30.5791598
+            ],
+            [
+              114.3266371,
+              30.57955
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384602,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3272299,
+              30.5790651
+            ],
+            [
+              114.3270261,
+              30.5788734
+            ],
+            [
+              114.3273452,
+              30.5786009
+            ],
+            [
+              114.3275518,
+              30.578788
+            ],
+            [
+              114.3272299,
+              30.5790651
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384603,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3267578,
+              30.5790004
+            ],
+            [
+              114.3272782,
+              30.5785548
+            ],
+            [
+              114.3265486,
+              30.5778712
+            ],
+            [
+              114.3256018,
+              30.5786587
+            ],
+            [
+              114.3263609,
+              30.5793353
+            ],
+            [
+              114.326672,
+              30.5790743
+            ],
+            [
+              114.3265969,
+              30.5790074
+            ],
+            [
+              114.3263904,
+              30.5791644
+            ],
+            [
+              114.3261597,
+              30.5789681
+            ],
+            [
+              114.3258217,
+              30.5786656
+            ],
+            [
+              114.3263157,
+              30.5782655
+            ],
+            [
+              114.3268148,
+              30.5787111
+            ],
+            [
+              114.3266269,
+              30.5788862
+            ],
+            [
+              114.3267578,
+              30.5790004
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384608,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3240228,
+              30.5785761
+            ],
+            [
+              114.3243201,
+              30.5783308
+            ],
+            [
+              114.3245873,
+              30.5785502
+            ],
+            [
+              114.3242988,
+              30.578797
+            ],
+            [
+              114.3240228,
+              30.5785761
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384609,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3249642,
+              30.5785259
+            ],
+            [
+              114.325012,
+              30.5784771
+            ],
+            [
+              114.3248934,
+              30.5783552
+            ],
+            [
+              114.3250633,
+              30.5782166
+            ],
+            [
+              114.3254951,
+              30.5786036
+            ],
+            [
+              114.3251659,
+              30.5789037
+            ],
+            [
+              114.3251164,
+              30.5788641
+            ],
+            [
+              114.3252986,
+              30.5787071
+            ],
+            [
+              114.3251642,
+              30.578599
+            ],
+            [
+              114.3250898,
+              30.5786447
+            ],
+            [
+              114.3249642,
+              30.5785259
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384610,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3247394,
+              30.5790975
+            ],
+            [
+              114.3249624,
+              30.578901
+            ],
+            [
+              114.3250792,
+              30.5790016
+            ],
+            [
+              114.3248562,
+              30.5791981
+            ],
+            [
+              114.3247394,
+              30.5790975
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384611,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3243996,
+              30.5787791
+            ],
+            [
+              114.3246031,
+              30.5785963
+            ],
+            [
+              114.3247093,
+              30.5786847
+            ],
+            [
+              114.3245058,
+              30.5788675
+            ],
+            [
+              114.3243996,
+              30.5787791
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384612,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3254829,
+              30.580213
+            ],
+            [
+              114.3256297,
+              30.5800835
+            ],
+            [
+              114.3258315,
+              30.5802633
+            ],
+            [
+              114.3256757,
+              30.5803943
+            ],
+            [
+              114.3254829,
+              30.580213
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384613,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3256881,
+              30.5800073
+            ],
+            [
+              114.3258934,
+              30.5798291
+            ],
+            [
+              114.3261199,
+              30.5800241
+            ],
+            [
+              114.3259005,
+              30.5802023
+            ],
+            [
+              114.3256881,
+              30.5800073
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384614,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3251714,
+              30.5799281
+            ],
+            [
+              114.3253289,
+              30.5798047
+            ],
+            [
+              114.3255165,
+              30.5799769
+            ],
+            [
+              114.3253554,
+              30.5801094
+            ],
+            [
+              114.3251714,
+              30.5799281
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384615,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3253979,
+              30.5797468
+            ],
+            [
+              114.3255359,
+              30.5796371
+            ],
+            [
+              114.325635,
+              30.5796021
+            ],
+            [
+              114.3257801,
+              30.5797179
+            ],
+            [
+              114.3255678,
+              30.5798961
+            ],
+            [
+              114.3253979,
+              30.5797468
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384616,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3264578,
+              30.5798805
+            ],
+            [
+              114.326658,
+              30.5797094
+            ],
+            [
+              114.3269769,
+              30.579984
+            ],
+            [
+              114.3267674,
+              30.5801564
+            ],
+            [
+              114.3264578,
+              30.5798805
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384617,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3267321,
+              30.5804903
+            ],
+            [
+              114.3269046,
+              30.5803391
+            ],
+            [
+              114.3270818,
+              30.5804956
+            ],
+            [
+              114.3273267,
+              30.5802926
+            ],
+            [
+              114.3274807,
+              30.580416
+            ],
+            [
+              114.3270494,
+              30.5807727
+            ],
+            [
+              114.3267321,
+              30.5804903
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384622,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3249524,
+              30.5792445
+            ],
+            [
+              114.3250677,
+              30.5791452
+            ],
+            [
+              114.325529,
+              30.5795343
+            ],
+            [
+              114.3253976,
+              30.5796232
+            ],
+            [
+              114.3249524,
+              30.5792445
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384623,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3264162,
+              30.5777572
+            ],
+            [
+              114.325906,
+              30.5773179
+            ],
+            [
+              114.3260462,
+              30.5771884
+            ],
+            [
+              114.3264792,
+              30.5773302
+            ],
+            [
+              114.3265015,
+              30.5773809
+            ],
+            [
+              114.3265768,
+              30.577528
+            ],
+            [
+              114.3265036,
+              30.577738
+            ],
+            [
+              114.326467,
+              30.5777607
+            ],
+            [
+              114.3264162,
+              30.5777572
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384624,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3266329,
+              30.577643
+            ],
+            [
+              114.3266945,
+              30.5776814
+            ],
+            [
+              114.3269518,
+              30.5774652
+            ],
+            [
+              114.3269441,
+              30.5774506
+            ],
+            [
+              114.3267145,
+              30.5773936
+            ],
+            [
+              114.3266329,
+              30.577643
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384625,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3266251,
+              30.577435
+            ],
+            [
+              114.326592,
+              30.5773647
+            ],
+            [
+              114.3265935,
+              30.5773216
+            ],
+            [
+              114.326612,
+              30.5772679
+            ],
+            [
+              114.326696,
+              30.5771949
+            ],
+            [
+              114.3267045,
+              30.5772042
+            ],
+            [
+              114.3266382,
+              30.5774343
+            ],
+            [
+              114.3266251,
+              30.577435
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384710,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3284921,
+              30.577283
+            ],
+            [
+              114.3285294,
+              30.5771503
+            ],
+            [
+              114.3291669,
+              30.5773091
+            ],
+            [
+              114.3291272,
+              30.5774418
+            ],
+            [
+              114.3284921,
+              30.577283
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384757,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3285849,
+              30.5796342
+            ],
+            [
+              114.3274075,
+              30.5785595
+            ],
+            [
+              114.3274535,
+              30.5785199
+            ],
+            [
+              114.3286356,
+              30.57953
+            ],
+            [
+              114.3287736,
+              30.5795026
+            ],
+            [
+              114.3288196,
+              30.5795269
+            ],
+            [
+              114.3287949,
+              30.579597
+            ],
+            [
+              114.3287329,
+              30.5796321
+            ],
+            [
+              114.3286728,
+              30.5796458
+            ],
+            [
+              114.3285849,
+              30.5796342
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384759,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3272379,
+              30.5783753
+            ],
+            [
+              114.3268597,
+              30.5780195
+            ],
+            [
+              114.3269367,
+              30.5779551
+            ],
+            [
+              114.3273173,
+              30.5783049
+            ],
+            [
+              114.3272379,
+              30.5783753
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384761,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3303802,
+              30.5822135
+            ],
+            [
+              114.3304714,
+              30.5821281
+            ],
+            [
+              114.3302542,
+              30.5819688
+            ],
+            [
+              114.330171,
+              30.5820496
+            ],
+            [
+              114.3303802,
+              30.5822135
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 551384762,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3305117,
+              30.5819988
+            ],
+            [
+              114.3303078,
+              30.581851
+            ],
+            [
+              114.3304634,
+              30.5816986
+            ],
+            [
+              114.3304983,
+              30.5817101
+            ],
+            [
+              114.3305117,
+              30.5819988
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "natural",
+        "osm_id": 1382843019,
+        "osm_type": "way",
+        "natural": "grassland"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3281036,
+              30.5790143
+            ],
+            [
+              114.3277276,
+              30.5786946
+            ],
+            [
+              114.3280833,
+              30.5784109
+            ],
+            [
+              114.3286186,
+              30.5785957
+            ],
+            [
+              114.3281036,
+              30.5790143
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "amenity",
+        "osm_id": 173044458,
+        "osm_type": "way",
+        "addr:city": "武汉",
+        "addr:postcode": "430062",
+        "addr:street": "友谊大道",
+        "amenity": "library",
+        "building": "yes",
+        "name": "湖北大学图书馆"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3291808,
+              30.5814812
+            ],
+            [
+              114.329764,
+              30.5809635
+            ],
+            [
+              114.3291197,
+              30.5809836
+            ],
+            [
+              114.3285766,
+              30.5810179
+            ],
+            [
+              114.3291808,
+              30.5814812
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "amenity",
+        "osm_id": 368386322,
+        "osm_type": "way",
+        "amenity": "university",
+        "name": "湖北大学"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.330322,
+              30.5764743
+            ],
+            [
+              114.3273668,
+              30.5755508
+            ],
+            [
+              114.3259093,
+              30.5750535
+            ],
+            [
+              114.3257637,
+              30.5751518
+            ],
+            [
+              114.3257285,
+              30.5752278
+            ],
+            [
+              114.3253821,
+              30.5761929
+            ],
+            [
+              114.3252903,
+              30.5764096
+            ],
+            [
+              114.3263842,
+              30.5767233
+            ],
+            [
+              114.3263933,
+              30.5767868
+            ],
+            [
+              114.3259372,
+              30.5772137
+            ],
+            [
+              114.3256727,
+              30.5770003
+            ],
+            [
+              114.3250969,
+              30.577501
+            ],
+            [
+              114.3248854,
+              30.5773593
+            ],
+            [
+              114.3245881,
+              30.5777441
+            ],
+            [
+              114.3240842,
+              30.5781533
+            ],
+            [
+              114.3236698,
+              30.5784899
+            ],
+            [
+              114.3229576,
+              30.5790683
+            ],
+            [
+              114.3240297,
+              30.5799552
+            ],
+            [
+              114.3278273,
+              30.5830966
+            ],
+            [
+              114.3279095,
+              30.5831169
+            ],
+            [
+              114.3280467,
+              30.5832299
+            ],
+            [
+              114.328045,
+              30.5832909
+            ],
+            [
+              114.3298066,
+              30.5847292
+            ],
+            [
+              114.3299437,
+              30.5846215
+            ],
+            [
+              114.3300433,
+              30.5847124
+            ],
+            [
+              114.3301117,
+              30.5846579
+            ],
+            [
+              114.330223,
+              30.5847512
+            ],
+            [
+              114.3316733,
+              30.5835152
+            ],
+            [
+              114.3319073,
+              30.5831558
+            ],
+            [
+              114.3325945,
+              30.581768
+            ],
+            [
+              114.331785,
+              30.581352
+            ],
+            [
+              114.3319453,
+              30.5810726
+            ],
+            [
+              114.3318863,
+              30.5810472
+            ],
+            [
+              114.3318376,
+              30.5810262
+            ],
+            [
+              114.3318574,
+              30.5809899
+            ],
+            [
+              114.3318681,
+              30.5809703
+            ],
+            [
+              114.3318818,
+              30.5809493
+            ],
+            [
+              114.3318993,
+              30.5809198
+            ],
+            [
+              114.3317704,
+              30.5808611
+            ],
+            [
+              114.3318324,
+              30.5807654
+            ],
+            [
+              114.3318456,
+              30.5807429
+            ],
+            [
+              114.3318498,
+              30.5807191
+            ],
+            [
+              114.3318964,
+              30.5806562
+            ],
+            [
+              114.331966,
+              30.5805373
+            ],
+            [
+              114.3320922,
+              30.580322
+            ],
+            [
+              114.3321721,
+              30.5801856
+            ],
+            [
+              114.3322118,
+              30.5801178
+            ],
+            [
+              114.3322371,
+              30.5800747
+            ],
+            [
+              114.3316689,
+              30.5798158
+            ],
+            [
+              114.3318341,
+              30.5795128
+            ],
+            [
+              114.3305825,
+              30.5789685
+            ],
+            [
+              114.3307419,
+              30.5785891
+            ],
+            [
+              114.3295752,
+              30.5781634
+            ],
+            [
+              114.3295587,
+              30.5781479
+            ],
+            [
+              114.330322,
+              30.5764743
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "amenity",
+        "osm_id": 551292387,
+        "osm_type": "way",
+        "amenity": "restaurant",
+        "building": "yes",
+        "name": "嘉会园"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3269303,
+              30.5778668
+            ],
+            [
+              114.3268244,
+              30.5777395
+            ],
+            [
+              114.3267881,
+              30.5776959
+            ],
+            [
+              114.3269571,
+              30.5775851
+            ],
+            [
+              114.327118,
+              30.5775135
+            ],
+            [
+              114.3273192,
+              30.5774834
+            ],
+            [
+              114.3274694,
+              30.5774834
+            ],
+            [
+              114.327456,
+              30.5775504
+            ],
+            [
+              114.3276142,
+              30.5775643
+            ],
+            [
+              114.3277832,
+              30.5776151
+            ],
+            [
+              114.3279334,
+              30.577689
+            ],
+            [
+              114.3280354,
+              30.5777513
+            ],
+            [
+              114.3279039,
+              30.5778876
+            ],
+            [
+              114.3277349,
+              30.577809
+            ],
+            [
+              114.3276142,
+              30.5777675
+            ],
+            [
+              114.3274882,
+              30.577749
+            ],
+            [
+              114.3273326,
+              30.5777467
+            ],
+            [
+              114.327177,
+              30.5777652
+            ],
+            [
+              114.3270429,
+              30.5778067
+            ],
+            [
+              114.3269303,
+              30.5778668
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "amenity",
+        "osm_id": 551292390,
+        "osm_type": "way",
+        "amenity": "restaurant",
+        "building": "yes",
+        "name": "桃李园",
+        "outdoor_seating": "no",
+        "smoking": "no",
+        "takeaway": "yes"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3261229,
+              30.5763773
+            ],
+            [
+              114.3262866,
+              30.5760101
+            ],
+            [
+              114.3267157,
+              30.5761441
+            ],
+            [
+              114.3265548,
+              30.5765159
+            ],
+            [
+              114.3261229,
+              30.5763773
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "amenity",
+        "osm_id": 551292408,
+        "osm_type": "way",
+        "amenity": "restaurant",
+        "building": "yes",
+        "name": "风华园"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.3317515,
+              30.5824404
+            ],
+            [
+              114.3319675,
+              30.5824285
+            ],
+            [
+              114.3323363,
+              30.5819471
+            ],
+            [
+              114.3315801,
+              30.5815177
+            ],
+            [
+              114.3314929,
+              30.5816678
+            ],
+            [
+              114.332077,
+              30.5819822
+            ],
+            [
+              114.3319315,
+              30.582174
+            ],
+            [
+              114.3318307,
+              30.5821168
+            ],
+            [
+              114.3318052,
+              30.5819194
+            ],
+            [
+              114.3316462,
+              30.5818257
+            ],
+            [
+              114.3316295,
+              30.5818466
+            ],
+            [
+              114.331718,
+              30.5819886
+            ],
+            [
+              114.3317515,
+              30.5824404
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>湖北大学 · 三维校园白膜</title>
+<style>
+  :root {
+    --ink: #1b2430;
+    --ink-soft: #55606e;
+    --panel: rgba(255, 255, 255, 0.82);
+    --line: rgba(24, 34, 48, 0.10);
+    --accent: #2f6fb3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe6ec; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+  }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  .panel {
+    position: fixed;
+    background: var(--panel);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(20, 32, 46, 0.12);
+  }
+
+  #title { top: 20px; left: 20px; padding: 16px 20px; max-width: 330px; }
+  #title h1 { margin: 0 0 4px; font-size: 17px; font-weight: 650; letter-spacing: 0.2px; }
+  #title .sub { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+  #title .badges { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(47, 111, 179, 0.10); color: #2b5c90;
+  }
+
+  #legend { left: 20px; bottom: 20px; padding: 12px 14px; }
+  #legend .row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 2px 0; }
+  #legend .dot { width: 10px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+
+  #controls { right: 20px; bottom: 20px; padding: 10px; display: flex; gap: 6px; }
+  button {
+    font: inherit; font-size: 12px; cursor: pointer;
+    padding: 7px 11px; border-radius: 9px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.9); color: var(--ink);
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  button:hover { background: #fff; border-color: rgba(47,111,179,.35); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  #hint {
+    position: fixed; right: 20px; top: 20px; padding: 8px 12px;
+    font-size: 11.5px; color: var(--ink-soft);
+    background: rgba(255,255,255,.62);
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .lbl {
+    font-size: 11px; line-height: 1.2; padding: 3px 7px; border-radius: 7px;
+    background: rgba(255, 255, 255, 0.88); color: #1b2430;
+    border: 0.5px solid rgba(24, 34, 48, 0.14);
+    white-space: nowrap; transform: translate(-50%, -120%);
+    box-shadow: 0 2px 8px rgba(20, 32, 46, 0.10);
+    transition: opacity .2s;
+  }
+  .lbl b { font-weight: 500; }
+  .lbl i { font-style: normal; color: #66707c; margin-left: 4px; font-size: 10px; }
+  .lbl.ghost { opacity: 0.45; }
+  /* 待补轮廓：只有名字，没有模型。虚线紫框，和真实楼名一眼区分 */
+  .lbl.miss {
+    background: rgba(248, 244, 255, 0.92);
+    border: 1px dashed rgba(124, 58, 200, 0.55);
+    color: #6b2fa8;
+    font-size: 10.5px;
+    padding: 2px 6px;
+  }
+  .lbl.miss b { font-weight: 400; }
+  .lbl.miss::before { content: "缺轮廓 "; font-size: 9px; opacity: .55; }
+
+  #pick {
+    position: fixed; pointer-events: none; z-index: 5;
+    padding: 6px 10px; border-radius: 9px; font-size: 12px; line-height: 1.4;
+    background: rgba(27, 36, 48, 0.88); color: #fff; opacity: 0;
+    transform: translate(-50%, -140%); transition: opacity .12s;
+    white-space: nowrap;
+  }
+  #pick b { font-weight: 500; }
+  #pick i { font-style: normal; color: #b9c4d0; margin-left: 6px; }
+
+  #loading {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: #dfe6ec; transition: opacity .5s; z-index: 10;
+  }
+  #loading .box { text-align: center; }
+  #loading .bar {
+    width: 220px; height: 3px; border-radius: 3px; margin: 14px auto 0;
+    background: rgba(27,36,48,.12); overflow: hidden;
+  }
+  #loading .bar i {
+    display: block; height: 100%; width: 0%;
+    background: var(--accent); transition: width .25s;
+  }
+  #loading p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  #loading.done { opacity: 0; pointer-events: none; }
+
+  @media (max-width: 760px) {
+    #title { max-width: 240px; padding: 12px 14px; }
+    #hint, #legend { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="labels"></div>
+<div id="pick"></div>
+
+<div id="title" class="panel">
+  <h1>湖北大学 · 三维校园白膜</h1>
+  <div class="sub">94 栋建筑 · 35 片绿地 · 7 处球场<br />校区 51.4 万 m² · 外包 934 × 1080 m</div>
+  <div class="badges">
+    <span class="badge">OSM 轮廓</span>
+    <span class="badge">层数估算</span>
+    <span class="badge">程序化材质</span>
+  </div>
+</div>
+
+<div id="legend" class="panel"></div>
+
+<div id="hint">拖拽旋转 · 滚轮缩放 · 右键平移</div>
+
+<div id="controls" class="panel">
+  <button data-light="day" class="on">日光</button>
+  <button data-light="dusk">黄昏</button>
+  <button data-light="night">夜景</button>
+  <button id="btn-detail" class="on">材质</button>
+  <button id="btn-markers" class="on">标记</button>
+  <button id="btn-labels" class="on">名称</button>
+  <button id="btn-plan">俯视</button>
+  <button id="btn-reset">复位</button>
+</div>
+
+<div id="loading">
+  <div class="box">
+    <p>正在加载校园模型 …</p>
+    <div class="bar"><i id="progress"></i></div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/jsm/"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

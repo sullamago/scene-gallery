@@ -1,0 +1,309 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324074761,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "计算机与信息工程学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3261585,
+          30.5794554
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324074762,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "物理与电子技术学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3262432,
+          30.5795278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324074790,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "马克思主义学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3262801,
+          30.5808708
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324074791,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "政法与公共管理学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3262292,
+          30.5809229
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324074804,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "体育学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3269938,
+          30.5815767
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324075385,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "历史文化学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3251791,
+          30.5781121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324075386,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "新闻传播学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3254071,
+          30.5777727
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324075387,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "文学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3259167,
+          30.5775579
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324075388,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "外国语学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3260052,
+          30.577641
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 5324075389,
+        "osm_type": "node",
+        "amenity": "fast_food",
+        "name": "湖北大学小礼堂"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3274104,
+          30.5781323
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12802896948,
+        "osm_type": "node",
+        "amenity": "college",
+        "name": "新能源与电气工程学院"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3244357,
+          30.5793351
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12803762059,
+        "osm_type": "node",
+        "amenity": "fast_food",
+        "brand": "肯德基",
+        "brand:en": "KFC",
+        "brand:wikidata": "Q524757",
+        "brand:zh": "肯德基",
+        "cuisine": "chicken",
+        "name": "肯德基",
+        "name:en": "KFC",
+        "name:zh": "肯德基",
+        "takeaway": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3315387,
+          30.5816352
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12880971454,
+        "osm_type": "node",
+        "amenity": "post_office",
+        "name": "文学院菜鸟驿站"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3249609,
+          30.5776558
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12880971455,
+        "osm_type": "node",
+        "amenity": "post_office",
+        "brand": "中国邮政",
+        "brand:en": "China Post",
+        "brand:wikidata": "Q1066476",
+        "brand:zh": "中国邮政",
+        "name": "湖北大学邮政所",
+        "name:en": "China Post",
+        "name:zh": "湖北大学邮政所",
+        "operator": "中国邮政"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3257268,
+          30.5774166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12880971456,
+        "osm_type": "node",
+        "amenity": "post_office",
+        "name": "二期菜鸟驿站"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3258211,
+          30.575793
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12880971458,
+        "osm_type": "node",
+        "amenity": "post_office",
+        "name": "一期菜鸟驿站"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3301626,
+          30.5810082
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "category": "poi",
+        "osm_id": 12880971459,
+        "osm_type": "node",
+        "amenity": "post_office",
+        "name": "后街菜鸟驿站"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.3318693,
+          30.5809124
+        ]
+      }
+    }
+  ]
+}
