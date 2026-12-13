@@ -9,7 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // 只保留 models/ 一份 GLB，避免每次重建提交两份几十 MB
-const MODEL_URL = '../models/boluo_terrain.glb';
+const MODEL_URL = '../models/boluo_terrain.glb?v=20261213e';
 
 // 与 Blender 侧一致的世界参数（米；glTF 为 Y-up，高度在 Y）
 const WATER_Z = 129;
