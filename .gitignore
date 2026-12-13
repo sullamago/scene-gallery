@@ -1,5 +1,4 @@
-
-# All projects (3D-IBMS, hubei_campus, boluo_hydropower) are now tracked by this main repo.
+# Projects tracked by this main repo: 3D-IBMS, hubei_campus, boluo_hydropower, smart-site-dashboard
 # wuli-3D remains an independent project with its own repo.
 wuli-3D/
 
@@ -12,3 +11,15 @@ tools/
 # Python caches
 __pycache__/
 *.pyc
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+*.swp
+*.tmp
+*.log
+
+# 依赖与构建产物
+node_modules/
+dist/
+*.zip

@@ -1,0 +1,36 @@
+# 智慧工地大屏 · 静态站点缓存策略（第一层：部署后手动刷新即生效）
+# 把本段放进 Nginx 的 server {} 中，或保存成站点配置后 include。
+#
+# build.py 会给每个 css/js/jpg/png/mp4 的引用加 ?v=<内容哈希>，
+# 文件内容一变 URL 就变，浏览器缓存键随之失效，刷新必然取到新文件。
+# 但 ?v= 清单写在 index.html 里，所以入口 HTML 必须永远回源 —— 这是硬要求。
+#
+# 其它服务器：
+#   Caddy        header /index.html Cache-Control "no-store"
+#   对象存储/CDN  在控制台给 index.html 设 no-store，其余静态资源设 no-cache；
+#                有 CDN 时部署完仍需 purge 一次 index.html。
+
+# 1) 入口 HTML：不缓存。直接访问 / 会内部转到 /index.html，同样命中这条。
+location = /index.html {
+    add_header Cache-Control "no-store, must-revalidate" always;
+}
+location / {
+    try_files $uri $uri/ /index.html;
+}
+
+# 2) 静态资源：协商缓存。内容变了 ETag 就变，即使 HTML 被意外缓存也能兜底。
+location ~* \.(js|css|jpg|png|mp4)$ {
+    add_header Cache-Control "no-cache" always;
+    etag on;
+    try_files $uri =404;
+}
+
+# 3) 视频资源（开场动画 assets/intro-flyover.mp4）：
+#    必须返回 Content-Type: video/mp4，且服务器支持 Range 字节范围请求，
+#    否则浏览器无法起播 / 拖动进度（大文件不会整段下载）。
+#    Nginx 默认支持 Range，需确保 mime.types 含 video/mp4 mp4;
+#    （若被部署成 application/octet-stream，<video> 会直接触发 error 而黑屏）
+
+# 4) 可选：确认 1) 已生效后，可把 2) 换成强缓存以省流量。
+#    add_header Cache-Control "public, max-age=31536000, immutable" always;
+#    注意：只有 index.html 确实 no-store 时才可启用，否则会永久停在旧版本。
