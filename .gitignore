@@ -25,9 +25,9 @@ node_modules/
 dist/
 *.zip
 
-# 渲染产物与 WorkBuddy 画布文件：体积大、可重生成，新增不入库
-# （已跟踪的旧图件保持原样，git 不会自动取消跟踪）
-boluo_hydropower/boluo_shots/*.png
-boluo_hydropower/boluo_shots/*.miora
+# 渲染产物与 WorkBuddy 画布文件：体积大、可重生成，不入库
+# 波罗项目整个截图目录忽略，只保留 README 说明
+boluo_hydropower/boluo_shots/*
+!boluo_hydropower/boluo_shots/README.md
 *.miora
 *.blend1
