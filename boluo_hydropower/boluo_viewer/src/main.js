@@ -2,14 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // 只保留 models/ 一份 GLB，避免每次重建提交两份几十 MB
-const MODEL_URL = '../models/boluo_terrain.glb?v=20261213e';
+const MODEL_URL = '../models/boluo_terrain.glb?v=20261213f';
 
 // 与 Blender 侧一致的世界参数（米；glTF 为 Y-up，高度在 Y）
 const WATER_Z = 129;
@@ -19,7 +18,7 @@ const GRID_N = 401;
 const GRID_STEP = 30;
 const MAX_H = 1942;
 
-// 0 = 裸模，1 = 植被着色，2 = 植被着色 + 树木实例
+// 0 = 裸模，1 = 植被着色
 let mode = 1;
 
 // ---------------------------------------------------------------- 渲染器
@@ -323,15 +322,7 @@ function buildHeightSampler(geometry) {
     return (h00 * (1 - tx) + h10 * tx) * (1 - tz) + (h01 * (1 - tx) + h11 * tx) * tz;
   }
 
-  function normalYAt(x, z, d = 40) {
-    const hL = heightAt(x - d, z), hR = heightAt(x + d, z);
-    const hD = heightAt(x, z - d), hU = heightAt(x, z + d);
-    const nx = (hL - hR) / (2 * d);
-    const nz = (hD - hU) / (2 * d);
-    return 1 / Math.sqrt(nx * nx + nz * nz + 1);
-  }
-
-  return { heightAt, normalYAt };
+  return { heightAt };
 }
 
 function makeTerrainMaterial() {
@@ -520,9 +511,8 @@ function makeDamMaterial(isCrest) {
   return mat;
 }
 
-// ---------------------------------------------------------------- 树木实例
+// ---------------------------------------------------------------- 场景状态
 
-let treeMesh = null;
 let groundSampler = null;
 let riverMesh = null;
 let reservoirMesh = null;
@@ -532,110 +522,6 @@ const techUniform = { value: 0 };     // 大坝全息效果开关
 const techTime = { value: 0 };        // 扫描线/流动
 let riverVisible = true;
 let reservoirVisible = true;
-
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function hash2(x, y) {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-}
-
-function vnoise2(x, y) {
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi, yf = y - yi;
-  const u = xf * xf * (3 - 2 * xf);
-  const v = yf * yf * (3 - 2 * yf);
-  const a = hash2(xi, yi), b = hash2(xi + 1, yi);
-  const c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
-  return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
-}
-
-function buildTrees(geometry) {
-  const { heightAt, normalYAt } = buildHeightSampler(geometry);
-  groundSampler = { heightAt, normalYAt };
-
-  // 交叉面片，底边在原点
-  const p1 = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
-  const p2 = p1.clone().rotateY(Math.PI / 2);
-  const treeGeo = mergeGeometries([p1, p2], false);
-
-  const count = 30000;
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.92,
-    metalness: 0,
-    side: THREE.DoubleSide,
-    flatShading: true
-  });
-  const mesh = new THREE.InstancedMesh(treeGeo, mat, count);
-  mesh.visible = mode === 2;
-  mesh.frustumCulled = false;
-
-  const rnd = mulberry32(20261212);
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const pos = new THREE.Vector3();
-  const scl = new THREE.Vector3();
-  const col = new THREE.Color();
-  const up = new THREE.Vector3(0, 1, 0);
-
-  // 成簇生长：先撒簇心，再在簇内布点
-  const centers = [];
-  for (let i = 0; i < 12000 && centers.length < 820; i++) {
-    const x = (rnd() * 2 - 1) * (HALF - 200);
-    const z = (rnd() * 2 - 1) * (HALF - 200);
-    const h = heightAt(x, z);
-    if (h < 150 || h > 1200) continue;
-    if (normalYAt(x, z) < 0.45) continue;
-    centers.push([x, z]);
-  }
-
-  let n = 0;
-  let guard = 0;
-  while (n < count && centers.length && guard < 700000) {
-    guard++;
-    const c = centers[(rnd() * centers.length) | 0];
-    const ang = rnd() * Math.PI * 2;
-    const rad = 60 + rnd() * 210;
-    const x = c[0] + Math.cos(ang) * rad;
-    const z = c[1] + Math.sin(ang) * rad;
-
-    if (Math.abs(x) > HALF - 80 || Math.abs(z) > HALF - 80) continue;
-    const h = heightAt(x, z);
-    if (h < 135 || h > 1260) continue;                // 不出水、不上雪线
-    if (normalYAt(x, z) < 0.42) continue;             // 陡崖不长树
-    if (Math.hypot(x, z) < 420) continue;             // 坝区留空
-    if (vnoise2(x * 0.0022, z * 0.0022) < 0.34) continue;
-
-    const hgt = 30 + rnd() * 26;
-    const wid = hgt * (0.42 + rnd() * 0.22);
-
-    pos.set(x, h - 2, z);
-    q.setFromAxisAngle(up, rnd() * Math.PI * 2);
-    scl.set(wid, hgt, wid);
-    m4.compose(pos, q, scl);
-    mesh.setMatrixAt(n, m4);
-
-    const g = 0.16 + rnd() * 0.12;
-    col.setRGB(g * 0.62, g + 0.06, g * 0.55);
-    mesh.setColorAt(n, col);
-    n++;
-  }
-
-  mesh.count = n;
-  mesh.instanceMatrix.needsUpdate = true;
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  scene.add(mesh);
-  treeMesh = mesh;
-  console.log('[boluo] trees:', n, '/ centers:', centers.length);
-}
 
 // ---------------------------------------------------------------- 加载
 
@@ -699,7 +585,7 @@ loader.load(
     });
 
     scene.add(root);
-    buildTrees(terrainMesh.geometry);
+    groundSampler = buildHeightSampler(terrainMesh.geometry);
     buildLabels();
     finishLoading(applyHashView);
   },
@@ -899,8 +785,7 @@ btnNight.addEventListener('click', () => {
 
 const MODE_HINT = [
   '<b>裸模</b> 素色，只看地形形体',
-  '<b>植被着色</b> 高程 + 坡度 + 噪声遮罩',
-  '<b>植被 + 树木</b> 3 万株交叉面片实例'
+  '<b>植被着色</b> 高程 + 坡度 + 噪声遮罩'
 ];
 
 document.querySelectorAll('[data-mode]').forEach((btn) => {
@@ -911,7 +796,6 @@ document.querySelectorAll('[data-mode]').forEach((btn) => {
 
     vegUniform.value = mode === 0 ? 0 : 1;
     paintVertexColors(mode !== 0);
-    if (treeMesh) treeMesh.visible = mode === 2;
     hintEl.innerHTML = MODE_HINT[mode] || '';
   });
 });
