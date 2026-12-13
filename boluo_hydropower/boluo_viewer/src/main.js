@@ -8,7 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const MODEL_URL = './models/boluo_terrain.glb';
+// 只保留 models/ 一份 GLB，viewer 直接引用，避免每次重建提交两份 25MB
+const MODEL_URL = '../models/boluo_terrain.glb';
 
 // 与 Blender 侧一致的世界参数（米；glTF 为 Y-up，高度在 Y）
 const WATER_Z = 129;
@@ -17,6 +18,12 @@ const HALF = 6000;
 const GRID_N = 401;
 const GRID_STEP = 30;
 const MAX_H = 1942;
+
+// 外圈 ±24km @120m（低精度远景，只补山势）
+const OUTER_HALF = 24000;
+const OUTER_N = 401;
+const OUTER_STEP = 120;
+const MAX_H_OUTER = 2400;
 
 // 0 = 裸模，1 = 植被着色，2 = 植被着色 + 树木实例
 let mode = 1;
@@ -38,16 +45,16 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbcd6e8);
-scene.fog = new THREE.Fog(0xc2d8e8, 11000, 42000);
+scene.fog = new THREE.Fog(0xb6cfe4, 25000, 88000);
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 5, 70000);
-camera.position.set(9500, 5200, 10200);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 5, 120000);
+camera.position.set(15000, 11000, 16000);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.minDistance = 260;
-controls.maxDistance = 22000;
+controls.maxDistance = 42000;
 controls.maxPolarAngle = Math.PI * 0.468;   // 略收，减少贴地
 controls.target.set(0, 240, 0);
 controls.autoRotate = true;
@@ -286,6 +293,7 @@ function rampColor(t) {
 const vegUniform = { value: 0.0 };
 let terrainMaterial = null;
 let terrainMesh = null;
+let outerMesh = null;
 
 function buildHeightSampler(geometry) {
   const pos = geometry.attributes.position;
@@ -318,6 +326,48 @@ function buildHeightSampler(geometry) {
   }
 
   return { heightAt, normalYAt };
+}
+
+// 外圈网格只保留了实际用到的顶点（中心 12km 被挖空），
+// 所以按坐标反算索引填进整张 401² 数组，空缺处留 NaN。
+function buildOuterSampler(geometry) {
+  const pos = geometry.attributes.position;
+  const grid = new Float32Array(OUTER_N * OUTER_N).fill(NaN);
+  for (let k = 0; k < pos.count; k++) {
+    const x = pos.getX(k), z = pos.getZ(k);
+    const i = Math.round((x + OUTER_HALF) / OUTER_STEP);
+    const j = Math.round((OUTER_HALF - z) / OUTER_STEP);
+    if (i >= 0 && i < OUTER_N && j >= 0 && j < OUTER_N) {
+      grid[j * OUTER_N + i] = pos.getY(k);
+    }
+  }
+
+  function heightAt(x, z) {
+    const fi = (x + OUTER_HALF) / OUTER_STEP;
+    const fj = (OUTER_HALF - z) / OUTER_STEP;
+    const i0 = Math.min(Math.max(Math.floor(fi), 0), OUTER_N - 2);
+    const j0 = Math.min(Math.max(Math.floor(fj), 0), OUTER_N - 2);
+    const tx = Math.min(Math.max(fi - i0, 0), 1);
+    const tz = Math.min(Math.max(fj - j0, 0), 1);
+    const h00 = grid[j0 * OUTER_N + i0];
+    const h10 = grid[j0 * OUTER_N + i0 + 1];
+    const h01 = grid[(j0 + 1) * OUTER_N + i0];
+    const h11 = grid[(j0 + 1) * OUTER_N + i0 + 1];
+    if (Number.isNaN(h00) || Number.isNaN(h10) || Number.isNaN(h01) || Number.isNaN(h11)) {
+      return null;   // 落在中心挖空区，交给中心采样器
+    }
+    return (h00 * (1 - tx) + h10 * tx) * (1 - tz) + (h01 * (1 - tx) + h11 * tx) * tz;
+  }
+
+  return { heightAt };
+}
+
+// 相机钳制用：中心区走中心采样器，外圈走外圈采样器
+function terrainHeightAt(x, z) {
+  if (Math.abs(x) <= HALF - 1 && Math.abs(z) <= HALF - 1) {
+    return groundSampler ? groundSampler.heightAt(x, z) : null;
+  }
+  return outerSampler ? outerSampler.heightAt(x, z) : null;
 }
 
 function makeTerrainMaterial() {
@@ -510,6 +560,7 @@ function makeDamMaterial(isCrest) {
 
 let treeMesh = null;
 let groundSampler = null;
+let outerSampler = null;
 let riverMesh = null;
 let reservoirMesh = null;
 let techMode = false;
@@ -660,6 +711,15 @@ loader.load(
         o.castShadow = true;
         o.receiveShadow = true;
         paintVertexColors(mode !== 0);
+      } else if (n === 'TerrainOuter') {
+        outerMesh = o;
+        // 与中心同一套植被着色，否则外圈灰白、中心发绿，一眼看出是两块拼的
+        o.material = makeTerrainMaterial();
+        o.castShadow = false;
+        o.receiveShadow = false;
+        paintOuterColors(mode !== 0);
+        outerSampler = buildOuterSampler(o.geometry);
+        console.log('[boluo] outer verts', o.geometry.attributes.position.count);
       } else if (n === 'TerrainSkirt') {
         o.material = new THREE.MeshStandardMaterial({
           color: 0x837b6e, roughness: 1.0, metalness: 0.0, side: THREE.DoubleSide,
@@ -715,6 +775,34 @@ function paintVertexColors(useRamp) {
   colors.needsUpdate = true;
 }
 
+function paintOuterColors(useRamp) {
+  if (!outerMesh) return;
+  const pos = outerMesh.geometry.attributes.position;
+  let colors = outerMesh.geometry.attributes.color;
+  if (!colors) {
+    colors = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    outerMesh.geometry.setAttribute('color', colors);
+  }
+  const temp = new THREE.Color();
+  const clay = new THREE.Color(0xb9b4ac);
+  const haze = new THREE.Color(0xc2d8e8);   // 与雾同色，模拟大气透视
+  const far = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    if (useRamp) {
+      temp.copy(rampColor(pos.getY(i) / MAX_H));
+      // 距中心越远越暗越冷：接缝处与中心同色，避免出现亮度台阶
+      const d = Math.max(Math.abs(pos.getX(i)), Math.abs(pos.getZ(i)));
+      const k = THREE.MathUtils.smoothstep(d, HALF, 17000);
+      far.copy(temp).multiplyScalar(0.72).lerp(haze, 0.26);
+      temp.lerp(far, k);
+    } else {
+      temp.copy(clay);
+    }
+    colors.setXYZ(i, temp.r, temp.g, temp.b);
+  }
+  colors.needsUpdate = true;
+}
+
 function applyHashView() {
   const sp = new URLSearchParams(location.search);
   // 支持 ?night=1&tech=1 直接进夜间 + 全息，便于分享与截图
@@ -753,9 +841,9 @@ function finishLoading(onDone) {
   loaderEl.classList.add('hide');
   document.getElementById('ramp').style.background =
     'linear-gradient(90deg,' + RAMP.map(([t, c]) => `${c.getStyle()} ${(t * 100).toFixed(0)}%`).join(',') + ')';
-  camera.position.set(19000, 12000, 20500);
+  camera.position.set(26000, 18000, 28000);
   controls.target.set(0, 300, 0);
-  flyTo(new THREE.Vector3(9500, 5200, 10200), new THREE.Vector3(0, 260, 0), 2400);
+  flyTo(new THREE.Vector3(12000, 8200, 12800), new THREE.Vector3(0, 260, 0), 2400);
   if (onDone) setTimeout(onDone, 2600);
 }
 
@@ -780,10 +868,10 @@ function buildLabels() {
 // ---------------------------------------------------------------- 机位
 
 const VIEWS = {
-  hero: { pos: [9500, 5200, 10200], target: [0, 260, 0], fov: 52 },
-  dam: { pos: [55, 590, 400], target: [0, 120, -50], fov: 45 },
+  hero: { pos: [12000, 8200, 12800], target: [0, 260, 0], fov: 50 },
+  dam: { pos: [0, 470, 700], target: [0, 128, -60], fov: 44 },
   pool: { pos: [-2200, 1100, -5600], target: [-1500, 200, -2600], fov: 48 },
-  top: { pos: [0, 18500, 1], target: [0, 0, 0], fov: 42 }
+  top: { pos: [0, 30000, 1], target: [0, 0, 0], fov: 46 }
 };
 
 let flying = null;
@@ -888,6 +976,7 @@ document.querySelectorAll('[data-mode]').forEach((btn) => {
 
     vegUniform.value = mode === 0 ? 0 : 1;
     paintVertexColors(mode !== 0);
+    paintOuterColors(mode !== 0);
     if (treeMesh) treeMesh.visible = mode === 2;
     hintEl.innerHTML = MODE_HINT[mode] || '';
   });
@@ -918,10 +1007,8 @@ function preventCameraClipping() {
   const insideBox =
     Math.abs(camera.position.x) < HALF - 120 &&
     Math.abs(camera.position.z) < HALF - 120;
-  const groundUnderCam = Math.max(
-    groundSampler.heightAt(camera.position.x, camera.position.z),
-    WATER_Z
-  );
+  const hUnder = terrainHeightAt(camera.position.x, camera.position.z);
+  const groundUnderCam = Math.max(hUnder === null ? WATER_Z : hUnder, WATER_Z);
   const nearGround = camera.position.y - groundUnderCam < 420;
 
   if (!insideBox || !nearGround) {
@@ -943,7 +1030,8 @@ function preventCameraClipping() {
     if (Math.abs(px) > HALF - 120 || Math.abs(pz) > HALF - 120) break;
 
     const py = tgt.y + uy * t;
-    const ground = Math.max(groundSampler.heightAt(px, pz), WATER_Z) + 18;
+    const hs = terrainHeightAt(px, pz);
+    const ground = Math.max(hs === null ? WATER_Z : hs, WATER_Z) + 18;
     if (py < ground) {
       blockAt = t;
       break;
@@ -956,10 +1044,8 @@ function preventCameraClipping() {
   }
 
   // 兜底：相机不得低于其正下方地面
-  const floor2 = Math.max(
-    groundSampler.heightAt(camera.position.x, camera.position.z),
-    WATER_Z
-  ) + 40;
+  const h2 = terrainHeightAt(camera.position.x, camera.position.z);
+  const floor2 = Math.max(h2 === null ? WATER_Z : h2, WATER_Z) + 40;
   if (camera.position.y < floor2) camera.position.y = floor2;
 }
 

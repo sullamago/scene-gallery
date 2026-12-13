@@ -39,6 +39,13 @@ DAM_H = META["dam_height_m"]
 CREST_L = 320.0   # 坝顶 235m + 两端嵌入岸坡
 CREST_W = 15.0
 
+# 外圈 ±24km @120m（数据集可选字段；缺省时只建中心，兼容旧数据集）
+OUTER = D.get("outer")
+O_N = OUTER["n"] if OUTER else 0
+O_STEP = float(OUTER["step"]) if OUTER else 0.0
+O_HALF = float(OUTER["half"]) if OUTER else 0.0
+O_Z = OUTER["z_local"] if OUTER else []
+
 
 def grid_z(i: int, j: int) -> float:
     i = min(max(i, 0), N - 1)
@@ -116,29 +123,88 @@ def build_terrain():
     return obj
 
 
+def build_outer_terrain():
+    """±24km 外圈：只建 |x|>6km 或 |y|>6km 的格，中心 12km 留给 Terrain。
+
+    顶点值直接取数据集 outer.z_local —— 其中心区已被写为中心格网的插值，
+    因此接缝处与 Terrain 顶点完全重合（实测最大高差 0.0 m），不会裂缝。
+    只建用到顶点（跳过中心格），避免 16 万顶点里近 4 成是废点。
+    """
+    if not OUTER:
+        return None
+
+    # 中心区在 120m 格网上的索引范围（±6km 正好落在网格线上）
+    c0 = int(round((O_HALF - HALF) / O_STEP))
+    c1 = int(round((O_HALF + HALF) / O_STEP))
+
+    idx: dict[int, int] = {}
+    verts: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, int, int, int]] = []
+
+    def vid(i: int, j: int) -> int:
+        k = j * O_N + i
+        v = idx.get(k)
+        if v is None:
+            v = len(verts)
+            idx[k] = v
+            verts.append((-O_HALF + i * O_STEP, -O_HALF + j * O_STEP, float(O_Z[k])))
+        return v
+
+    for j in range(O_N - 1):
+        for i in range(O_N - 1):
+            if c0 <= i and i + 1 <= c1 and c0 <= j and j + 1 <= c1:
+                continue                      # 整格落在中心区，跳过
+            faces.append((vid(i, j), vid(i + 1, j), vid(i + 1, j + 1), vid(i, j + 1)))
+
+    me = bpy.data.meshes.new("OuterMesh")
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    me.update()
+    for p in me.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new("TerrainOuter", me)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(
+        new_material("MapMat_TerrainOuter", (0.40, 0.40, 0.375), 0.96, 0.0, 0.18))
+    print(f"[boluo] outer {O_N}x{O_N} step {O_STEP} m, verts {len(verts)}, faces {len(faces)}")
+    return obj
+
+
 def build_skirt():
     """四周薄底座：只比地形边缘低 260m，模拟实体沙盘的侧壁。
+    有外圈时沿 ±24km 外边界包，否则退回中心 ±6km。
     原来固定垂到 -180m，山脊处会有近 1700m 高的侧壁，
     低角度看就是一块巨大的黑板子。"""
     DEPTH = 260.0
+    if OUTER:
+        sn, sstep, shalf, sz = O_N, O_STEP, O_HALF, O_Z
+    else:
+        sn, sstep, shalf, sz = N, STEP, HALF, Z
+
+    def sxy(i, j):
+        return (-shalf + i * sstep, -shalf + j * sstep)
+
+    def sz_(i, j):
+        return float(sz[j * sn + i])
+
     verts, faces = [], []
     loop = []
-    for i in range(N):
+    for i in range(sn):
         loop.append((i, 0))
-    for j in range(1, N):
-        loop.append((N - 1, j))
-    for i in range(N - 2, -1, -1):
-        loop.append((i, N - 1))
-    for j in range(N - 2, 0, -1):
+    for j in range(1, sn):
+        loop.append((sn - 1, j))
+    for i in range(sn - 2, -1, -1):
+        loop.append((i, sn - 1))
+    for j in range(sn - 2, 0, -1):
         loop.append((0, j))
 
     for idx, (i, j) in enumerate(loop):
-        x, y = world_xy(i, j)
-        z = grid_z(i, j)
+        x, y = sxy(i, j)
+        z = sz_(i, j)
         zb = z - DEPTH
         nxt = loop[(idx + 1) % len(loop)]
-        x2, y2 = world_xy(*nxt)
-        z2 = grid_z(*nxt)
+        x2, y2 = sxy(*nxt)
+        z2 = sz_(*nxt)
         zb2 = z2 - DEPTH
         a = len(verts)
         verts.extend([(x, y, z), (x, y, zb), (x2, y2, z2), (x2, y2, zb2)])
@@ -583,6 +649,7 @@ def main():
         clear_scene()
 
     terrain = build_terrain()
+    outer = build_outer_terrain()
     build_skirt()
     water, water_cells = build_water()
     dam, axis_deg = build_dam()
@@ -592,6 +659,8 @@ def main():
     objs = [o for o in bpy.data.objects if o.type == "MESH"]
     tris = sum(len(o.data.polygons) for o in objs)
     print(f"[boluo] terrain {N}x{N} step {STEP} m, objects {len(bpy.data.objects)}, faces {tris}")
+    print(f"[boluo] outer {'on' if outer else 'off'}"
+          f"{f' {len(outer.data.vertices)} verts / {len(outer.data.polygons)} faces' if outer else ''}")
     print(f"[boluo] water cells {water_cells}, dam axis {axis_deg:.1f}deg, river ribbon {bool(river)}")
     print(f"[boluo] water z {WATER_Z}, crest z {CREST_Z}, dam height {DAM_H}")
 
