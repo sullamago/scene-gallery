@@ -916,6 +916,8 @@ let frames = 0;
 let fpsTime = 0;
 const fpsEl = document.getElementById('fps');
 const camInfoEl = document.getElementById('camInfo');
+const scaleBarEl = document.getElementById('scaleBar');
+const scaleLabelEl = document.getElementById('scaleLabel');
 
 
 // 相机碰撞：沿「目标 -> 相机」方向步进采样地形，
@@ -1004,6 +1006,39 @@ function updateCamInfo() {
     `高度 <b>${alt.toFixed(0)}</b> m · 上限 <b>${(maxDistanceFor(controls.getPolarAngle()) / 1000).toFixed(2)}</b> km`;
 }
 
+// 比例尺：按"到目标的距离 + 垂直 fov + 视口高度"换算地面米/像素，
+// 再挑一档好读的整数长度（100m/200m/500m/1km...），宽度控制在 70~220 px。
+const NICE_LENGTHS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+
+function updateScaleBar() {
+  const d = camera.position.distanceTo(controls.target);
+  const vh = renderer.domElement.clientHeight || window.innerHeight || 1;
+  const mpp = (2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / vh;
+
+  let pick = NICE_LENGTHS[0];
+  let bestScore = Infinity;
+  for (const len of NICE_LENGTHS) {
+    const px = len / mpp;
+    if (px < 60 || px > 240) continue;
+    const score = Math.abs(px - 150);
+    if (score < bestScore) { bestScore = score; pick = len; }
+  }
+  if (bestScore === Infinity) {
+    // 没有落在区间的档位，取最接近 150px 的一档
+    let bestD = Infinity;
+    for (const len of NICE_LENGTHS) {
+      const dd = Math.abs(len / mpp - 150);
+      if (dd < bestD) { bestD = dd; pick = len; }
+    }
+  }
+
+  const px = Math.max(40, Math.min(300, pick / mpp));
+  scaleBarEl.style.width = px.toFixed(0) + 'px';
+  scaleLabelEl.textContent = pick >= 1000
+    ? (pick / 1000).toFixed(pick % 1000 === 0 ? 0 : 1) + ' km'
+    : pick + ' m';
+}
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = clock.getDelta();
@@ -1043,6 +1078,7 @@ function animate() {
   clampCameraDistance();
   preventCameraClipping();
   updateCamInfo();
+  updateScaleBar();
   camera.updateMatrixWorld();
   skyUniforms.camMat.value.copy(camera.matrixWorld);
   skyUniforms.tanHalfFov.value = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
