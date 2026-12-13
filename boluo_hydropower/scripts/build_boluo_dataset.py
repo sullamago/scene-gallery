@@ -9,7 +9,13 @@
 
 输出
   boluo_data/boluo_terrain.json   规则格网 + 矢量，供 Blender 建地形
+                                  含两套格网：grid（中心 12km@30m）+ outer（48km@120m）
   boluo_shots/dem_check.png       山体阴影校验图
+
+两套格网的分工（LOD 环）
+  中心 ±6km  @ 30m   -- 401²，保留全部精度，参与植被/水面/坝体
+  外圈 ±24km @ 120m  -- 401²，只补山势；中心区域不建模，边界顶点直接取中心格网值
+  两者同源、同投影、同基准，接缝处顶点高程一致，不会错位或色差。
 
 坐标约定
   原点 = 坝址（31.215427N, 98.621605E, WGS-84）
@@ -37,8 +43,10 @@ OUT_PNG = os.path.join(ROOT, "boluo_shots", "dem_check.png")
 DAM_LAT, DAM_LON = 31.215427, 98.621605
 R_EARTH = 6378137.0
 DEG2RAD = math.pi / 180.0
-HALF = 6000.0          # 半幅 6km -> 12x12km（中间档）
+HALF = 6000.0          # 半幅 6km -> 12x12km（中心高精度区）
 STEP = 30.0            # 采样间距 m（贴近 SRTM 原生 ~30m）
+OUTER_HALF = 24000.0   # 外圈半幅 24km -> 48x48km（只补山势，不建中心区）
+OUTER_STEP = 120.0     # 外圈步长 m（30m 的 4 倍；24km/120m=200 便于与 6km 对齐）
 VOID = -32768
 
 # 工程高程（1956 黄海）——来自环审〔2024〕82 号 / 长江委批复
@@ -198,6 +206,96 @@ def smooth_grid(grid: dict, passes: int = 1) -> dict:
     return grid
 
 
+def build_outer_grid(im: Image.Image, center: dict) -> dict:
+    """外圈 ±24km @120m：只用于补远景山势，不追求细节。
+
+    两个关键处理：
+    1) 中心 12km 范围内的顶点**直接取中心格网的双线性插值**，不重新采 DEM。
+       这样接缝顶点与中心网格完全同值（同源、同去条带、同平滑），
+       两套 mesh 在边界上严丝合缝，不会裂缝或错台。
+    2) 去条带与平滑沿用中心那套参数，保证外圈与中心观感一致。
+    """
+    sample = dem_sampler(im)
+    n = int(round(2 * OUTER_HALF / OUTER_STEP)) + 1
+
+    raw: list[list[float | None]] = []
+    for j in range(n):
+        y = -OUTER_HALF + j * OUTER_STEP
+        row = []
+        for i in range(n):
+            x = -OUTER_HALF + i * OUTER_STEP
+            lat, lon = to_latlon(x, y)
+            row.append(sample(lat, lon))
+        raw.append(row)
+
+    voids = sum(1 for r in raw for v in r if v is None)
+    if voids:
+        valid = [v for r in raw for v in r if v is not None]
+        avg = sum(valid) / max(1, len(valid))
+        for j in range(n):
+            for i in range(n):
+                if raw[j][i] is not None:
+                    continue
+                found = None
+                for rad in range(1, 9):          # 120m 格网，最多扩 960m
+                    for dj in range(-rad, rad + 1):
+                        for di in range(-rad, rad + 1):
+                            if max(abs(dj), abs(di)) != rad:
+                                continue
+                            jj, ii = j + dj, i + di
+                            if 0 <= jj < n and 0 <= ii < n and raw[jj][ii] is not None:
+                                found = raw[jj][ii]
+                                break
+                        if found is not None:
+                            break
+                    if found is not None:
+                        break
+                raw[j][i] = found if found is not None else avg
+
+    grid = {
+        "n": n,
+        "step": OUTER_STEP,
+        "half": OUTER_HALF,
+        "voids_filled": voids,
+        "z_srtm": [round(v) for r in raw for v in r],
+    }
+    grid["min"], grid["max"] = min(grid["z_srtm"]), max(grid["z_srtm"])
+    grid = destripe(grid)
+    grid = smooth_grid(grid, 1)
+
+    # 中心区顶点回填为中心格网插值 -> 接缝同值
+    cn, cstep, chalf, cz = center["n"], center["step"], center["half"], center["z_srtm"]
+
+    def center_at(x: float, y: float) -> float:
+        fi = (x + chalf) / cstep
+        fj = (y + chalf) / cstep
+        i0 = min(max(int(math.floor(fi)), 0), cn - 2)
+        j0 = min(max(int(math.floor(fj)), 0), cn - 2)
+        tx, ty = fi - i0, fj - j0
+
+        def g(i: int, j: int) -> float:
+            return cz[min(max(j, 0), cn - 1) * cn + min(max(i, 0), cn - 1)]
+
+        return (g(i0, j0) * (1 - tx) * (1 - ty) + g(i0 + 1, j0) * tx * (1 - ty)
+                + g(i0, j0 + 1) * (1 - tx) * ty + g(i0 + 1, j0 + 1) * tx * ty)
+
+    z = grid["z_srtm"][:]
+    matched = 0
+    for j in range(n):
+        y = -OUTER_HALF + j * OUTER_STEP
+        if abs(y) > chalf + 1e-6:
+            continue
+        for i in range(n):
+            x = -OUTER_HALF + i * OUTER_STEP
+            if abs(x) <= chalf + 1e-6:
+                z[j * n + i] = round(center_at(x, y))
+                matched += 1
+    grid["z_srtm"] = z
+    grid["min"], grid["max"] = min(z), max(z)
+    grid["center_matched"] = matched
+    return grid
+
+
 def snap_channel(grid: dict, osm: dict) -> list[list[float]]:
     """把 OSM 河道中心线吸附到 DEM 谷底（thalweg）。
     OSM 在高原区多由影像目视描出，实测偏离谷底中位数 20m、最大 105m，
@@ -309,6 +407,7 @@ def main() -> None:
     grid = build_grid(im)
     grid = destripe(grid)
     grid = smooth_grid(grid, 1)
+    outer = build_outer_grid(im, grid)
     osm = build_osm()
     channel = snap_channel(grid, osm)
 
@@ -329,6 +428,7 @@ def main() -> None:
 
     # 局部 Z：以坝址河床为 0（几何不平移）
     z_local = [round(v - srtm_bed) for v in grid["z_srtm"]]
+    outer_z_local = [round(v - srtm_bed) for v in outer["z_srtm"]]
 
     # 工程高程与 SRTM 的系统差（仅用于说明/校核，不用于变形地形）
     datum_offset = DAM_BASE - srtm_bed
@@ -343,6 +443,8 @@ def main() -> None:
             "origin_gcj02": [31.212890, 98.621894],
             "projection": "equirectangular @ origin",
             "half_m": HALF, "step_m": STEP, "grid_n": grid["n"],
+            "outer_half_m": OUTER_HALF, "outer_step_m": OUTER_STEP,
+            "outer_grid_n": outer["n"], "outer_voids_filled": outer["voids_filled"],
             "unit": "meter, X east Y north Z up, Z=0 at dam riverbed",
             "srtm_bed": srtm_bed,
             "datum_offset_m": round(datum_offset, 1),
@@ -354,6 +456,12 @@ def main() -> None:
             "voids_filled": grid["voids_filled"],
         },
         "grid": {"n": grid["n"], "step": STEP, "z_local": z_local},
+        "outer": {
+            "n": outer["n"], "step": OUTER_STEP, "half": OUTER_HALF,
+            "z_local": outer_z_local,
+            "note": "仅建 |x|>6000 或 |y|>6000 的外圈；中心区由 grid 覆盖，"
+                    "边界顶点已与 grid 同值",
+        },
         "channel": channel,
         "osm": osm,
     }
@@ -363,6 +471,30 @@ def main() -> None:
     hillshade_png(grid, OUT_PNG)
 
     print("grid", grid["n"], "x", grid["n"], "step", STEP)
+    print("outer grid", outer["n"], "x", outer["n"], "step", OUTER_STEP,
+          "half", OUTER_HALF / 1000, "km  voids filled", outer["voids_filled"])
+    print("outer SRTM range", outer["min"], "-", outer["max"])
+
+    # 接缝自检：外圈在 ±6km 边界顶点 vs 中心格网同点值，应完全相等
+    seam_max, seam_n = 0.0, 0
+    on = outer["n"]
+    for j in range(on):
+        y = -OUTER_HALF + j * OUTER_STEP
+        if abs(y) > HALF + 1e-6:
+            continue
+        for i in range(on):
+            x = -OUTER_HALF + i * OUTER_STEP
+            if abs(x) > HALF + 1e-6:
+                continue
+            if not (abs(abs(x) - HALF) < 1e-6 or abs(abs(y) - HALF) < 1e-6):
+                continue
+            ic = int(round((x + HALF) / STEP))
+            jc = int(round((y + HALF) / STEP))
+            d = abs(outer_z_local[j * on + i] - z_local[jc * grid["n"] + ic])
+            seam_max = max(seam_max, d)
+            seam_n += 1
+    print("seam check:", seam_n, "边界顶点, 最大高差", round(seam_max, 3), "m")
+
     print("SRTM range", grid["min"], "-", grid["max"], "voids filled", grid["voids_filled"])
     print("srtm riverbed", srtm_bed, "datum offset", round(datum_offset, 1), "m")
     print("local Z range", min(z_local), "-", max(z_local))
