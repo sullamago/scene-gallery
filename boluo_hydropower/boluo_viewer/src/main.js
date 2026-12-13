@@ -526,6 +526,7 @@ let treeMesh = null;
 let groundSampler = null;
 let riverMesh = null;
 let reservoirMesh = null;
+let tributaryMesh = null;
 let techMode = false;
 const techUniform = { value: 0 };     // 大坝全息效果开关
 const techTime = { value: 0 };        // 扫描线/流动
@@ -686,6 +687,9 @@ loader.load(
         applyWaterMaterial(o, false);
       } else if (n === 'RiverWater') {
         riverMesh = o;
+        applyWaterMaterial(o, true);
+      } else if (n === 'TributaryWater') {
+        tributaryMesh = o;
         applyWaterMaterial(o, true);
       } else if (n === 'Dam_Body' || n === 'Dam_Crest') {
         o.material = makeDamMaterial(n === 'Dam_Crest');
@@ -1076,6 +1080,7 @@ function animate() {
   // 水体显隐：透明度过渡，避免“啪”一下消失
   fadeWater(reservoirMesh, reservoirVisible, dt);
   fadeWater(riverMesh, riverVisible, dt);
+  fadeWater(tributaryMesh, riverVisible, dt);
 
   controls.update();
   clampCameraDistance();

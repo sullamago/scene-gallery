@@ -426,6 +426,90 @@ def build_dam():
 _FLOW = None
 
 
+def build_tributaries():
+    """支沟水带：OSM 里有藏曲和一条无名 stream，但之前只给主河道铺了水带。
+
+    做法与主河道一致但更轻：逐个支流按"框内连续段"切分，每个点沿法线
+    ±60m 找地形最低处（支流窄，搜太远会串到别的沟里），3 点平滑后按等级铺
+    26m（river）/ 18m（stream）宽水带，贴地形 +3m。支流水面不做泛洪，避免与库区水面打架。
+    """
+    verts, faces = [], []
+    built = []
+
+    for r in D["osm"]["rivers"]:
+        if "金沙江" in (r.get("name") or ""):
+            continue
+        pts = [(x, y) for (x, y) in r["pts"]
+               if abs(x) <= HALF - 60 and abs(y) <= HALF - 60]
+        if len(pts) < 6:
+            continue
+
+        runs, cur = [], []
+        for k, (x, y) in enumerate(pts):
+            gap = 900.0 if k == 0 else math.hypot(x - pts[k - 1][0], y - pts[k - 1][1])
+            if gap <= 900.0:
+                cur.append((x, y))
+            else:
+                if len(cur) >= 4:
+                    runs.append(cur)
+                cur = [(x, y)]
+        if len(cur) >= 4:
+            runs.append(cur)
+
+        width = 26.0 if r.get("kind") == "river" else 18.0
+        for seg in runs:
+            snapped = []
+            for k, (x, y) in enumerate(seg):
+                k1, k2 = max(0, k - 1), min(len(seg) - 1, k + 1)
+                dx = seg[k2][0] - seg[k1][0]
+                dy = seg[k2][1] - seg[k1][1]
+                ln = math.hypot(dx, dy) or 1.0
+                nx, ny = -dy / ln, dx / ln
+                best_z, best_t = 1e18, 0.0
+                for t in range(-60, 61, 5):
+                    v = sample_z(x + nx * t, y + ny * t)
+                    if v < best_z:
+                        best_z, best_t = v, t
+                snapped.append((x + nx * best_t, y + ny * best_t))
+
+            sm = []
+            for k in range(len(snapped)):
+                a = snapped[max(0, k - 1)]
+                b = snapped[k]
+                c = snapped[min(len(snapped) - 1, k + 1)]
+                sm.append(((a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4))
+
+            start = len(verts)
+            for k, (x, y) in enumerate(sm):
+                k1, k2 = max(0, k - 1), min(len(sm) - 1, k + 1)
+                dx = sm[k2][0] - sm[k1][0]
+                dy = sm[k2][1] - sm[k1][1]
+                ln = math.hypot(dx, dy) or 1.0
+                nx, ny = -dy / ln, dx / ln
+                zz = sample_z(x, y) + 3.0
+                verts.append((x + nx * width / 2, y + ny * width / 2, zz))
+                verts.append((x - nx * width / 2, y - ny * width / 2, zz))
+            cnt = (len(verts) - start) // 2
+            for k in range(cnt - 1):
+                a = start + k * 2
+                faces.append((a, a + 1, a + 3, a + 2))
+        built.append(f"{r.get('name') or 'stream'}({r.get('kind')})")
+
+    if not faces:
+        return None
+    me = bpy.data.meshes.new("TributaryMesh")
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    me.update()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    obj = bpy.data.objects.new("TributaryWater", me)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(new_material("MapMat_River", (0.12, 0.32, 0.42), 0.5, 0.0, 0.15))
+    print(f"[boluo] tributaries {len(built)}: {', '.join(built)}  verts {len(verts)}")
+    return obj
+
+
 def dam_flow():
     global _FLOW
     if _FLOW is None:
@@ -591,12 +675,13 @@ def main():
     water, water_cells = build_water()
     dam, axis_deg = build_dam()
     river = build_river_ribbon()
+    trib = build_tributaries()
     setup_lighting_camera()
 
     objs = [o for o in bpy.data.objects if o.type == "MESH"]
     tris = sum(len(o.data.polygons) for o in objs)
     print(f"[boluo] terrain {N}x{N} step {STEP} m, objects {len(bpy.data.objects)}, faces {tris}")
-    print(f"[boluo] water cells {water_cells}, dam axis {axis_deg:.1f}deg, river ribbon {bool(river)}")
+    print(f"[boluo] water cells {water_cells}, dam axis {axis_deg:.1f}deg, river ribbon {bool(river)}, tributaries {bool(trib)}")
     print(f"[boluo] water z {WATER_Z}, crest z {CREST_Z}, dam height {DAM_H}")
 
     blend = os.path.join(OUT, "boluo_terrain.blend")
