@@ -1,0 +1,24 @@
+{
+ "anchor_px": [
+  2070,
+  1550
+ ],
+ "anchor_m_drawing": [
+  4010.92,
+  5406.93
+ ],
+ "rot_deg_model_to_drawing": -91.5,
+ "R_model_to_drawing": [
+  [
+   -0.026176948307873017,
+   0.9996573249755573
+  ],
+  [
+   -0.9996573249755573,
+   -0.026176948307873017
+  ]
+ ],
+ "median_err_m": 37.814551159276384,
+ "m_per_pt": 3.5278,
+ "note": "drawing_m = pt*3.5278 (1:10000); model_xy = R^T (drawing_m - anchor_m_drawing)"
+}
