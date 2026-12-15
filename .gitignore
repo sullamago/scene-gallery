@@ -40,3 +40,9 @@ smart-site-dashboard/preview*.png
 
 *.miora
 *.blend1
+
+# 波罗项目实验素材与中间产物：可由脚本重新下载/生成，不入库
+boluo_hydropower/polyhaven_research/
+boluo_hydropower/satellite_test/
+boluo_hydropower/models/boluo_real_scene.glb
+boluo_hydropower/boluo_viewer/src/*.bak_*
