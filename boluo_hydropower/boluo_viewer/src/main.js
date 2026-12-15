@@ -6,9 +6,11 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildFoliagePatch } from './foliage.js';
 
 // 只保留 models/ 一份 GLB，避免每次重建提交两份几十 MB
-const MODEL_URL = '../models/boluo_terrain.glb?v=20261213f';
+// 用绿化版 GLB：含 180 株地被(GC_*) + 161 株岩石(Rock_*)，地形材质仍由网页 shader 覆盖
+const MODEL_URL = '../models/boluo_terrain_green.glb?v=20261215a';
 
 // 与 Blender 侧一致的世界参数（米；glTF 为 Y-up，高度在 Y）
 const WATER_Z = 129;
@@ -18,7 +20,12 @@ const GRID_N = 401;
 const GRID_STEP = 30;
 const MAX_H = 1942;
 
-// 0 = 裸模，1 = 植被着色
+// 三种渲染效果：0=裸模(白膜) 1=青绿山水(无草片) 2=卫星影像(照片级)
+// ?sat=1 兼容旧链接：初始进影像款
+// 默认影像地图（第3款）；?mode=0/1 可强制进裸模/青绿
+const _modeParam = new URLSearchParams(location.search).get('mode');
+let renderMode = _modeParam !== null ? Number(_modeParam) : 2;
+// 兼容旧代码里 mode 的语义（mode=1 表示非裸模）；由 renderMode 派生
 let mode = 1;
 
 // ---------------------------------------------------------------- 渲染器
@@ -38,32 +45,48 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbcd6e8);
-scene.fog = new THREE.Fog(0xc2d8e8, 11000, 42000);
+scene.fog = new THREE.Fog(0xc2d8e8, 18000, 52000);   // 推远雾起点：中景不再被洗白，层次更清楚
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 5, 70000);
-camera.position.set(9500, 5200, 10200);
+// 初始高俯视机位：接近正俯视，俯瞰整个河谷（用户指定视角）
+camera.position.set(0, 6000, 1);
+// 坝址河床 Z=0、水面 129、坝顶 134：轨道中心必须放在地表之上，
+// 否则左键下压时 OrbitControls 会绕着"地下"的 target 把相机拽进坝体。
+const PIVOT_CLEARANCE = 60;    // target 高于地表（含水面）的余量，m
+const CAM_CLEARANCE = 90;      // 相机离地最小净空，m
+const BASE_MAX_POLAR = Math.PI * 0.468;
+let _maxPolar = BASE_MAX_POLAR;
+let _maxDist = 8000;
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.minDistance = 260;
-// 分档距离上限：数值由 tools/camera_limit.py 用高程场做视线投射实测得出，
-// 取每组最严工况的 95%。核心结论：越接近垂直俯视能拉得越远；
-// 仰角低于 40° 后视线顺河谷会看穿 12km 边界，所以必须收得更近。
+// 距离上限来自 tools/camera_limit.py 的高程场视线投射实测。
+// 改为连续插值而非阶梯：原来俯仰角一越过 35°/50° 阈值就瞬间缩距，
+// 拖鼠标时表现为一卡一卡；连续限距让镜头平滑下落。
 const DIST_LIMITS = [
-  { maxPolar: THREE.MathUtils.degToRad(10), d: 5100 },
-  { maxPolar: THREE.MathUtils.degToRad(35), d: 3650 },
-  { maxPolar: THREE.MathUtils.degToRad(50), d: 2200 },
-  { maxPolar: Math.PI,                      d: 1900 }
+  { polar: 0,                            d: 8000 },
+  { polar: THREE.MathUtils.degToRad(10), d: 8000 },
+  { polar: THREE.MathUtils.degToRad(35), d: 6000 },
+  { polar: THREE.MathUtils.degToRad(50), d: 4200 },
+  { polar: BASE_MAX_POLAR,               d: 3300 }
 ];
 function maxDistanceFor(polar) {
-  for (const b of DIST_LIMITS) if (polar <= b.maxPolar) return b.d;
-  return 1900;
+  if (polar <= DIST_LIMITS[0].polar) return DIST_LIMITS[0].d;
+  for (let i = 1; i < DIST_LIMITS.length; i++) {
+    const a = DIST_LIMITS[i - 1], b = DIST_LIMITS[i];
+    if (polar <= b.polar) {
+      const k = (polar - a.polar) / (b.polar - a.polar);
+      return a.d + (b.d - a.d) * k;
+    }
+  }
+  return DIST_LIMITS[DIST_LIMITS.length - 1].d;
 }
-controls.maxDistance = 5100;
-controls.maxPolarAngle = Math.PI * 0.468;   // 略收，减少贴地
-controls.target.set(0, 240, 0);
-controls.autoRotate = true;
+controls.maxDistance = 8000;
+controls.maxPolarAngle = BASE_MAX_POLAR;
+controls.target.set(0, 180, 0);
+controls.autoRotate = false;   // 默认锁定低机位，避免自动旋转露出 HDRI 地平线
 controls.autoRotateSpeed = 0.26;
 renderer.domElement.addEventListener('pointerdown', () => {
   controls.autoRotate = false;
@@ -95,9 +118,10 @@ scene.add(rim);
 
 // 昼夜两端的目标值
 const DAY = {
-  sun: new THREE.Color(0xfff3e2), sunI: 3.0,
-  hemiSky: new THREE.Color(0xc6dcf0), hemiGnd: new THREE.Color(0x7a7260), hemiI: 1.28,
-  rimI: 0.58,
+  sun: new THREE.Color(0xfff0d8), sunI: 3.2,
+  // 环境光压低：阴影不再被填平，山体沟壑立体感出来
+  hemiSky: new THREE.Color(0xa8c4dc), hemiGnd: new THREE.Color(0x4a4335), hemiI: 0.72,
+  rimI: 0.30,
   fog: new THREE.Color(0xc2d8e8), bg: new THREE.Color(0xbcd6e8),
   exposure: 1.08
 };
@@ -113,6 +137,7 @@ let nightLevel = 0;
 
 // ---------------------------------------------------------------- 天空穹顶
 
+// 黄昏天空全景（Poly Haven kloppenheim_06, CC0）——白天作背景，夜晚保留程序化星空
 const skyUniforms = {
   zenith: { value: new THREE.Color(0x2c6ba8) },
   horizon: { value: new THREE.Color(0xdcebf5) },
@@ -122,8 +147,23 @@ const skyUniforms = {
   tanHalfFov: { value: Math.tan(THREE.MathUtils.degToRad(26)) },
   aspect: { value: window.innerWidth / window.innerHeight },
   time: { value: 0 },
-  uNight: { value: 0 }   // 键名必须与 shader 里的 uniform 完全一致
+  uNight: { value: 0 },   // 键名必须与 shader 里的 uniform 完全一致
+  skyTex: { value: null },
+  skyTexOn: { value: 0 }  // 贴图加载成功后置 1
 };
+let skyPanorama = null;   // 黄昏全景贴图，白天直接作 scene.background
+const nightBg = new THREE.Color(0x070d16);
+new THREE.TextureLoader().load('./assets/kloppenheim_06_sky_only.jpg', (tex) => {
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  skyPanorama = tex;
+  skyUniforms.skyTex.value = tex;
+  skyUniforms.skyTexOn.value = 1;
+  scene.background = tex;              // 原生 equirect 背景，稳定可靠
+  scene.backgroundIntensity = 0.85;
+  // 旋转全景把 kloppenheim_06 的暖色夕阳对准默认机位朝向
+  if ('backgroundRotation' in scene) scene.backgroundRotation.y = 2.2;
+});
 
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
@@ -149,6 +189,8 @@ const skyMat = new THREE.ShaderMaterial({
     uniform vec3 zenith, horizon, sunDir, moonDir;
     uniform float time;
     uniform float uNight;
+    uniform sampler2D skyTex;
+    uniform float skyTexOn;
     varying vec3 vDir;
 
     float hash21(vec2 p) {
@@ -249,7 +291,20 @@ const skyMat = new THREE.ShaderMaterial({
       nightCol += vec3(0.50, 0.62, 0.92) * pow(cosA, 700.0) * 1.4;
       nightCol += vec3(0.14, 0.20, 0.36) * pow(cosA, 10.0) * 0.26;
 
-      vec3 col = mix(dayCol, nightCol, clamp(uNight, 0.0, 1.0));
+      // 白天：优先用 Poly Haven 黄昏全景贴图（真实云+丁达尔光），无贴图时回退程序化天空
+      vec3 dayFinal = dayCol;
+      if (skyTexOn > 0.5) {
+        // Three.js equirect 惯例：u = atan(z, -x)/2π + 0.5（x 取负）；旋转量用于对准太阳
+        float pan = 0.37;   // 旋转全景，把 kloppenheim_06 的暖色夕阳对准默认机位朝向
+        // 垂直压缩：把全景图地平线附近的暖色云带(v≈0.45~0.55)拉伸到更大的仰角范围
+        vec2 euv = vec2(atan(dir.z, -dir.x) / 6.2831853 + 0.5 + pan,
+                        0.5 - asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265 * 0.32);
+        euv.x = fract(euv.x);
+        vec3 pano = texture2D(skyTex, euv).rgb;
+        // 略压暗避免背景喧宾夺主，保留贴图暖色
+        dayFinal = mix(dayCol, pano * 0.92, 0.94);
+      }
+      vec3 col = mix(dayFinal, nightCol, clamp(uNight, 0.0, 1.0));
       gl_FragColor = vec4(col, 1.0);
     }`
 });
@@ -300,6 +355,82 @@ const vegUniform = { value: 0.0 };
 let terrainMaterial = null;
 let terrainMesh = null;
 
+// ===== 卫星正射影像（第3款）=====
+// Esri World Imagery + 项目 DEM，同一地点天然对齐。影像 UV 由世界坐标反算经纬度得到。
+// 贴图总是预加载（三款随时切换）；是否显示由 renderMode=2 统一控制 satOn。
+const satUniforms = {
+  satTex: { value: whiteTexPlaceholder() },  // 下面会重新赋值；先占位
+  satOn: { value: 0 },
+  // 影像的 Web Mercator 归一化范围（从 meta.json 读）
+  su0: { value: 0.77374267578125 }, su1: { value: 0.774169921875 },
+  sv0: { value: 0.408447265625 }, sv1: { value: 0.40887451171875 },
+  originLat: { value: 31.215427 }, originLon: { value: 98.621605 },
+  kx: { value: 95203.1836145108 }, ky: { value: 111319.49079327358 },
+  // z17 高清 LOD（坝址附近）
+  hiTex: { value: whiteTexPlaceholder() }, hiNormal: { value: whiteTexPlaceholder() },
+  hiOn: { value: 0 }, bumpStrength: { value: 0.9 },
+  hiX0: { value: -1576.9 }, hiX1: { value: 1560.9 },
+  hiZ0: { value: -1538.0 }, hiZ1: { value: 1599.8 },
+  hiSU0: { value: 0.7739028930664062 }, hiSU1: { value: 0.7739944458007812 },
+  hiSV0: { value: 0.40860748291015625 }, hiSV1: { value: 0.40869903564453125 }
+};
+function whiteTexPlaceholder() {
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+}
+{
+  fetch('./assets/sat/boluo_sat_meta.json').then(r => r.json()).then(m => {
+    satUniforms.su0.value = m.u_left; satUniforms.su1.value = m.u_right;
+    satUniforms.sv0.value = m.v_top; satUniforms.sv1.value = m.v_bottom;
+    satUniforms.originLat.value = m.origin_wgs84[0];
+    satUniforms.originLon.value = m.origin_wgs84[1];
+    satUniforms.kx.value = m.kx; satUniforms.ky.value = m.ky;
+  });
+  new THREE.TextureLoader().load('./assets/sat/boluo_sat.jpg', (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    satUniforms.satTex.value = t;
+  });
+  // 坝址附近 z17 高清影像：近景 LOD
+  fetch('./assets/sat/hires_meta.json').then(r => r.json()).then(m => {
+    satUniforms.hiX0.value = m.x0; satUniforms.hiX1.value = m.x1;
+    satUniforms.hiZ0.value = m.z0; satUniforms.hiZ1.value = m.z1;
+    satUniforms.hiSU0.value = m.su0; satUniforms.hiSU1.value = m.su1;
+    satUniforms.hiSV0.value = m.sv0; satUniforms.hiSV1.value = m.sv1;
+  });
+  new THREE.TextureLoader().load('./assets/sat/hires.jpg', (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    satUniforms.hiTex.value = t;
+  });
+  // 由高清影像生成的法线贴图（微观起伏），Non-Color 空间
+  new THREE.TextureLoader().load('./assets/sat/hires_normal.jpg', (t) => {
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    satUniforms.hiNormal.value = t;
+  });
+}
+
+// Poly Haven 真实地表贴图（CC0）——只取亮度细节叠到青绿配色上，不直接染色，避免土黄
+const TEX_TERRAIN = {};
+const texLoader = new THREE.TextureLoader();
+// 1x1 白色占位：贴图异步加载期间 shader 也有合法纹理，避免编译期 null uniform 警告
+const whiteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+whiteTex.needsUpdate = true;
+['leafy_grass', 'rocky_terrain'].forEach((tid) => {
+  ['diffuse', 'nor_gl', 'rough'].forEach((ch) => {
+    const key = `${tid}_${ch}`;
+    TEX_TERRAIN[key] = { value: whiteTex };
+    texLoader.load(`./assets/terrain/${key}.jpg`, (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = (ch === 'diffuse') ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      TEX_TERRAIN[key].value = t;
+    });
+  });
+});
+
 function buildHeightSampler(geometry) {
   const pos = geometry.attributes.position;
   const y = new Float32Array(pos.count);
@@ -337,6 +468,10 @@ function makeTerrainMaterial() {
     shader.uniforms.uVeg = vegUniform;
     shader.uniforms.uTech = techUniform;
     shader.uniforms.uNight = skyUniforms.uNight;
+    // 真实贴图 uniform
+    Object.keys(TEX_TERRAIN).forEach((k) => { shader.uniforms[k] = TEX_TERRAIN[k]; });
+    // 卫星影像 uniform
+    Object.assign(shader.uniforms, satUniforms);
 
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -353,6 +488,46 @@ function makeTerrainMaterial() {
         uniform float uVeg;
         uniform float uTech;
         uniform float uNight;
+        uniform sampler2D leafy_grass_diffuse;
+        uniform sampler2D leafy_grass_nor_gl;
+        uniform sampler2D leafy_grass_rough;
+        uniform sampler2D rocky_terrain_diffuse;
+        uniform sampler2D rocky_terrain_nor_gl;
+        uniform sampler2D rocky_terrain_rough;
+        // 卫星影像
+        uniform sampler2D satTex;
+        uniform float satOn;
+        uniform float su0, su1, sv0, sv1;
+        uniform float originLat, originLon, kx, ky;
+        uniform sampler2D hiTex;
+        uniform sampler2D hiNormal;
+        uniform float bumpStrength;
+        uniform float hiOn;
+        uniform float hiX0, hiX1, hiZ0, hiZ1;
+        uniform float hiSU0, hiSU1, hiSV0, hiSV1;
+
+        // 世界坐标 → 卫星影像 UV：局部米制 → 经纬度 → Web Mercator 归一化 → 影像 UV
+        vec2 satUV(vec3 wp) {
+          float east = wp.x;          // GLB: x=东
+          float north = -wp.z;        // GLB: z=-北
+          float lon = originLon + east / kx;
+          float lat = originLat + north / ky;
+          lat = clamp(lat, -85.0, 85.0);
+          float n = 3.141592653589793;
+          float u = (lon + 180.0) / 360.0;
+          float v = (1.0 - log(tan(radians(lat)) + 1.0 / cos(radians(lat))) / n) / 2.0;
+          vec2 imgUv = vec2((u - su0) / (su1 - su0), (sv1 - v) / (sv1 - sv0));
+          return imgUv;
+        }
+
+        // 世界坐标三平面采样：避免陡坡拉伸，按 ~110m 平铺
+        vec4 triSample(sampler2D tex, vec3 p, vec3 n) {
+          vec3 an = abs(n); an /= (an.x + an.y + an.z);
+          vec4 cx = texture2D(tex, p.zy / 55.0);
+          vec4 cy = texture2D(tex, p.xz / 55.0);
+          vec4 cz = texture2D(tex, p.xy / 55.0);
+          return cx * an.x + cy * an.y + cz * an.z;
+        }
 
         float gridLine(vec2 p, float scale) {
           vec2 q = p * scale;
@@ -386,27 +561,64 @@ function makeTerrainMaterial() {
           return v;
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        if (uVeg > 0.001) {
+        if (satOn > 0.5) {
+          // 卫星正射影像模式：真实地表纹理，照片级
+          // 低清全域影像
+          vec2 uvS = satUV(vWPos);
+          vec3 lowCol = (uvS.x >= 0.0 && uvS.x <= 1.0 && uvS.y >= 0.0 && uvS.y <= 1.0)
+                        ? texture2D(satTex, uvS).rgb : vec3(0.35, 0.40, 0.38);
+          // 近景 LOD：坝址附近用 z17 高清（1.2m/px），边缘 250m 羽化过渡避免接缝
+          vec3 satCol = lowCol;
+          if (hiOn > 0.5) {
+            float fx = min(vWPos.x - hiX0, hiX1 - vWPos.x);
+            float fz = min(vWPos.z - hiZ0, hiZ1 - vWPos.z);
+            float fade = smoothstep(0.0, 250.0, min(fx, fz));
+            if (fade > 0.0) {
+              vec2 uvHi = vec2((vWPos.x - hiX0) / (hiX1 - hiX0),
+                               (vWPos.z - hiZ0) / (hiZ1 - hiZ0));
+              vec3 hiCol = texture2D(hiTex, uvHi).rgb;
+              satCol = mix(lowCol, hiCol, fade);
+            }
+          }
+          // 卫星影像偏暗，适度提亮增强可读性（保留原始的植被/岩石色）
+          diffuseColor.rgb = satCol * 1.28;
+        } else if (uVeg > 0.001) {
           float h = vWPos.y;
           float ny = clamp(vWNrm.y, 0.0, 1.0);
           float n1 = fbm(vWPos.xz * 0.0016);
           float n2 = fbm(vWPos.xz * 0.0063 + 17.0);
 
-          float hMask = smoothstep(1300.0, 980.0, h);
-          float sMask = smoothstep(0.38, 0.66, ny);
-          float nMask = smoothstep(0.30, 0.62, n1 * 0.7 + n2 * 0.3);
+          // 青绿山水风格：植被覆盖全高程（高海拔改由颜色渐变处理，不再露灰底）
+          float sMask = smoothstep(0.34, 0.62, ny);
+          float nMask = smoothstep(0.28, 0.60, n1 * 0.7 + n2 * 0.3);
+          float veg = sMask * (0.55 + 0.45 * nMask) * uVeg;
 
-          float veg = hMask * sMask * (0.42 + 0.58 * nMask) * uVeg;
+          // 高程渐变 ColorRamp（复刻 Blender 青绿山水）：
+          // 谷底深翠 → 低山翠绿 → 中山青绿 → 山腰苍青 → 高山黛青 → 山脊淡墨 → 极高泛白
+          vec3 vc = vec3(0.055, 0.230, 0.125);
+          vc = mix(vc, vec3(0.075, 0.300, 0.165), smoothstep(0.0, 320.0, h));
+          vc = mix(vc, vec3(0.110, 0.370, 0.270), smoothstep(320.0, 680.0, h));
+          vc = mix(vc, vec3(0.150, 0.350, 0.350), smoothstep(680.0, 1040.0, h));
+          vc = mix(vc, vec3(0.205, 0.320, 0.405), smoothstep(1040.0, 1400.0, h));
+          vc = mix(vc, vec3(0.285, 0.370, 0.445), smoothstep(1400.0, 1720.0, h));
+          vc = mix(vc, vec3(0.420, 0.480, 0.520), smoothstep(1720.0, 2000.0, h));
 
-          vec3 deep = vec3(0.105, 0.190, 0.112);
-          vec3 mid  = vec3(0.190, 0.310, 0.152);
-          vec3 dry  = vec3(0.268, 0.282, 0.190);
+          // 真实贴图细节：取 grass/rock diffuse 的亮度(去掉土黄色相)，按坡度混合，
+          // 归一化为 0.78~1.22 的明暗乘数叠到青绿 vc 上——保留绿水青山调性 + 真实纹理
+          vec3 Nw = normalize(vWNrm);
+          float rockW = smoothstep(0.72, 0.42, ny);   // 陡坡偏岩石纹理
+          float gd = dot(triSample(leafy_grass_diffuse, vWPos, Nw).rgb, vec3(0.299, 0.587, 0.114));
+          float rd = dot(triSample(rocky_terrain_diffuse, vWPos, Nw).rgb, vec3(0.299, 0.587, 0.114));
+          float texLum = mix(gd, rd, rockW);
+          float detail = clamp(0.72 + texLum * 0.70, 0.70, 1.28);
+          vc *= detail * (0.90 + 0.20 * n2);
 
-          vec3 vc = mix(deep, mid, smoothstep(0.0, 320.0, h));
-          vc = mix(vc, dry, smoothstep(780.0, 1320.0, h) * 0.85);
-          vc *= (0.85 + 0.35 * n2);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vc, clamp(veg, 0.0, 0.97));
 
-          diffuseColor.rgb = mix(diffuseColor.rgb, vc, clamp(veg, 0.0, 0.94));
+          // 谷底晨雾：低海拔(+噪声)叠淡青雾，山脊不受影响——出层次，不让远景一片糊
+          float valleyHaze = (1.0 - smoothstep(60.0, 520.0, h)) * (0.35 + 0.65 * n1) * uVeg;
+          vec3 hazeCol = vec3(0.72, 0.84, 0.88);
+          diffuseColor.rgb = mix(diffuseColor.rgb, hazeCol, clamp(valleyHaze * 0.45, 0.0, 0.5));
         }
         if (uTech > 0.5) {
           diffuseColor.rgb = vec3(0.018, 0.030, 0.044);
@@ -431,6 +643,36 @@ function makeTerrainMaterial() {
           float glow = grid * 0.50 + fres * 0.30 + 0.008;
           totalEmissiveRadiance += vec3(0.10, 0.60, 0.95) * glow;
         }`);
+    // 法线贴图：三平面采样真法线扰动光照，山体沟壑在光照下立体（不再靠几何法线显得平）
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (satOn > 0.5 && uTech < 0.5) {
+          // 卫星模式：用高清影像生成的法线贴图加微观凹凸（冲沟/碎石/植被团）
+          if (hiOn > 0.5) {
+            float bx = min(vWPos.x - hiX0, hiX1 - vWPos.x);
+            float bz = min(vWPos.z - hiZ0, hiZ1 - vWPos.z);
+            float bumpFade = smoothstep(0.0, 250.0, min(bx, bz));
+            if (bumpFade > 0.0) {
+              vec2 uvHi = vec2((vWPos.x - hiX0) / (hiX1 - hiX0),
+                               (vWPos.z - hiZ0) / (hiZ1 - hiZ0));
+              vec3 mapN = texture2D(hiNormal, uvHi).rgb * 2.0 - 1.0;
+              // 切线空间→世界：地形大体朝上，XY 直接作水平扰动；转到视图空间叠加
+              vec3 worldN = normalize(vWNrm);
+              vec3 pert = vec3(mapN.x, mapN.z * 0.35, mapN.y);  // 贴图Y(z)向上权重压低
+              vec3 pertView = normalize((viewMatrix * vec4(pert, 0.0)).xyz);
+              normal = normalize(normal + pertView * bumpStrength * bumpFade);
+            }
+          }
+        } else if (uVeg > 0.001 && uTech < 0.5) {
+          vec3 Nw = normalize(vWNrm);
+          float rockW2 = smoothstep(0.72, 0.42, clamp(Nw.y, 0.0, 1.0));
+          vec3 ng = triSample(leafy_grass_nor_gl, vWPos, Nw).rgb * 2.0 - 1.0;
+          vec3 nr = triSample(rocky_terrain_nor_gl, vWPos, Nw).rgb * 2.0 - 1.0;
+          vec3 mapN = mix(ng, nr, rockW2);
+          vec3 mapView = normalize((viewMatrix * vec4(mapN, 0.0)).xyz);
+          normal = normalize(normal + mapView * 0.7);
+        }
+      `);
 
     if (!shader.fragmentShader.includes('uVeg')) {
       console.warn('[boluo] 植被着色注入失败：锚点未匹配');
@@ -520,8 +762,9 @@ let tributaryMesh = null;
 let techMode = false;
 const techUniform = { value: 0 };     // 大坝全息效果开关
 const techTime = { value: 0 };        // 扫描线/流动
-let riverVisible = true;
-let reservoirVisible = true;
+const waterTime = { value: 0 };       // 水面波纹动画
+let riverVisible = false;   // 下游默认关闭（用户要求）
+let reservoirVisible = true;  // 上游保持打开
 
 // ---------------------------------------------------------------- 加载
 
@@ -533,7 +776,7 @@ const waterMats = [];
 function applyWaterMaterial(mesh, isRiver) {
   // 河道是 40m 宽的细带，掠射下 clearcoat 会把天光反射到接近纯白，
   // 看起来像一条白线 —— 所以河道用更低清漆、更高粗糙、更暗的基色。
-  mesh.material = new THREE.MeshPhysicalMaterial({
+  const mat = new THREE.MeshPhysicalMaterial({
     color: isRiver ? 0x2e6d84 : 0x3a7186,
     roughness: isRiver ? 0.46 : 0.22,
     metalness: 0.0,
@@ -543,10 +786,29 @@ function applyWaterMaterial(mesh, isRiver) {
     opacity: isRiver ? 0.92 : 0.88,
     envMapIntensity: isRiver ? 0.45 : 1.1
   });
+  // 波纹：世界坐标多层正弦扰动法线，让水面反光流动起来（不再是一块死色）
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uWaterTime = waterTime;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n varying vec3 vWP;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n varying vec3 vWP;\n uniform float uWaterTime;\n uniform float uNight;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        // 两层斜向波纹，法线在水面切线方向扰动
+        vec2 wp = vWP.xz;
+        float w1 = sin(wp.x * 0.020 + wp.y * 0.013 + uWaterTime * 1.1);
+        float w2 = sin(wp.x * -0.011 + wp.y * 0.026 + uWaterTime * 0.7);
+        vec3 ripple = vec3(w1 * 0.10 + w2 * 0.06, 0.0, w2 * 0.09 - w1 * 0.05);
+        normal = normalize(normal + ripple * (1.0 - uNight));
+      `);
+    shader.uniforms.uNight = skyUniforms.uNight;
+  };
+  mesh.material = mat;
   mesh.receiveShadow = true;
   mesh.renderOrder = 2;
-  mesh.userData.baseOpacity = mesh.material.opacity;
-  waterMats.push(mesh.material);
+  mesh.userData.baseOpacity = mat.opacity;
+  waterMats.push(mat);
 }
 
 loader.load(
@@ -562,7 +824,8 @@ loader.load(
         o.material = terrainMaterial;
         o.castShadow = true;
         o.receiveShadow = true;
-        paintVertexColors(mode !== 0);
+        // 初始三款状态同步（影像款可从 ?sat=1 进入）
+        setRenderMode(renderMode);
       } else if (n === 'TerrainSkirt') {
         o.material = new THREE.MeshStandardMaterial({
           color: 0x837b6e, roughness: 1.0, metalness: 0.0, side: THREE.DoubleSide,
@@ -586,6 +849,10 @@ loader.load(
 
     scene.add(root);
     groundSampler = buildHeightSampler(terrainMesh.geometry);
+    // 预编译 shader：把首次渲染的编译卡顿提前到 loading 遮罩期间，用户看不到
+    try { renderer.compile(scene, camera); } catch (e) { /* 编译失败不影响后续 */ }
+
+    // 三款由按钮切换（renderMode），不再生成实例化草片（用户要求青绿版不种树）
     buildLabels();
     finishLoading(applyHashView);
   },
@@ -646,6 +913,8 @@ function applyHashView() {
     controls.target.set(...VIEWS[key].target);
     camera.fov = VIEWS[key].fov;
     camera.updateProjectionMatrix();
+    _maxPolar = BASE_MAX_POLAR;
+    _maxDist = 8000;
     controls.autoRotate = false;
     document.getElementById('btnRotate').classList.remove('on');
     document.querySelectorAll('[data-view]').forEach((b) => {
@@ -659,10 +928,10 @@ function finishLoading(onDone) {
   loaderEl.classList.add('hide');
   document.getElementById('ramp').style.background =
     'linear-gradient(90deg,' + RAMP.map(([t, c]) => `${c.getStyle()} ${(t * 100).toFixed(0)}%`).join(',') + ')';
-  camera.position.set(3600, 4200, 3600);
-  controls.target.set(0, 300, 0);
-  flyTo(new THREE.Vector3(1290, 3420, 1290), new THREE.Vector3(0, 260, 0), 2400);
-  if (onDone) setTimeout(onDone, 2600);
+  // 相机已在顶部设为最终 hero 机位，这里直接设定 target，不再跳升/飞行，消除初始化卡顿。
+  // URL 带 ?view=xxx 时，applyHashView 会立即覆盖为指定机位。
+  controls.target.set(0, 180, 0);
+  if (onDone) setTimeout(onDone, 60);
 }
 
 // ---------------------------------------------------------------- 标注
@@ -689,15 +958,19 @@ function buildLabels() {
 // ---------------------------------------------------------------- 机位
 
 const VIEWS = {
-  hero: { pos: [1290, 3420, 1290], target: [0, 260, 0], fov: 50 },
-  dam: { pos: [0, 1460, 1200], target: [0, 120, -60], fov: 45 },
+  // 青绿山水低机位（贴地平视，看远山+黄昏天空）——默认机位
+  green: { pos: [-2400, 540, -1800], target: [-2400, 700, -4000], fov: 45 },
+  hero: { pos: [0, 6000, 1], target: [0, 180, 0], fov: 50 },  // 用户指定的近正俯视全景
+  dam: { pos: [0, 1460, 1200], target: [0, 190, -60], fov: 45 },
   pool: { pos: [-1500, 1230, -4080], target: [-1500, 200, -2600], fov: 48 },
-  top: { pos: [250, 5250, 250], target: [0, 0, 0], fov: 46 }
+  top: { pos: [250, 5250, 250], target: [0, 180, 0], fov: 46 }
 };
 
 let flying = null;
 
 function flyTo(pos, target, dur = 1200) {
+  _maxPolar = BASE_MAX_POLAR;
+  _maxDist = 8000;
   flying = {
     t0: performance.now(), dur,
     p0: camera.position.clone(), t0v: controls.target.clone(),
@@ -768,8 +1041,8 @@ btnTech.addEventListener('click', () => {
     m.needsUpdate = true;
   });
 
-  // 全息时关掉植被，否则山体上的绿色会盖住网格
-  vegUniform.value = techMode ? 0 : (mode === 0 ? 0 : 1);
+  // 全息时关掉青绿着色；卫星影像模式不受影响
+  vegUniform.value = (techMode || renderMode !== 1) ? 0 : 1;
 
   hintEl.innerHTML = techMode
     ? '大坝 + 山体：<b>全息线框</b>（网格 + 边缘光 + 泛光）'
@@ -783,21 +1056,29 @@ btnNight.addEventListener('click', () => {
   hintEl.innerHTML = nightTarget > 0.5 ? '场景：<b>夜间</b>' : '场景：<b>白天</b>';
 });
 
-const MODE_HINT = [
-  '<b>裸模</b> 素色，只看地形形体',
-  '<b>植被着色</b> 高程 + 坡度 + 噪声遮罩'
+const RENDER_HINT = [
+  '<b>裸模</b> 素色白膜，只看地形形体',
+  '<b>青绿</b> 青绿山水艺术配色（无植被模型）',
+  '<b>影像</b> 真实卫星影像 + 高清 LOD + 地形凹凸'
 ];
 
-document.querySelectorAll('[data-mode]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    mode = Number(btn.dataset.mode);
-    document.querySelectorAll('[data-mode]').forEach((b) => b.classList.remove('on'));
-    btn.classList.add('on');
-
-    vegUniform.value = mode === 0 ? 0 : 1;
-    paintVertexColors(mode !== 0);
-    hintEl.innerHTML = MODE_HINT[mode] || '';
+// 统一切换三款：0裸模 1青绿 2影像
+function setRenderMode(r) {
+  renderMode = r;
+  mode = (r === 0) ? 0 : 1;   // mode 兼容旧逻辑（0=裸模）
+  document.querySelectorAll('[data-render]').forEach((b) => {
+    b.classList.toggle('on', Number(b.dataset.render) === r);
   });
+  satUniforms.satOn.value = (r === 2) ? 1 : 0;
+  satUniforms.hiOn.value = (r === 2) ? 1 : 0;
+  vegUniform.value = (!techMode && r === 1) ? 1 : 0;
+  // 影像模式不用顶点色（shader 走卫星分支），跳过 16 万顶点的重刷，消除切换卡顿
+  if (r !== 2) paintVertexColors(r !== 0);
+  hintEl.innerHTML = RENDER_HINT[r] || '';
+}
+
+document.querySelectorAll('[data-render]').forEach((btn) => {
+  btn.addEventListener('click', () => setRenderMode(Number(btn.dataset.render)));
 });
 
 // ---------------------------------------------------------------- 循环
@@ -811,80 +1092,77 @@ const scaleBarEl = document.getElementById('scaleBar');
 const scaleLabelEl = document.getElementById('scaleLabel');
 
 
-// 相机碰撞：沿「目标 -> 相机」方向步进采样地形，
-// 一旦被山体挡住就把相机拉到遮挡点内侧；再兜底保证不钻到地面以下。
-function preventCameraClipping() {
-  if (!groundSampler) return;
+// 地表高度（含水面）：坝址河床 Z=0，水面 129，坝顶 134
+function surfaceAt(x, z) {
+  return groundSampler ? Math.max(groundSampler.heightAt(x, z), WATER_Z) : WATER_Z;
+}
 
-  const tgt = controls.target;
-  const dx = camera.position.x - tgt.x;
-  const dy = camera.position.y - tgt.y;
-  const dz = camera.position.z - tgt.z;
+// 轨道中心不能待在地表以下。抬 target 时同步抬相机，保持视线方向不变。
+function keepPivotAboveGround() {
+  const t = controls.target;
+  const floor = surfaceAt(t.x, t.z) + PIVOT_CLEARANCE;
+  if (t.y >= floor) return;
+  const dy = floor - t.y;
+  t.y += dy;
+  camera.position.y += dy;
+}
+
+// 关键修复：约束前移到 controls.update() 之前，写进 controls 的 maxDistance /
+// maxPolarAngle，由 OrbitControls 自己执行。旧版在 update() 之后每帧直接改
+// camera.position，与阻尼状态互相拉扯 —— 这就是"下压卡顿 + 卡进坝体"的根因。
+function applyCameraConstraints() {
+  const t = controls.target;
+  const dx = camera.position.x - t.x;
+  const dy = camera.position.y - t.y;
+  const dz = camera.position.z - t.z;
   const dist = Math.hypot(dx, dy, dz);
-  if (dist < 1) return;
+  // getPolarAngle() 是上一帧缓存值，这里按当前相机直接算，避免延迟一帧抖动
+  const polar = dist > 1 ? Math.acos(THREE.MathUtils.clamp(dy / dist, -1, 1)) : 0;
+  let wantedDist = maxDistanceFor(polar);
 
-  // 只在“贴近地面”时才做视线碰撞：远景俯瞰时视线穿过山脊是正常的，
-  // 误判会把全景机位拽到山沟里。
-  const insideBox =
-    Math.abs(camera.position.x) < HALF - 120 &&
-    Math.abs(camera.position.z) < HALF - 120;
-  const groundUnderCam = Math.max(
-    groundSampler.heightAt(camera.position.x, camera.position.z),
-    WATER_Z
-  );
-  const nearGround = camera.position.y - groundUnderCam < 420;
+  if (dist > 1) {
+    // 俯仰上限：按相机脚下高程反推，低机位时也不会低于「地表 + 净空」。
+    // 坝顶 134 被水面 129 兜住，净空 90 m 足以让相机始终在坝体之上。
+    // 额外 30 m 作为一帧预测余量：陡崖处地形高度跳变时不至于下一帧才收紧
+    const needY = surfaceAt(camera.position.x, camera.position.z) + CAM_CLEARANCE + 30;
+    let wantedPolar = BASE_MAX_POLAR;
+    if (needY > t.y) {
+      wantedPolar = Math.min(
+        wantedPolar,
+        Math.acos(THREE.MathUtils.clamp((needY - t.y) / dist, 0, 1))
+      );
+    }
+    // 收紧立即生效、放松缓慢回落，避免地形起伏导致俯仰角来回抖
+    _maxPolar = wantedPolar < _maxPolar
+      ? wantedPolar
+      : _maxPolar + (wantedPolar - _maxPolar) * 0.06;
+    controls.maxPolarAngle = _maxPolar;
 
-  if (!insideBox || !nearGround) {
-    // 只保留兜底抬升
-    const floor = groundUnderCam + 40;
-    if (camera.position.y < floor) camera.position.y = floor;
-    return;
-  }
-
-  const ux = dx / dist, uy = dy / dist, uz = dz / dist;
-  const STEPS = 40;
-  let blockAt = -1;
-
-  for (let i = 3; i <= STEPS; i++) {
-    const t = (i / STEPS) * dist;
-    const px = tgt.x + ux * t;
-    const pz = tgt.z + uz * t;
-    // 采样点出了地形范围就停止判定（否则边缘值会误判）
-    if (Math.abs(px) > HALF - 120 || Math.abs(pz) > HALF - 120) break;
-
-    const py = tgt.y + uy * t;
-    const ground = Math.max(groundSampler.heightAt(px, pz), WATER_Z) + 18;
-    if (py < ground) {
-      blockAt = t;
-      break;
+    // 视线遮挡：只在贴近地表时限制，远景俯瞰允许视线越过山脊
+    const insideBox =
+      Math.abs(camera.position.x) < HALF - 120 &&
+      Math.abs(camera.position.z) < HALF - 120;
+    if (insideBox && camera.position.y - surfaceAt(camera.position.x, camera.position.z) < 300) {
+      const ux = dx / dist, uy = dy / dist, uz = dz / dist;
+      const STEPS = 40;
+      for (let i = 3; i <= STEPS; i++) {
+        const s = (i / STEPS) * dist;
+        const px = t.x + ux * s, pz = t.z + uz * s;
+        if (Math.abs(px) > HALF - 120 || Math.abs(pz) > HALF - 120) break;
+        const py = t.y + uy * s;
+        if (py < surfaceAt(px, pz) + 18) {
+          wantedDist = Math.min(wantedDist, Math.max(controls.minDistance * 1.05, s - 32));
+          break;
+        }
+      }
     }
   }
 
-  if (blockAt > 0) {
-    const safe = Math.max(controls.minDistance * 1.05, blockAt - 32);
-    camera.position.set(tgt.x + ux * safe, tgt.y + uy * safe, tgt.z + uz * safe);
-  }
-
-  // 兜底：相机不得低于其正下方地面
-  const floor2 = Math.max(
-    groundSampler.heightAt(camera.position.x, camera.position.z),
-    WATER_Z
-  ) + 40;
-  if (camera.position.y < floor2) camera.position.y = floor2;
-}
-
-// 按当前俯仰角把相机拉回到允许的距离以内
-function clampCameraDistance() {
-  const t = controls.target;
-  const d = camera.position.distanceTo(t);
-  const lim = maxDistanceFor(controls.getPolarAngle());
-  if (d <= lim + 0.5) return;
-  const k = lim / d;
-  camera.position.set(
-    t.x + (camera.position.x - t.x) * k,
-    t.y + (camera.position.y - t.y) * k,
-    t.z + (camera.position.z - t.z) * k
-  );
+  // 限距双向平滑：旧版遮挡一触发就瞬间把相机拉近上千毫秒，是"卡顿"的直接来源。
+  // 收紧稍快、放宽稍慢；防穿地由上面的 maxPolarAngle 硬限制兜底，
+  // 所以这里的渐进不会让相机钻进地形。
+  _maxDist += (wantedDist - _maxDist) * (wantedDist < _maxDist ? 0.12 : 0.06);
+  controls.maxDistance = _maxDist;
 }
 
 function updateCamInfo() {
@@ -957,7 +1235,18 @@ function animate() {
   hemi.groundColor.copy(DAY.hemiGnd).lerp(NIGHT.hemiGnd, nk);
   rim.intensity = DAY.rimI + (NIGHT.rimI - DAY.rimI) * nk;
   scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog, nk);
-  scene.background.copy(DAY.bg).lerp(NIGHT.bg, nk);
+  // 白天用黄昏全景贴图；夜晚切回纯色夜空（贴图 intensity 随夜色降低）
+  if (skyPanorama) {
+    scene.backgroundIntensity = 0.85 * (1 - nk);
+    if (nk > 0.92) {
+      if (scene.background !== nightBg) scene.background = nightBg;
+      nightBg.copy(DAY.bg).lerp(NIGHT.bg, nk);
+    } else {
+      if (scene.background !== skyPanorama) scene.background = skyPanorama;
+    }
+  } else {
+    scene.background.copy(DAY.bg).lerp(NIGHT.bg, nk);
+  }
   renderer.toneMappingExposure = DAY.exposure + (NIGHT.exposure - DAY.exposure) * nk;
   skyUniforms.uNight.value = nk;
 
@@ -966,9 +1255,13 @@ function animate() {
   fadeWater(riverMesh, riverVisible, dt);
   fadeWater(tributaryMesh, riverVisible, dt);
 
-  controls.update();
-  clampCameraDistance();
-  preventCameraClipping();
+  keepPivotAboveGround();     // target 始终在地表之上（含水面/坝顶）
+  applyCameraConstraints();   // 距离 / 俯仰 / 地形遮挡写成 controls 的硬限制
+  controls.update();          // 约束由 OrbitControls 平滑执行
+  // 陡崖处地面在一帧内可能跳升上百米，预测会慢半拍；这里只做最小幅度兜底
+  // （旧版是每帧重写位置，才会和阻尼互相拉扯）。常态下不触发。
+  const hardFloor = surfaceAt(camera.position.x, camera.position.z) + 20;
+  if (camera.position.y < hardFloor) camera.position.y = hardFloor;
   updateCamInfo();
   updateScaleBar();
   camera.updateMatrixWorld();
@@ -977,6 +1270,7 @@ function animate() {
   skyUniforms.aspect.value = camera.aspect;
   skyUniforms.time.value = t;
   techTime.value = t;
+  waterTime.value = t;
 
   if (techMode) {
     composer.render();
