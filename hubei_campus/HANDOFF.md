@@ -56,7 +56,7 @@ cd web_viewer && python -m http.server 8123 --bind 127.0.0.1
 
 ## 远端 Blender 驱动（已打通，最重要基建）
 
-本机无 Blender，Blender **5.2.3 LTS 跑在 192.168.0.106**（同机曾用 .108），装的是增强版 BlenderMCP 插件，裸 TCP `:9876`。
+本机无 Blender，Blender **5.2.3 LTS 跑在 192.168.0.111**（曾用 .106/.108/.109），装的是增强版 BlenderMCP 插件，裸 TCP `:9876`。
 
 > 2026-12-10：本项目已从父工作区拆出为独立 git 仓库（`blender建模/hubei_campus/`）。
 > 桥接工具在父工作区 `../tools/`，与 20 层建筑项目共用。

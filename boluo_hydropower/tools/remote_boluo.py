@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""把波罗地形数据集 + 构建脚本推到远端 Blender（192.168.0.109:9876）执行，取回截图。
+"""把波罗地形数据集 + 构建脚本推到远端 Blender（192.168.0.111:9876）执行，取回截图。
 
 用法：
   python tools/remote_boluo.py            # 构建 + 渲染 + 取回截图

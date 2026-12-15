@@ -13,7 +13,7 @@
      （同一时刻 Python 连接秒回），因此改用 Python 阻塞 socket。
 
 环境变量：
-  BLENDER_MCP_HOST        默认 192.168.0.109（2026-12-13 由 .108 迁移）
+  BLENDER_MCP_HOST        默认 192.168.0.111（2026-12-15 由 .109 迁移）
   BLENDER_MCP_PORT        默认 9876
   BLENDER_MCP_TIMEOUT_MS  默认 180000
 """
@@ -25,7 +25,7 @@ import socket
 import sys
 import threading
 
-HOST = os.environ.get("BLENDER_MCP_HOST", "192.168.0.109")
+HOST = os.environ.get("BLENDER_MCP_HOST", "192.168.0.111")
 PORT = int(os.environ.get("BLENDER_MCP_PORT", "9876"))
 TIMEOUT_S = int(os.environ.get("BLENDER_MCP_TIMEOUT_MS", "180000")) / 1000.0
 

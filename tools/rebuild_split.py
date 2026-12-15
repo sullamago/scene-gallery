@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """一键重建 20 层建筑：拆分核心筒（shell/lift/stair/treads/riser）→ 材质 → 导出 GLB → 取回。
 
-前置：远端 Blender MCP 服务已启动（默认 192.168.0.106:9876）。
+前置：远端 Blender MCP 服务已启动（默认 192.168.0.111:9876）。
 用法：python tools/rebuild_split.py
 """
 from __future__ import annotations
