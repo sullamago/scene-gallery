@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildFoliagePatch } from './foliage.js';
+import { ROAD3, ROAD2 } from './roads23.js';
 
 // 只保留 models/ 一份 GLB，避免每次重建提交两份几十 MB
 // 用绿化版 GLB：含 180 株地被(GC_*) + 161 株岩石(Rock_*)，地形材质仍由网页 shader 覆盖
@@ -876,6 +877,56 @@ let roadVisible = true;
 const roadLabelObjs = [];
 const ROADS_URL = '../models/roads_2_3.glb?v=20261216a';
 const ROAD_COLOR = { Road3_Surface: 0xff2bd6, Road2_Surface: 0x2b9bff };
+
+// 高空 6000m 俯视时 7m 路宽不足 1px —— 另叠加一层「高亮虚线带」：亮芯 13m + 加宽光晕 40m
+function roadRibbonGeometry(pts, width, dash = 36, gap = 20) {
+  const n = pts.length;
+  const s = [0];
+  for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
+  const total = s[n - 1];
+  function at(sv) {
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (s[mid] <= sv) lo = mid; else hi = mid; }
+    const t = (sv - s[lo]) / ((s[hi] - s[lo]) || 1);
+    const dx = pts[hi][0] - pts[lo][0], dz = pts[hi][2] - pts[lo][2];
+    const l = Math.hypot(dx, dz) || 1;
+    return [pts[lo][0] + dx * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t, pts[lo][2] + dz * t, -dz / l, dx / l];
+  }
+  const pos = [], idx = [];
+  for (let a = 0; a < total; a += dash + gap) {
+    const b = Math.min(a + dash, total);
+    if (b - a < 4) continue;
+    const m = Math.max(2, Math.ceil((b - a) / 6) + 1);
+    const base = pos.length / 3;
+    for (let k = 0; k < m; k++) {
+      const sv = a + (b - a) * k / (m - 1);
+      const [x, y, z, nx, nz] = at(sv);
+      const hw = width / 2;
+      pos.push(x + nx * hw, y, z + nz * hw, x - nx * hw, y, z - nz * hw);
+    }
+    for (let k = 0; k < m - 1; k++) {
+      const q = base + k * 2;
+      idx.push(q, q + 2, q + 3, q, q + 3, q + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+[ [ROAD3, 0xff2bd6], [ROAD2, 0x2b9bff] ].forEach(([pts, col]) => {
+  const halo = new THREE.Mesh(roadRibbonGeometry(pts, 40), new THREE.MeshBasicMaterial({
+    color: col, transparent: true, opacity: 0.30, depthTest: false, depthWrite: false,
+    side: THREE.DoubleSide, toneMapped: false, blending: THREE.AdditiveBlending
+  }));
+  halo.renderOrder = 998; halo.frustumCulled = false; scene.add(halo); roadLabelObjs.push(halo);
+  const core = new THREE.Mesh(roadRibbonGeometry(pts, 13), new THREE.MeshBasicMaterial({
+    color: col, transparent: true, opacity: 1.0, depthTest: false, depthWrite: false,
+    side: THREE.DoubleSide, toneMapped: false
+  }));
+  core.renderOrder = 999; core.frustumCulled = false; scene.add(core); roadLabelObjs.push(core);
+});
 
 loader.load(ROADS_URL, (gltf) => {
   roadGroup = gltf.scene;
