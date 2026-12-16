@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>波罗水电站 · 2#/3#公路（穿山段）</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0e141b;font-family:"Microsoft YaHei",sans-serif}
+  #hud{position:fixed;top:14px;left:14px;color:#dbe6f2;background:rgba(18,26,36,.82);padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.8}
+  .sw{display:inline-block;width:22px;height:5px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  #tip{position:fixed;bottom:12px;left:14px;color:#7f93a8;font-size:12px}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./roads_preview_assets/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud">
+  <b>波罗水电站 2#/3#公路（虚线 = 穿山/隧道段）</b><br/>
+  <span class="sw" style="background:#ff2bd6"></span>3#公路（左岸上坝 · 隧道 1850m）<br/>
+  <span class="sw" style="background:#2b9bff"></span>2#公路（右岸 · 隧道 1657m）<br/>
+  <span style="color:#93a7bb">设计高程 2915→2994 m（z_local 55→134），宽 7 m</span>
+</div>
+<div id="tip">左键旋转 · 右键平移 · 滚轮缩放</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './roads_preview_assets/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from './roads_preview_assets/jsm/loaders/GLTFLoader.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e141b);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 20000);
+camera.position.set(500, 1100, 1300);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-50, 90, 480);
+controls.update();
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+const d = new THREE.DirectionalLight(0xffffff, 1.6);
+d.position.set(400, 900, 600);
+scene.add(d);
+
+// 参考网格（顶面 z_local=55 → three y=55）
+const grid = new THREE.GridHelper(2000, 40, 0x33506b, 0x1e3043);
+grid.position.y = 55;
+scene.add(grid);
+
+// 金沙江 reference（从 boluo_terrain channel 粗略折线）不画，仅做坐标参考轴
+const axes = new THREE.AxesHelper(150);
+axes.position.set(0, 55, 0);
+scene.add(axes);
+
+const loader = new GLTFLoader();
+loader.load('./roads_2_3.glb', (gltf) => {
+  scene.add(gltf.scene);
+  gltf.scene.traverse(o => {
+    if (o.isMesh) {
+      o.material.side = THREE.DoubleSide;
+      // 加强自发光，方便在黑底上看到
+      if (o.material.emissive) {
+        o.material.emissiveIntensity = 1.2;
+      }
+    }
+  });
+  window.__loaded = true;
+}, undefined, (e) => { console.error('GLB load error', e); document.getElementById('tip').textContent = 'GLB 加载失败: ' + e; });
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+(function loop() {
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
