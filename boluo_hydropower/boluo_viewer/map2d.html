@@ -401,10 +401,14 @@
   // ---------- 跳转按钮：内嵌页面，避免预览面板拦截弹窗 ----------
   function navUrl(kind) {
     var inPreview = location.pathname.indexOf('/static-html/') >= 0;
-    var base = inPreview ? 'http://127.0.0.1:8765/boluo_hydropower/' : '';
+    if (inPreview) {
+      var base = 'http://127.0.0.1:8765/boluo_hydropower/';
+      return kind === 'viewer3d' ? base + 'boluo_viewer/index.html' : base + 'maps/boluo_dam_location.html';
+    }
+    // 直接从 8765 / file:// 打开时，基于当前 map2d.html 解析，避免路径重复
     return kind === 'viewer3d'
-      ? base + 'boluo_viewer/index.html'
-      : base + 'maps/boluo_dam_location.html';
+      ? new URL('./index.html', location.href).href
+      : new URL('../maps/boluo_dam_location.html', location.href).href;
   }
   var modal = document.getElementById('modal');
   var modalFrame = document.getElementById('modalFrame');
