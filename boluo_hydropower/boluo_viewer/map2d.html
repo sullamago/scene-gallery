@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>波罗水电站 · 二维地图</title>
+<link rel="icon" href="data:," />
+<!-- 默认场景：腾讯地图官方 SDK + WorkBuddy 本地密钥代理，前端不携带 Key -->
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+<script src="./map2d_data.js"></script>
+<style>
+  :root {
+    --ink: #16232d;
+    --ink-soft: #5a6e7d;
+    --line: rgba(30, 62, 92, 0.14);
+    --panel: rgba(255, 255, 255, 0.90);
+    --accent: #2f7fb4;
+    --warm: #d1782f;
+    --shadow: 0 10px 34px rgba(10, 30, 50, 0.22);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); background: #e8eef2;
+  }
+  #map { position: absolute; inset: 0; height: 100vh; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+  button, .navlink {
+    font: inherit; font-size: 12px; cursor: pointer; text-decoration: none;
+    padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.92); color: var(--ink);
+    transition: background .16s, border-color .16s, color .16s;
+  }
+  button:hover, .navlink:hover { background: #fff; border-color: rgba(47,127,180,.45); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  #top { position: fixed; top: 18px; left: 18px; width: 384px; padding: 14px 15px 15px; z-index: 20; }
+  #top h1 { margin: 0 0 4px; font-size: 16px; font-weight: 650; letter-spacing: .3px; }
+  #top .sub { font-size: 11px; color: var(--ink-soft); line-height: 1.6; }
+  #top .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .badge {
+    font-size: 10.5px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(47,127,180,.10); color: #256a97; border: .5px solid rgba(47,127,180,.26);
+  }
+  .badge.warm { background: rgba(209,120,47,.11); color: #a8561a; border-color: rgba(209,120,47,.28); }
+
+  #searchWrap { position: relative; margin-top: 12px; }
+  #search {
+    width: 100%; height: 36px; padding: 0 34px 0 12px; border-radius: 10px;
+    border: 1px solid rgba(30,62,92,.18); background: rgba(248,251,253,.95);
+    font-size: 12.5px; color: var(--ink); outline: none;
+  }
+  #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,127,180,.12); }
+  #clearSearch {
+    position: absolute; right: 6px; top: 5px; width: 26px; height: 26px; padding: 0;
+    border: 0; background: transparent; color: var(--ink-soft); font-size: 16px; line-height: 1;
+  }
+  #suggest {
+    position: absolute; top: 41px; left: 0; right: 0; display: none;
+    max-height: 268px; overflow: auto; padding: 5px; z-index: 30;
+  }
+  #suggest.open { display: block; }
+  .sug {
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    display: flex; justify-content: space-between; gap: 10px; align-items: center;
+  }
+  .sug:hover, .sug.active { background: rgba(47,127,180,.10); }
+  .sug small { color: var(--ink-soft); font-size: 10px; white-space: nowrap; }
+  #searchTip { margin-top: 7px; font-size: 10px; color: var(--ink-soft); }
+
+  #tools { position: fixed; top: 18px; right: 18px; z-index: 20; display: flex; flex-direction: column; gap: 7px; }
+  #tools button { width: 38px; height: 38px; padding: 0; font-size: 16px; font-weight: 600; }
+  #tools .sep { height: 7px; }
+
+  #layers { position: fixed; top: 176px; right: 18px; width: 194px; padding: 12px 13px; z-index: 20; }
+  #layers h2 { margin: 0 0 9px; font-size: 11.5px; font-weight: 650; letter-spacing: .3px; color: var(--ink-soft); }
+  .lyrow { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; cursor: pointer; }
+  .lyrow input { accent-color: var(--accent); width: 14px; height: 14px; }
+  .swatch { width: 16px; height: 4px; border-radius: 3px; flex: none; }
+  .divider { height: 1px; background: var(--line); margin: 9px 0; }
+  #baseBtns { display: flex; gap: 5px; }
+  #baseBtns button { flex: 1; padding: 5px 0; font-size: 11px; }
+
+  #info { position: fixed; left: 18px; bottom: 18px; width: 384px; padding: 13px 15px 12px; z-index: 20; }
+  #info .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0; font-size: 11.5px; }
+  #info .row span:first-child { color: var(--ink-soft); }
+  #info .row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #info .links { display: flex; gap: 7px; margin-top: 9px; }
+  #info .links a, #info .links button { flex: 1; text-align: center; }
+  #info .attr { margin-top: 9px; font-size: 9.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  #scaleWrap { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; padding: 6px 11px 7px; text-align: center; }
+  #scaleBar { height: 8px; border: 1.5px solid #243746; border-top: 0; width: 110px; margin: 0 auto 3px; }
+  #scaleText { font-size: 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #coords { position: fixed; right: 18px; bottom: 18px; z-index: 20; padding: 7px 11px; font-size: 10px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  #toast {
+    position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 60;
+    padding: 9px 15px; display: none; font-size: 12px; color: #7a3412;
+    background: rgba(255,246,235,.96); border: 1px solid rgba(209,120,47,.35); border-radius: 10px;
+  }
+  #toast.show { display: block; }
+
+  /* 右侧预览面板可能给容器设 pointer-events:none；这里强制恢复交互控件可点击 */
+  html, body, #top, #tools, #layers, #info, #scaleWrap, #coords, #suggest, #toast, #modal {
+    pointer-events: auto !important;
+  }
+  /* 腾讯地图 SDK 会注入 z-index:1000 的全屏容器，浮层必须高于它才能被鼠标点中 */
+  #top, #tools, #layers, #info, #scaleWrap, #coords, #suggest, #toast { z-index: 10000 !important; }
+  #modal { z-index: 20000 !important; }
+  #modal { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; background: #fff; }
+  #modal .bar { height: 46px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: 13px; font-weight: 600; }
+  #modalFrame { flex: 1; width: 100%; border: 0; }
+  #layerStatus { margin-top: 8px; font-size: 9.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  @media (max-width: 720px) {
+    #top { left: 10px; right: 10px; top: 10px; width: auto; }
+    #top .badges, #top .sub { display: none; }
+    #tools { right: 10px; top: 122px; }
+    #layers { right: 10px; top: 300px; }
+    #info { left: 10px; right: 10px; bottom: 10px; width: auto; }
+    #info .row:nth-child(n+4) { display: none; }
+    #scaleWrap, #coords { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<section id="top" class="panel">
+  <h1>波罗水电站 · 二维地图</h1>
+  <div class="sub">金沙江上游第 6 级 · 川藏界河 · 坝址 31.215427°N / 98.621605°E（WGS-84）</div>
+  <div class="badges">
+    <span class="badge">坝高 134 m</span>
+    <span class="badge warm">蓄水位 2989 m</span>
+    <span class="badge">左岸白玉 · 右岸江达</span>
+    <span class="badge">GCJ-02 底图</span>
+  </div>
+  <div id="searchWrap">
+    <input id="search" type="text" autocomplete="off" placeholder="查找坝址、汇口、水系或公路…" />
+    <button id="clearSearch" title="清除" aria-label="清除">×</button>
+    <div id="suggest" class="panel"></div>
+  </div>
+  <div id="searchTip">输入关键词后点击结果定位；底图可切换矢量 / 卫星影像。</div>
+</section>
+
+<div id="tools">
+  <button id="zoomIn" title="放大">+</button>
+  <button id="zoomOut" title="缩小">−</button>
+  <div class="sep"></div>
+  <button id="goDam" title="回到坝址" style="font-size:12px">⌖</button>
+  <button id="fitAll" title="查看全范围" style="font-size:11px">全</button>
+</div>
+
+<section id="layers" class="panel">
+  <h2>图层</h2>
+  <label class="lyrow"><input type="checkbox" id="lyWater" checked /><i class="swatch" style="background:#2f7fb4"></i>水系（OSM）</label>
+  <label class="lyrow"><input type="checkbox" id="lyRoad" checked /><i class="swatch" style="background:#d1782f"></i>道路（OSM）</label>
+  <label class="lyrow"><input type="checkbox" id="lyLabel" checked /><i class="swatch" style="background:#2b3b47"></i>名称标注</label>
+  <div class="divider"></div>
+  <h2>底图</h2>
+  <div id="baseBtns">
+    <button data-base="vector" class="on">矢量</button>
+    <button data-base="satellite">影像</button>
+  </div>
+  <div id="layerStatus">当前：矢量底图 · 水系开 · 道路开 · 标注开</div>
+</section>
+
+<section id="info" class="panel">
+  <div class="row"><span>坝址（GCJ-02）</span><b id="damGcj">—</b></div>
+  <div class="row"><span>藏曲汇口（GCJ-02）</span><b id="confGcj">—</b></div>
+  <div class="row"><span>工程坝顶 / 坝基</span><b>2994 m / 2860 m</b></div>
+  <div class="row"><span>数据</span><b id="dataCount">—</b></div>
+  <div class="links">
+    <a class="navlink" data-nav="viewer3d" href="./index.html" target="_blank">返回三维峡谷</a>
+  </div>
+  <div class="attr" id="attr">底图 © 腾讯位置服务 · 水系/道路 © OpenStreetMap contributors (ODbL) · WGS-84 数据经 WebGIS coords.py 转为 GCJ-02 后叠加</div>
+</section>
+
+<div id="scaleWrap" class="panel"><div id="scaleBar"></div><div id="scaleText">—</div></div>
+<div id="coords" class="panel">中心：<span id="centerText">—</span></div>
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="bar"><span id="modalTitle">—</span><button id="modalClose" type="button">关闭 ×</button></div>
+  <iframe id="modalFrame" title="页面预览"></iframe>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var D = window.BOLUO_MAP_DATA;
+  var toastEl = document.getElementById('toast');
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove('show'); }, 4200);
+  }
+  if (!window.TMap) { toast('地图脚本加载失败：请检查网络或本地代理是否可用'); return; }
+  if (!D) { toast('map2d_data.js 未加载：请先运行 scripts/export_map2d_data.py'); return; }
+
+  var dam = D.meta.damGcj02;
+  var conf = D.meta.confluenceGcj02;
+  var map = new TMap.Map('map', {
+    center: new TMap.LatLng(dam[0], dam[1]),
+    zoom: 15,
+    viewMode: '2D',
+    pitch: 0
+  });
+
+  function latlngs(path) {
+    return path.map(function (p) { return new TMap.LatLng(p[0], p[1]); });
+  }
+  function midpoint(path) { return path[Math.floor(path.length / 2)]; }
+  function boundsOf(paths) {
+    var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+    paths.forEach(function (path) {
+      path.forEach(function (p) {
+        minLat = Math.min(minLat, p[0]); maxLat = Math.max(maxLat, p[0]);
+        minLng = Math.min(minLng, p[1]); maxLng = Math.max(maxLng, p[1]);
+      });
+    });
+    return new TMap.LatLngBounds(new TMap.LatLng(minLat, minLng), new TMap.LatLng(maxLat, maxLng));
+  }
+  function setLayerVisible(layer, visible) {
+    if (!layer) return;
+    if (typeof layer.setVisible === 'function') layer.setVisible(visible);
+    else if (typeof layer.setGeometries === 'function') layer.setGeometries(visible ? layer._all : []);
+  }
+
+  // ---------- 水系 ----------
+  var waterStyles = {
+    main: new TMap.PolylineStyle({ color: '#2277b5', width: 5, lineCap: 'round' }),
+    trib: new TMap.PolylineStyle({ color: '#5eb0dd', width: 4, lineCap: 'round' })
+  };
+  var waterGeoms = D.waterways.map(function (f) {
+    return {
+      id: 'w' + f.id,
+      styleId: f.name === '金沙江' ? 'main' : 'trib',
+      paths: latlngs(f.path),
+      properties: { title: f.name || '未命名水系', type: f.type, count: f.path.length }
+    };
+  });
+  var waterLayer = new TMap.MultiPolyline({ map: map, styles: waterStyles, geometries: waterGeoms, zIndex: 10 });
+
+  // ---------- 道路 ----------
+  var roadStyles = {
+    primary: new TMap.PolylineStyle({ color: '#d1782f', width: 4, lineCap: 'round' }),
+    other: new TMap.PolylineStyle({ color: '#b39270', width: 2, lineCap: 'round' })
+  };
+  var roadGeoms = D.roads.map(function (f) {
+    return {
+      id: 'r' + f.id,
+      styleId: (f.type === 'primary' || f.type === 'trunk') ? 'primary' : 'other',
+      paths: latlngs(f.path),
+      properties: { title: f.name || (f.ref ? f.ref + ' 公路' : '乡村道路'), type: f.type, count: f.path.length }
+    };
+  });
+  var roadLayer = new TMap.MultiPolyline({ map: map, styles: roadStyles, geometries: roadGeoms, zIndex: 11 });
+
+  // ---------- 关键点标注 ----------
+  var markerStyles = {
+    dam: new TMap.MarkerStyle({ width: 24, height: 34, anchor: { x: 12, y: 34 }, color: '#c0392b', size: 14 }),
+    conf: new TMap.MarkerStyle({ width: 16, height: 16, anchor: { x: 8, y: 8 }, color: '#1976d2', size: 10 })
+  };
+  var markerLayer = new TMap.MultiMarker({
+    map: map,
+    styles: markerStyles,
+    geometries: [
+      { id: 'dam', styleId: 'dam', position: new TMap.LatLng(dam[0], dam[1]), properties: { kind: 'dam', title: '波罗水电站坝址' } },
+      { id: 'conf', styleId: 'conf', position: new TMap.LatLng(conf[0], conf[1]), properties: { kind: 'conf', title: '藏曲汇口' } }
+    ],
+    zIndex: 20
+  });
+
+  var labelGeoms = [
+    { id: 'lb-dam', styleId: 'hot', position: new TMap.LatLng(dam[0], dam[1]), content: '波罗水电站坝址' },
+    { id: 'lb-conf', styleId: 'cool', position: new TMap.LatLng(conf[0], conf[1]), content: '藏曲汇口' }
+  ];
+  D.waterways.forEach(function (f) {
+    if (!f.name) return;
+    var p = midpoint(f.path);
+    labelGeoms.push({ id: 'lb-w' + f.id, styleId: 'cool', position: new TMap.LatLng(p[0], p[1]), content: f.name });
+  });
+  D.roads.forEach(function (f) {
+    if (!f.name && !f.ref) return;
+    var p = midpoint(f.path);
+    labelGeoms.push({ id: 'lb-r' + f.id, styleId: 'road', position: new TMap.LatLng(p[0], p[1]), content: f.name || f.ref });
+  });
+  var labelLayer = new TMap.MultiLabel({
+    map: map,
+    styles: {
+      hot: new TMap.LabelStyle({ color: '#a8561a', size: 13, offset: { x: 0, y: -30 } }),
+      cool: new TMap.LabelStyle({ color: '#1c5f8a', size: 11, offset: { x: 0, y: -16 } }),
+      road: new TMap.LabelStyle({ color: '#8c5b22', size: 11, offset: { x: 0, y: -14 } })
+    },
+    geometries: labelGeoms
+  });
+
+  var info = new TMap.InfoWindow({
+    map: map, position: new TMap.LatLng(dam[0], dam[1]),
+    offset: { x: 0, y: -34 }, content: ''
+  });
+  info.close();
+  function showInfo(title, lines, pos) {
+    info.setPosition(pos);
+    info.setContent('<div style="font:12px/1.7 -apple-system,PingFang SC,Microsoft YaHei,sans-serif;min-width:180px">'
+      + '<b style="font-size:13px">' + title + '</b><br>' + lines.join('<br>') + '</div>');
+    info.open();
+  }
+  markerLayer.on('click', function (evt) {
+    var g = evt.geometry;
+    if (g.properties.kind === 'dam') {
+      showInfo('波罗水电站坝址', [
+        'GCJ-02：' + dam[0].toFixed(6) + '°N, ' + dam[1].toFixed(6) + '°E',
+        'WGS-84：' + D.meta.damWgs84[0] + '°N, ' + D.meta.damWgs84[1] + '°E',
+        '坝高 ' + D.meta.damHeightM + ' m · 库水位 ' + D.meta.poolLevelM + ' m'
+      ], g.position);
+    } else {
+      showInfo('藏曲汇口', ['金沙江与藏曲交汇点', '坝址上游约 3.5 km'], g.position);
+    }
+  });
+  waterLayer.on('click', function (evt) {
+    var p = evt.geometry.properties;
+    showInfo(p.title, ['类型：' + (p.type || 'river') + ' · OSM 节点 ' + p.count + ' 个'], evt.geometry.paths[Math.floor(evt.geometry.paths.length / 2)]);
+  });
+  roadLayer.on('click', function (evt) {
+    var p = evt.geometry.properties;
+    showInfo(p.title, ['OSM highway=' + p.type + ' · ' + p.count + ' 个节点'], evt.geometry.paths[Math.floor(evt.geometry.paths.length / 2)]);
+  });
+
+  // ---------- 本地要素检索（高德式搜索框，不依赖额外 Key） ----------
+  var items = [
+    { key: 'dam', name: '波罗水电站坝址', tag: '工程', pos: dam, kind: 'point' },
+    { key: 'conf', name: '藏曲汇口', tag: '水系', pos: conf, kind: 'point' }
+  ];
+  D.waterways.forEach(function (f) {
+    if (!f.name) return;
+    items.push({ key: 'w' + f.id, name: f.name + '（河段 ' + f.id + '）', tag: '水系', pos: midpoint(f.path), paths: [f.path], kind: 'line' });
+  });
+  D.roads.forEach(function (f) {
+    if (!f.name && !f.ref) return;
+    items.push({ key: 'r' + f.id, name: (f.name || f.ref) + '（' + f.type + '）', tag: '道路', pos: midpoint(f.path), paths: [f.path], kind: 'line' });
+  });
+  var searchEl = document.getElementById('search');
+  var suggestEl = document.getElementById('suggest');
+  var active = -1;
+  function renderSuggest() {
+    var q = searchEl.value.trim().toLowerCase();
+    var list = q ? items.filter(function (it) { return it.name.toLowerCase().indexOf(q) >= 0 || it.tag.indexOf(q) >= 0; }) : items.slice(0, 8);
+    suggestEl.innerHTML = list.map(function (it, i) {
+      return '<div class="sug" data-i="' + i + '"><span>' + it.name + '</span><small>' + it.tag + '</small></div>';
+    }).join('') || '<div class="sug" style="color:#5a6e7d">无匹配要素</div>';
+    suggestEl.classList.add('open');
+    active = -1;
+    Array.prototype.forEach.call(suggestEl.querySelectorAll('.sug'), function (el) {
+      el.addEventListener('click', function () { pick(list[parseInt(el.dataset.i, 10)]); });
+    });
+  }
+  function pick(it) {
+    if (!it) return;
+    suggestEl.classList.remove('open');
+    searchEl.value = it.name;
+    if (it.kind === 'line' && it.paths) map.fitBounds(boundsOf(it.paths), { padding: 90 });
+    else map.easeTo({ center: new TMap.LatLng(it.pos[0], it.pos[1]), zoom: 15 }, { duration: 600 });
+    if (it.key === 'dam') {
+      showInfo('波罗水电站坝址', ['以坝址为中心 · GCJ-02 坐标', 'WGS-84：' + D.meta.damWgs84.join(', ')], new TMap.LatLng(dam[0], dam[1]));
+    }
+  }
+  searchEl.addEventListener('focus', renderSuggest);
+  searchEl.addEventListener('input', renderSuggest);
+  searchEl.addEventListener('keydown', function (e) {
+    var rows = suggestEl.querySelectorAll('.sug[data-i]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = e.key === 'ArrowDown' ? (active + 1) % rows.length : (active - 1 + rows.length) % rows.length;
+      Array.prototype.forEach.call(rows, function (r, i) { r.classList.toggle('active', i === active); });
+    } else if (e.key === 'Enter') {
+      var q = searchEl.value.trim().toLowerCase();
+      var list = q ? items.filter(function (it) { return it.name.toLowerCase().indexOf(q) >= 0 || it.tag.indexOf(q) >= 0; }) : items;
+      pick(list[active >= 0 ? active : 0]);
+    } else if (e.key === 'Escape') {
+      suggestEl.classList.remove('open');
+    }
+  });
+  document.getElementById('clearSearch').addEventListener('click', function () {
+    searchEl.value = ''; suggestEl.classList.remove('open'); searchEl.focus();
+  });
+
+  // ---------- 跳转按钮：内嵌页面，避免预览面板拦截弹窗 ----------
+  function navUrl() {
+    var inPreview = location.pathname.indexOf('/static-html/') >= 0;
+    if (inPreview) return 'http://127.0.0.1:8765/boluo_hydropower/boluo_viewer/index.html';
+    // 直接从 8765 / file:// 打开时，基于当前 map2d.html 解析，避免路径重复
+    return new URL('./index.html', location.href).href;
+  }
+  var modal = document.getElementById('modal');
+  var modalFrame = document.getElementById('modalFrame');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.getElementById('modalTitle').textContent = btn.textContent.trim();
+      modalFrame.src = navUrl();
+      modal.style.display = 'flex';
+    });
+  });
+  document.getElementById('modalClose').addEventListener('click', function () {
+    modal.style.display = 'none';
+    modalFrame.src = 'about:blank';
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!document.getElementById('searchWrap').contains(e.target)) suggestEl.classList.remove('open');
+  });
+
+  // ---------- 工具与图层控件 ----------
+  document.getElementById('zoomIn').addEventListener('click', function () { map.zoomTo(Math.min(20, map.getZoom() + 1)); });
+  document.getElementById('zoomOut').addEventListener('click', function () { map.zoomTo(Math.max(3, map.getZoom() - 1)); });
+  document.getElementById('goDam').addEventListener('click', function () {
+    map.easeTo({ center: new TMap.LatLng(dam[0], dam[1]), zoom: 15 }, { duration: 600 });
+  });
+  document.getElementById('fitAll').addEventListener('click', function () {
+    map.fitBounds(boundsOf(D.waterways.map(function (f) { return f.path; })), { padding: 60 });
+  });
+  function updateLayerStatus() {
+    var base = document.querySelector('[data-base].on').dataset.base === 'satellite' ? '影像' : '矢量';
+    function on(id) { return document.getElementById(id).checked ? '开' : '关'; }
+    document.getElementById('layerStatus').textContent =
+      '当前：' + base + '底图 · 水系' + on('lyWater') + ' · 道路' + on('lyRoad') + ' · 标注' + on('lyLabel');
+  }
+  document.getElementById('lyWater').addEventListener('change', function (e) { setLayerVisible(waterLayer, e.target.checked); updateLayerStatus(); });
+  document.getElementById('lyRoad').addEventListener('change', function (e) { setLayerVisible(roadLayer, e.target.checked); updateLayerStatus(); });
+  document.getElementById('lyLabel').addEventListener('change', function (e) { setLayerVisible(labelLayer, e.target.checked); updateLayerStatus(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-base]'), function (btn) {
+    btn.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-base]'), function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      map.setBaseMap(btn.dataset.base === 'satellite'
+        ? { type: 'satellite', features: ['base', 'road'] }
+        : { type: 'vector' });
+      updateLayerStatus();
+    });
+  });
+
+  // ---------- 比例尺与中心坐标 ----------
+  var scaleBar = document.getElementById('scaleBar');
+  var scaleText = document.getElementById('scaleText');
+  var centerText = document.getElementById('centerText');
+  function updateHud() {
+    var c = map.getCenter();
+    centerText.textContent = c.lat.toFixed(5) + '°N, ' + c.lng.toFixed(5) + '°E';
+    var mpp = 156543.03392 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom());
+    var cand = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+    var best = cand[0], err = Infinity;
+    cand.forEach(function (m) { var d = Math.abs(m / mpp - 110); if (d < err) { err = d; best = m; } });
+    scaleBar.style.width = Math.round(best / mpp) + 'px';
+    scaleText.textContent = best >= 1000 ? (best / 1000) + ' km' : best + ' m';
+  }
+  ['zoom', 'pan', 'center_changed', 'tilesloaded'].forEach(function (ev) { map.on(ev, updateHud); });
+  window.addEventListener('resize', updateHud);
+  updateHud();
+
+  document.getElementById('damGcj').textContent = dam[0].toFixed(6) + '°N, ' + dam[1].toFixed(6) + '°E';
+  document.getElementById('confGcj').textContent = conf[0].toFixed(6) + '°N, ' + conf[1].toFixed(6) + '°E';
+  document.getElementById('dataCount').textContent = '水系 ' + D.waterways.length + ' 条 · 道路 ' + D.roads.length + ' 条';
+})();
+</script>
+</body>
+</html>
