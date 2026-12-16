@@ -96,7 +96,7 @@
   #info .row span:first-child { color: var(--ink-soft); }
   #info .row b { font-weight: 600; font-variant-numeric: tabular-nums; }
   #info .links { display: flex; gap: 7px; margin-top: 9px; }
-  #info .links a { flex: 1; text-align: center; }
+  #info .links a, #info .links button { flex: 1; text-align: center; }
   #info .attr { margin-top: 9px; font-size: 9.5px; color: var(--ink-soft); line-height: 1.5; }
 
   #scaleWrap { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; padding: 6px 11px 7px; text-align: center; }
@@ -168,8 +168,8 @@
   <div class="row"><span>工程坝顶 / 坝基</span><b>2994 m / 2860 m</b></div>
   <div class="row"><span>数据</span><b id="dataCount">—</b></div>
   <div class="links">
-    <a class="navlink" href="./index.html">返回三维峡谷</a>
-    <a class="navlink" href="../maps/boluo_dam_location.html">简易定位页</a>
+    <button type="button" data-nav="viewer3d">返回三维峡谷</button>
+    <button type="button" data-nav="location">简易定位页</button>
   </div>
   <div class="attr" id="attr">底图 © 腾讯位置服务 · 水系/道路 © OpenStreetMap contributors (ODbL) · WGS-84 数据经 WebGIS coords.py 转为 GCJ-02 后叠加</div>
 </section>
@@ -196,7 +196,7 @@
   var conf = D.meta.confluenceGcj02;
   var map = new TMap.Map('map', {
     center: new TMap.LatLng(dam[0], dam[1]),
-    zoom: 12.5,
+    zoom: 15,
     viewMode: '2D',
     pitch: 0
   });
@@ -355,7 +355,7 @@
     suggestEl.classList.remove('open');
     searchEl.value = it.name;
     if (it.kind === 'line' && it.paths) map.fitBounds(boundsOf(it.paths), { padding: 90 });
-    else map.easeTo({ center: new TMap.LatLng(it.pos[0], it.pos[1]), zoom: 14 }, { duration: 600 });
+    else map.easeTo({ center: new TMap.LatLng(it.pos[0], it.pos[1]), zoom: 15 }, { duration: 600 });
     if (it.key === 'dam') {
       showInfo('波罗水电站坝址', ['以坝址为中心 · GCJ-02 坐标', 'WGS-84：' + D.meta.damWgs84.join(', ')], new TMap.LatLng(dam[0], dam[1]));
     }
@@ -379,6 +379,23 @@
   document.getElementById('clearSearch').addEventListener('click', function () {
     searchEl.value = ''; suggestEl.classList.remove('open'); searchEl.focus();
   });
+
+  // ---------- 跳转按钮：预览面板与本地服务两种路径 ----------
+  function navUrl(kind) {
+    var inPreview = location.pathname.indexOf('/static-html/') >= 0;
+    var base = inPreview ? 'http://127.0.0.1:8765/boluo_hydropower/' : '';
+    return kind === 'viewer3d'
+      ? base + 'boluo_viewer/index.html'
+      : base + 'maps/boluo_dam_location.html';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var url = navUrl(btn.dataset.nav);
+      var w = window.open(url, '_blank');
+      if (!w) { toast('弹窗被拦截，改为当前页跳转：' + url); location.href = url; }
+    });
+  });
+
   document.addEventListener('click', function (e) {
     if (!document.getElementById('searchWrap').contains(e.target)) suggestEl.classList.remove('open');
   });
@@ -387,7 +404,7 @@
   document.getElementById('zoomIn').addEventListener('click', function () { map.zoomTo(Math.min(20, map.getZoom() + 1)); });
   document.getElementById('zoomOut').addEventListener('click', function () { map.zoomTo(Math.max(3, map.getZoom() - 1)); });
   document.getElementById('goDam').addEventListener('click', function () {
-    map.easeTo({ center: new TMap.LatLng(dam[0], dam[1]), zoom: 13 }, { duration: 600 });
+    map.easeTo({ center: new TMap.LatLng(dam[0], dam[1]), zoom: 15 }, { duration: 600 });
   });
   document.getElementById('fitAll').addEventListener('click', function () {
     map.fitBounds(boundsOf(D.waterways.map(function (f) { return f.path; })), { padding: 60 });
