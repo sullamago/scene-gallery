@@ -869,6 +869,49 @@ loader.load(
   }
 );
 
+// ---------------------------------------------------------------- 2#/3#公路图层（穿山隧道，虚线穿透显示）
+
+let roadGroup = null;
+let roadVisible = true;
+const roadLabelObjs = [];
+const ROADS_URL = '../models/roads_2_3.glb?v=20261216a';
+const ROAD_COLOR = { Road3_Surface: 0xff2bd6, Road2_Surface: 0x2b9bff };
+
+loader.load(ROADS_URL, (gltf) => {
+  roadGroup = gltf.scene;
+  roadGroup.name = 'RoadsLayer';
+  roadGroup.traverse((o) => {
+    if (!o.isMesh) return;
+    const key = Object.keys(ROAD_COLOR).find((k) => (o.name || '').includes(k));
+    // depthTest=false：隧道段埋在山体里，强制画在最上层（穿透可见），虚线由几何分段体现
+    o.material = new THREE.MeshBasicMaterial({
+      color: key ? ROAD_COLOR[key] : 0xffffff,
+      depthTest: false, depthWrite: false,
+      transparent: true, opacity: 1.0,
+      side: THREE.DoubleSide, toneMapped: false
+    });
+    o.renderOrder = 999;
+    o.frustumCulled = false;
+  });
+  scene.add(roadGroup);
+  roadGroup.visible = roadVisible;
+
+  const defs = [
+    { pos: [489, 118, 625], name: '3#公路', sub: '穿山段 1850 m', col: '#d81fb8' },
+    { pos: [-541, 118, 486], name: '2#公路', sub: '穿山段 1657 m', col: '#1f7fd0' }
+  ];
+  defs.forEach((d) => {
+    const el = document.createElement('div');
+    el.className = 'lbl';
+    el.style.borderColor = d.col;
+    el.innerHTML = `<b style="color:${d.col}">${d.name}</b><i>${d.sub}</i>`;
+    const obj = new CSS2DObject(el);
+    obj.position.set(d.pos[0], d.pos[1], d.pos[2]);
+    scene.add(obj);
+    roadLabelObjs.push(obj);
+  });
+}, undefined, (e) => console.warn('[roads] load fail', e));
+
 // ---------------------------------------------------------------- 顶点色
 
 function paintVertexColors(useRamp) {
@@ -1025,6 +1068,15 @@ btnPool.addEventListener('click', () => {
   reservoirVisible = !reservoirVisible;
   btnPool.classList.toggle('on', reservoirVisible);
   hintEl.innerHTML = reservoirVisible ? '水库：<b>显示</b>' : '水库：<b>隐藏</b>';
+});
+
+const btnRoads = document.getElementById('btnRoads');
+btnRoads.addEventListener('click', () => {
+  roadVisible = !roadVisible;
+  btnRoads.classList.toggle('on', roadVisible);
+  if (roadGroup) roadGroup.visible = roadVisible;
+  roadLabelObjs.forEach((o) => { o.visible = roadVisible; });
+  hintEl.innerHTML = roadVisible ? '2#/3#公路：<b>显示</b>（虚线 = 穿山隧道段）' : '2#/3#公路：<b>隐藏</b>';
 });
 
 const btnTech = document.getElementById('btnTech');
