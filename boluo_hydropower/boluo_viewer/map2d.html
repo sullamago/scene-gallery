@@ -181,8 +181,8 @@
   <div class="row"><span>工程坝顶 / 坝基</span><b>2994 m / 2860 m</b></div>
   <div class="row"><span>数据</span><b id="dataCount">—</b></div>
   <div class="links">
-    <button type="button" data-nav="viewer3d">返回三维峡谷</button>
-    <button type="button" data-nav="location">简易定位页</button>
+    <a class="navlink" data-nav="viewer3d" href="./index.html" target="_blank">返回三维峡谷</a>
+    <a class="navlink" data-nav="location" href="../maps/boluo_dam_location.html" target="_blank">简易定位页</a>
   </div>
   <div class="attr" id="attr">底图 © 腾讯位置服务 · 水系/道路 © OpenStreetMap contributors (ODbL) · WGS-84 数据经 WebGIS coords.py 转为 GCJ-02 后叠加</div>
 </section>
@@ -413,7 +413,8 @@
   var modal = document.getElementById('modal');
   var modalFrame = document.getElementById('modalFrame');
   Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (btn) {
-    btn.addEventListener('click', function () {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
       document.getElementById('modalTitle').textContent = btn.textContent.trim();
       modalFrame.src = navUrl(btn.dataset.nav);
       modal.style.display = 'flex';
