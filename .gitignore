@@ -46,3 +46,6 @@ boluo_hydropower/polyhaven_research/
 boluo_hydropower/satellite_test/
 boluo_hydropower/models/boluo_real_scene.glb
 boluo_hydropower/boluo_viewer/src/*.bak_*
+
+# 施工总布置图 PDF 提取中间产物（288MB 大图/缓存，可重生成，不入库）
+boluo_hydropower/docs/pdf_extract_tmp/

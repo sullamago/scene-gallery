@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildFoliagePatch } from './foliage.js';
+import { ROAD3, ROAD2 } from './roads23.js';
 
 // 只保留 models/ 一份 GLB，避免每次重建提交两份几十 MB
 // 用绿化版 GLB：含 180 株地被(GC_*) + 161 株岩石(Rock_*)，地形材质仍由网页 shader 覆盖
@@ -869,6 +870,107 @@ loader.load(
   }
 );
 
+// ---------------------------------------------------------------- 2#/3#公路图层（穿山隧道，虚线穿透显示）
+
+let roadGroup = null;
+// 每条公路独立开关：3 = 3#公路（左岸），2 = 2#公路（右岸）
+const roadState = { 3: { on: true, parts: [] }, 2: { on: true, parts: [] } };
+const ROADS_URL = '../models/roads_2_3.glb?v=20261216a';
+const ROAD_COLOR = { Road3_Surface: 0xff2bd6, Road2_Surface: 0x2b9bff };
+const ROAD_IDX = { Road3_Surface: 3, Road2_Surface: 2 };
+function addRoadPart(idx, obj) { scene.add(obj); roadState[idx].parts.push(obj); obj.visible = roadState[idx].on; }
+
+// 高空 6000m 俯视时 7m 路宽不足 1px —— 另叠加一层「高亮虚线带」：亮芯 13m + 加宽光晕 40m
+function roadRibbonGeometry(pts, width, dash = 36, gap = 20) {
+  const n = pts.length;
+  const s = [0];
+  for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
+  const total = s[n - 1];
+  function at(sv) {
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (s[mid] <= sv) lo = mid; else hi = mid; }
+    const t = (sv - s[lo]) / ((s[hi] - s[lo]) || 1);
+    const dx = pts[hi][0] - pts[lo][0], dz = pts[hi][2] - pts[lo][2];
+    const l = Math.hypot(dx, dz) || 1;
+    return [pts[lo][0] + dx * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t, pts[lo][2] + dz * t, -dz / l, dx / l];
+  }
+  const pos = [], idx = [];
+  for (let a = 0; a < total; a += dash + gap) {
+    const b = Math.min(a + dash, total);
+    if (b - a < 4) continue;
+    const m = Math.max(2, Math.ceil((b - a) / 6) + 1);
+    const base = pos.length / 3;
+    for (let k = 0; k < m; k++) {
+      const sv = a + (b - a) * k / (m - 1);
+      const [x, y, z, nx, nz] = at(sv);
+      const hw = width / 2;
+      pos.push(x + nx * hw, y, z + nz * hw, x - nx * hw, y, z - nz * hw);
+    }
+    for (let k = 0; k < m - 1; k++) {
+      const q = base + k * 2;
+      idx.push(q, q + 2, q + 3, q, q + 3, q + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+[ [3, ROAD3, 0xff2bd6], [2, ROAD2, 0x2b9bff] ].forEach(([idx, pts, col]) => {
+  const halo = new THREE.Mesh(roadRibbonGeometry(pts, 40), new THREE.MeshBasicMaterial({
+    color: col, transparent: true, opacity: 0.30, depthTest: false, depthWrite: false,
+    side: THREE.DoubleSide, toneMapped: false, blending: THREE.AdditiveBlending
+  }));
+  halo.renderOrder = 998; halo.frustumCulled = false; addRoadPart(idx, halo);
+  const core = new THREE.Mesh(roadRibbonGeometry(pts, 13), new THREE.MeshBasicMaterial({
+    color: col, transparent: true, opacity: 1.0, depthTest: false, depthWrite: false,
+    side: THREE.DoubleSide, toneMapped: false
+  }));
+  core.renderOrder = 999; core.frustumCulled = false; addRoadPart(idx, core);
+});
+
+loader.load(ROADS_URL, (gltf) => {
+  roadGroup = gltf.scene;
+  roadGroup.name = 'RoadsLayer';
+  roadGroup.traverse((o) => {
+    if (!o.isMesh) return;
+    const key = Object.keys(ROAD_COLOR).find((k) => (o.name || '').includes(k));
+    // depthTest=false：隧道段埋在山体里，强制画在最上层（穿透可见），虚线由几何分段体现
+    o.material = new THREE.MeshBasicMaterial({
+      color: key ? ROAD_COLOR[key] : 0xffffff,
+      depthTest: false, depthWrite: false,
+      transparent: true, opacity: 1.0,
+      side: THREE.DoubleSide, toneMapped: false
+    });
+    o.renderOrder = 999;
+    o.frustumCulled = false;
+  });
+  scene.add(roadGroup);
+  roadGroup.visible = true;   // 各 mesh 单独受 if (key) roadState[idx] 控制
+  roadGroup.traverse((o) => {
+    if (!o.isMesh) return;
+    const key = Object.keys(ROAD_COLOR).find((k) => (o.name || '').includes(k));
+    const idx = key ? ROAD_IDX[key] : 3;
+    roadState[idx].parts.push(o);
+    o.visible = roadState[idx].on;
+  });
+
+  const defs = [
+    { idx: 3, pos: [489, 118, 625], name: '3#公路', sub: '穿山段 1850 m', col: '#d81fb8' },
+    { idx: 2, pos: [-541, 118, 486], name: '2#公路', sub: '穿山段 1657 m', col: '#1f7fd0' }
+  ];
+  defs.forEach((d) => {
+    const el = document.createElement('div');
+    el.className = 'lbl';
+    el.style.borderColor = d.col;
+    el.innerHTML = `<b style="color:${d.col}">${d.name}</b><i>${d.sub}</i>`;
+    const obj = new CSS2DObject(el);
+    obj.position.set(d.pos[0], d.pos[1], d.pos[2]);
+    addRoadPart(d.idx, obj);
+  });
+}, undefined, (e) => console.warn('[roads] load fail', e));
+
 // ---------------------------------------------------------------- 顶点色
 
 function paintVertexColors(useRamp) {
@@ -1026,6 +1128,20 @@ btnPool.addEventListener('click', () => {
   btnPool.classList.toggle('on', reservoirVisible);
   hintEl.innerHTML = reservoirVisible ? '水库：<b>显示</b>' : '水库：<b>隐藏</b>';
 });
+
+function bindRoadToggle(btnId, idx) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const st = roadState[idx];
+    st.on = !st.on;
+    btn.classList.toggle('on', st.on);
+    st.parts.forEach((o) => { o.visible = st.on; });
+    hintEl.innerHTML = `${idx}#公路：<b>${st.on ? '显示' : '隐藏'}</b>（虚线 = 穿山隧道段）`;
+  });
+}
+bindRoadToggle('btnRoad3', 3);
+bindRoadToggle('btnRoad2', 2);
 
 const btnTech = document.getElementById('btnTech');
 btnTech.addEventListener('click', () => {
