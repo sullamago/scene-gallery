@@ -73,14 +73,14 @@
   #scaleNote { font-size: 9.5px; color: var(--ink-soft); }
 
   #controls { right: 22px; bottom: 22px; padding: 10px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 340px; justify-content: flex-end; }
-  button {
-    font: inherit; font-size: 12px; cursor: pointer;
+  button, .navlink {
+    font: inherit; font-size: 12px; cursor: pointer; text-decoration: none;
     padding: 7px 12px; border-radius: 9px;
     border: 1px solid var(--line);
     background: rgba(255,255,255,0.86); color: var(--ink);
     transition: background .16s, border-color .16s, color .16s;
   }
-  button:hover { background: #fff; border-color: rgba(47,127,180,.42); }
+  button:hover, .navlink:hover { background: #fff; border-color: rgba(47,127,180,.42); }
   button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 
   #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -193,6 +193,7 @@
   <button data-view="dam">坝址</button>
   <button data-view="pool">库区</button>
   <button data-view="top">俯视</button>
+  <a class="navlink" href="./map2d.html">二维地图</a>
   <button id="btnRotate" class="on">环绕</button>
   <button id="btnRiver">下游</button>
   <button id="btnPool" class="on">上游</button>
