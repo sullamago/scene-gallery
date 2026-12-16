@@ -110,6 +110,12 @@
   }
   #toast.show { display: block; }
 
+  /* 右侧预览面板可能给容器设 pointer-events:none；这里强制恢复交互控件可点击 */
+  html, body, #top, #tools, #layers, #info, #scaleWrap, #coords, #suggest, #toast, #modal {
+    pointer-events: auto !important;
+  }
+  #top, #tools, #layers, #info, #scaleWrap, #coords, #suggest, #toast { z-index: 500 !important; }
+  #modal { z-index: 2000 !important; }
   #modal { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; background: #fff; }
   #modal .bar { height: 46px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: 13px; font-weight: 600; }
   #modalFrame { flex: 1; width: 100%; border: 0; }
@@ -137,6 +143,7 @@
     <span class="badge warm">蓄水位 2989 m</span>
     <span class="badge">左岸白玉 · 右岸江达</span>
     <span class="badge">GCJ-02 底图</span>
+    <span class="badge" id="clickPing">点击 0</span>
   </div>
   <div id="searchWrap">
     <input id="search" type="text" autocomplete="off" placeholder="查找坝址、汇口、水系或公路…" />
@@ -467,6 +474,14 @@
   document.getElementById('damGcj').textContent = dam[0].toFixed(6) + '°N, ' + dam[1].toFixed(6) + '°E';
   document.getElementById('confGcj').textContent = conf[0].toFixed(6) + '°N, ' + conf[1].toFixed(6) + '°E';
   document.getElementById('dataCount').textContent = '水系 ' + D.waterways.length + ' 条 · 道路 ' + D.roads.length + ' 条';
+
+  // 临时诊断：控件点击计数，用来判断预览面板是否把点击拦截了
+  var ping = 0;
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button, a, input, label')) {
+      document.getElementById('clickPing').textContent = '点击 ' + (++ping);
+    }
+  }, true);
 })();
 </script>
 </body>
