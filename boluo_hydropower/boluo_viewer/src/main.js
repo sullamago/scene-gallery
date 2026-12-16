@@ -873,10 +873,12 @@ loader.load(
 // ---------------------------------------------------------------- 2#/3#公路图层（穿山隧道，虚线穿透显示）
 
 let roadGroup = null;
-let roadVisible = true;
-const roadLabelObjs = [];
+// 每条公路独立开关：3 = 3#公路（左岸），2 = 2#公路（右岸）
+const roadState = { 3: { on: true, parts: [] }, 2: { on: true, parts: [] } };
 const ROADS_URL = '../models/roads_2_3.glb?v=20261216a';
 const ROAD_COLOR = { Road3_Surface: 0xff2bd6, Road2_Surface: 0x2b9bff };
+const ROAD_IDX = { Road3_Surface: 3, Road2_Surface: 2 };
+function addRoadPart(idx, obj) { scene.add(obj); roadState[idx].parts.push(obj); obj.visible = roadState[idx].on; }
 
 // 高空 6000m 俯视时 7m 路宽不足 1px —— 另叠加一层「高亮虚线带」：亮芯 13m + 加宽光晕 40m
 function roadRibbonGeometry(pts, width, dash = 36, gap = 20) {
@@ -915,17 +917,17 @@ function roadRibbonGeometry(pts, width, dash = 36, gap = 20) {
   return g;
 }
 
-[ [ROAD3, 0xff2bd6], [ROAD2, 0x2b9bff] ].forEach(([pts, col]) => {
+[ [3, ROAD3, 0xff2bd6], [2, ROAD2, 0x2b9bff] ].forEach(([idx, pts, col]) => {
   const halo = new THREE.Mesh(roadRibbonGeometry(pts, 40), new THREE.MeshBasicMaterial({
     color: col, transparent: true, opacity: 0.30, depthTest: false, depthWrite: false,
     side: THREE.DoubleSide, toneMapped: false, blending: THREE.AdditiveBlending
   }));
-  halo.renderOrder = 998; halo.frustumCulled = false; scene.add(halo); roadLabelObjs.push(halo);
+  halo.renderOrder = 998; halo.frustumCulled = false; addRoadPart(idx, halo);
   const core = new THREE.Mesh(roadRibbonGeometry(pts, 13), new THREE.MeshBasicMaterial({
     color: col, transparent: true, opacity: 1.0, depthTest: false, depthWrite: false,
     side: THREE.DoubleSide, toneMapped: false
   }));
-  core.renderOrder = 999; core.frustumCulled = false; scene.add(core); roadLabelObjs.push(core);
+  core.renderOrder = 999; core.frustumCulled = false; addRoadPart(idx, core);
 });
 
 loader.load(ROADS_URL, (gltf) => {
@@ -945,11 +947,18 @@ loader.load(ROADS_URL, (gltf) => {
     o.frustumCulled = false;
   });
   scene.add(roadGroup);
-  roadGroup.visible = roadVisible;
+  roadGroup.visible = true;   // 各 mesh 单独受 if (key) roadState[idx] 控制
+  roadGroup.traverse((o) => {
+    if (!o.isMesh) return;
+    const key = Object.keys(ROAD_COLOR).find((k) => (o.name || '').includes(k));
+    const idx = key ? ROAD_IDX[key] : 3;
+    roadState[idx].parts.push(o);
+    o.visible = roadState[idx].on;
+  });
 
   const defs = [
-    { pos: [489, 118, 625], name: '3#公路', sub: '穿山段 1850 m', col: '#d81fb8' },
-    { pos: [-541, 118, 486], name: '2#公路', sub: '穿山段 1657 m', col: '#1f7fd0' }
+    { idx: 3, pos: [489, 118, 625], name: '3#公路', sub: '穿山段 1850 m', col: '#d81fb8' },
+    { idx: 2, pos: [-541, 118, 486], name: '2#公路', sub: '穿山段 1657 m', col: '#1f7fd0' }
   ];
   defs.forEach((d) => {
     const el = document.createElement('div');
@@ -958,8 +967,7 @@ loader.load(ROADS_URL, (gltf) => {
     el.innerHTML = `<b style="color:${d.col}">${d.name}</b><i>${d.sub}</i>`;
     const obj = new CSS2DObject(el);
     obj.position.set(d.pos[0], d.pos[1], d.pos[2]);
-    scene.add(obj);
-    roadLabelObjs.push(obj);
+    addRoadPart(d.idx, obj);
   });
 }, undefined, (e) => console.warn('[roads] load fail', e));
 
@@ -1121,14 +1129,19 @@ btnPool.addEventListener('click', () => {
   hintEl.innerHTML = reservoirVisible ? '水库：<b>显示</b>' : '水库：<b>隐藏</b>';
 });
 
-const btnRoads = document.getElementById('btnRoads');
-btnRoads.addEventListener('click', () => {
-  roadVisible = !roadVisible;
-  btnRoads.classList.toggle('on', roadVisible);
-  if (roadGroup) roadGroup.visible = roadVisible;
-  roadLabelObjs.forEach((o) => { o.visible = roadVisible; });
-  hintEl.innerHTML = roadVisible ? '2#/3#公路：<b>显示</b>（虚线 = 穿山隧道段）' : '2#/3#公路：<b>隐藏</b>';
-});
+function bindRoadToggle(btnId, idx) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const st = roadState[idx];
+    st.on = !st.on;
+    btn.classList.toggle('on', st.on);
+    st.parts.forEach((o) => { o.visible = st.on; });
+    hintEl.innerHTML = `${idx}#公路：<b>${st.on ? '显示' : '隐藏'}</b>（虚线 = 穿山隧道段）`;
+  });
+}
+bindRoadToggle('btnRoad3', 3);
+bindRoadToggle('btnRoad2', 2);
 
 const btnTech = document.getElementById('btnTech');
 btnTech.addEventListener('click', () => {
