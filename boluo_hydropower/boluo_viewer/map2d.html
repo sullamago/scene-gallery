@@ -110,6 +110,11 @@
   }
   #toast.show { display: block; }
 
+  #modal { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; background: #fff; }
+  #modal .bar { height: 46px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: 13px; font-weight: 600; }
+  #modalFrame { flex: 1; width: 100%; border: 0; }
+  #layerStatus { margin-top: 8px; font-size: 9.5px; color: var(--ink-soft); line-height: 1.5; }
+
   @media (max-width: 720px) {
     #top { left: 10px; right: 10px; top: 10px; width: auto; }
     #top .badges, #top .sub { display: none; }
@@ -160,6 +165,7 @@
     <button data-base="vector" class="on">矢量</button>
     <button data-base="satellite">影像</button>
   </div>
+  <div id="layerStatus">当前：矢量底图 · 水系开 · 道路开 · 标注开</div>
 </section>
 
 <section id="info" class="panel">
@@ -177,6 +183,11 @@
 <div id="scaleWrap" class="panel"><div id="scaleBar"></div><div id="scaleText">—</div></div>
 <div id="coords" class="panel">中心：<span id="centerText">—</span></div>
 <div id="toast"></div>
+
+<div id="modal">
+  <div class="bar"><span id="modalTitle">—</span><button id="modalClose" type="button">关闭 ×</button></div>
+  <iframe id="modalFrame" title="页面预览"></iframe>
+</div>
 
 <script>
 (function () {
@@ -380,7 +391,7 @@
     searchEl.value = ''; suggestEl.classList.remove('open'); searchEl.focus();
   });
 
-  // ---------- 跳转按钮：预览面板与本地服务两种路径 ----------
+  // ---------- 跳转按钮：内嵌页面，避免预览面板拦截弹窗 ----------
   function navUrl(kind) {
     var inPreview = location.pathname.indexOf('/static-html/') >= 0;
     var base = inPreview ? 'http://127.0.0.1:8765/boluo_hydropower/' : '';
@@ -388,12 +399,18 @@
       ? base + 'boluo_viewer/index.html'
       : base + 'maps/boluo_dam_location.html';
   }
+  var modal = document.getElementById('modal');
+  var modalFrame = document.getElementById('modalFrame');
   Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (btn) {
     btn.addEventListener('click', function () {
-      var url = navUrl(btn.dataset.nav);
-      var w = window.open(url, '_blank');
-      if (!w) { toast('弹窗被拦截，改为当前页跳转：' + url); location.href = url; }
+      document.getElementById('modalTitle').textContent = btn.textContent.trim();
+      modalFrame.src = navUrl(btn.dataset.nav);
+      modal.style.display = 'flex';
     });
+  });
+  document.getElementById('modalClose').addEventListener('click', function () {
+    modal.style.display = 'none';
+    modalFrame.src = 'about:blank';
   });
 
   document.addEventListener('click', function (e) {
@@ -409,9 +426,15 @@
   document.getElementById('fitAll').addEventListener('click', function () {
     map.fitBounds(boundsOf(D.waterways.map(function (f) { return f.path; })), { padding: 60 });
   });
-  document.getElementById('lyWater').addEventListener('change', function (e) { setLayerVisible(waterLayer, e.target.checked); });
-  document.getElementById('lyRoad').addEventListener('change', function (e) { setLayerVisible(roadLayer, e.target.checked); });
-  document.getElementById('lyLabel').addEventListener('change', function (e) { setLayerVisible(labelLayer, e.target.checked); });
+  function updateLayerStatus() {
+    var base = document.querySelector('[data-base].on').dataset.base === 'satellite' ? '影像' : '矢量';
+    function on(id) { return document.getElementById(id).checked ? '开' : '关'; }
+    document.getElementById('layerStatus').textContent =
+      '当前：' + base + '底图 · 水系' + on('lyWater') + ' · 道路' + on('lyRoad') + ' · 标注' + on('lyLabel');
+  }
+  document.getElementById('lyWater').addEventListener('change', function (e) { setLayerVisible(waterLayer, e.target.checked); updateLayerStatus(); });
+  document.getElementById('lyRoad').addEventListener('change', function (e) { setLayerVisible(roadLayer, e.target.checked); updateLayerStatus(); });
+  document.getElementById('lyLabel').addEventListener('change', function (e) { setLayerVisible(labelLayer, e.target.checked); updateLayerStatus(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-base]'), function (btn) {
     btn.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('[data-base]'), function (b) { b.classList.remove('on'); });
@@ -419,6 +442,7 @@
       map.setBaseMap(btn.dataset.base === 'satellite'
         ? { type: 'satellite', features: ['base', 'road'] }
         : { type: 'vector' });
+      updateLayerStatus();
     });
   });
 
