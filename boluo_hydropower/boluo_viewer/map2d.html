@@ -144,7 +144,6 @@
     <span class="badge warm">蓄水位 2989 m</span>
     <span class="badge">左岸白玉 · 右岸江达</span>
     <span class="badge">GCJ-02 底图</span>
-    <span class="badge" id="clickPing">点击 0</span>
   </div>
   <div id="searchWrap">
     <input id="search" type="text" autocomplete="off" placeholder="查找坝址、汇口、水系或公路…" />
@@ -183,7 +182,6 @@
   <div class="row"><span>数据</span><b id="dataCount">—</b></div>
   <div class="links">
     <a class="navlink" data-nav="viewer3d" href="./index.html" target="_blank">返回三维峡谷</a>
-    <a class="navlink" data-nav="location" href="../maps/boluo_dam_location.html" target="_blank">简易定位页</a>
   </div>
   <div class="attr" id="attr">底图 © 腾讯位置服务 · 水系/道路 © OpenStreetMap contributors (ODbL) · WGS-84 数据经 WebGIS coords.py 转为 GCJ-02 后叠加</div>
 </section>
@@ -400,16 +398,11 @@
   });
 
   // ---------- 跳转按钮：内嵌页面，避免预览面板拦截弹窗 ----------
-  function navUrl(kind) {
+  function navUrl() {
     var inPreview = location.pathname.indexOf('/static-html/') >= 0;
-    if (inPreview) {
-      var base = 'http://127.0.0.1:8765/boluo_hydropower/';
-      return kind === 'viewer3d' ? base + 'boluo_viewer/index.html' : base + 'maps/boluo_dam_location.html';
-    }
+    if (inPreview) return 'http://127.0.0.1:8765/boluo_hydropower/boluo_viewer/index.html';
     // 直接从 8765 / file:// 打开时，基于当前 map2d.html 解析，避免路径重复
-    return kind === 'viewer3d'
-      ? new URL('./index.html', location.href).href
-      : new URL('../maps/boluo_dam_location.html', location.href).href;
+    return new URL('./index.html', location.href).href;
   }
   var modal = document.getElementById('modal');
   var modalFrame = document.getElementById('modalFrame');
@@ -417,7 +410,7 @@
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       document.getElementById('modalTitle').textContent = btn.textContent.trim();
-      modalFrame.src = navUrl(btn.dataset.nav);
+      modalFrame.src = navUrl();
       modal.style.display = 'flex';
     });
   });
@@ -480,14 +473,6 @@
   document.getElementById('damGcj').textContent = dam[0].toFixed(6) + '°N, ' + dam[1].toFixed(6) + '°E';
   document.getElementById('confGcj').textContent = conf[0].toFixed(6) + '°N, ' + conf[1].toFixed(6) + '°E';
   document.getElementById('dataCount').textContent = '水系 ' + D.waterways.length + ' 条 · 道路 ' + D.roads.length + ' 条';
-
-  // 临时诊断：控件点击计数，用来判断预览面板是否把点击拦截了
-  var ping = 0;
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('button, a, input, label')) {
-      document.getElementById('clickPing').textContent = '点击 ' + (++ping);
-    }
-  }, true);
 })();
 </script>
 </body>
